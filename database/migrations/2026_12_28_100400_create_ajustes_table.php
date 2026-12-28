@@ -10,7 +10,8 @@ return new class extends Migration
     {
         // Valores de la pantalla de Configuraciones. Lo que no esté aquí sale del .env.
         Schema::create('ajustes', function (Blueprint $table) {
-            $table->string('clave')->primary();
+            $table->id();
+            $table->string('clave')->unique();
             $table->json('valor')->nullable();
             $table->timestamps();
         });

@@ -92,10 +92,7 @@ final class Ajustes
                     continue;
                 }
 
-                $ajuste = Ajuste::query()->findOrNew($clave);
-                $ajuste->clave = $clave;
-                $ajuste->valor = $valor;
-                $ajuste->save();
+                Ajuste::query()->updateOrCreate(['clave' => $clave], ['valor' => $valor]);
             }
         });
 

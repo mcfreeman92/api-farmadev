@@ -31,7 +31,7 @@ it('guarda la configuración y la aplica sin tocar el .env', function () {
         ->and(config('mail.from.address'))->toBe('avisos@example.com')
         ->and(config('farmadev.modulos'))->toBe(['catalogo', 'pedidos', 'pagos'])
         ->and(config('farmadev.precios.incluyen_iva'))->toBeFalse()
-        ->and(Ajuste::find('marca_nombre')->valor)->toBe('Farmacia Central');
+        ->and(Ajuste::where('clave', 'marca_nombre')->sole()->valor)->toBe('Farmacia Central');
 
     // Un arranque nuevo lee lo guardado.
     config(['app.name' => 'otro']);

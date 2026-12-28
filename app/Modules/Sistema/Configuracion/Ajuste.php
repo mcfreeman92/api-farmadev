@@ -10,12 +10,13 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
+ * @property int $id
  * @property string $clave
  * @property mixed $valor
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Table('ajustes', key: 'clave', keyType: 'string', incrementing: false)]
+#[Table('ajustes')]
 #[Fillable(['clave', 'valor'])]
 class Ajuste extends Model
 {
