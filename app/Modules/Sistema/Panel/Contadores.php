@@ -8,12 +8,13 @@ use App\Modules\Clientes\Cliente;
 use App\Modules\Clientes\EstadoCliente;
 use App\Modules\Pedidos\EstadoEnvio;
 use App\Modules\Pedidos\Pedido;
+use App\Modules\Pedidos\SolicitudFactura;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 
 /**
  * Números de las insignias del menú: pedidos por surtir, registros por
- * aprobar y productos sin existencia. Se guardan un minuto por sucursal.
+ * aprobar, productos sin existencia y facturas por emitir. Se guardan un minuto por sucursal.
  */
 final class Contadores
 {
@@ -39,6 +40,10 @@ final class Contadores
                     ->whereNotNull('precio')
                     ->where('existencia', '<=', 0)
                     ->when($sucursal !== null, fn (Builder $p) => $p->where('sucursal_id', $sucursal)))
+                ->count(),
+            'facturas' => SolicitudFactura::query()
+                ->where('estado', 'pendiente')
+                ->when($sucursal !== null, fn (Builder $q) => $q->where('sucursal_id', $sucursal))
                 ->count(),
         ]);
     }

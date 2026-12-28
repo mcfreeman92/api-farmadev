@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -158,6 +159,22 @@ class Pedido extends Model
     public function lineas(): HasMany
     {
         return $this->hasMany(PedidoLinea::class);
+    }
+
+    /**
+     * @return HasOne<Calificacion, $this>
+     */
+    public function calificacion(): HasOne
+    {
+        return $this->hasOne(Calificacion::class);
+    }
+
+    /**
+     * @return HasOne<SolicitudFactura, $this>
+     */
+    public function solicitudFactura(): HasOne
+    {
+        return $this->hasOne(SolicitudFactura::class);
     }
 
     /**

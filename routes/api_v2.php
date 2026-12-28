@@ -37,6 +37,9 @@ Route::middleware(['auth:sanctum', 'legado.operar', 'throttle:api'])->group(func
     Route::get('/pedidos', [PedidosController::class, 'index']);
     Route::get('/pedidos/{folio}', [PedidosController::class, 'show']);
     Route::get('/pedidos/{folio}/pdf', [PedidosController::class, 'pdf'])->middleware('throttle:30,1,v2-pdf');
+    Route::put('/pedidos/{folio}/calificacion', [PedidosController::class, 'calificar'])->middleware('throttle:20,1,v2-calificar');
+    Route::post('/pedidos/{folio}/factura', [PedidosController::class, 'solicitarFactura'])->middleware('throttle:10,1,v2-factura');
+    Route::get('/pedidos/{folio}/factura/{tipo}', [PedidosController::class, 'factura'])->whereIn('tipo', ['pdf', 'xml'])->middleware('throttle:30,1,v2-factura-archivo');
     Route::post('/pedidos/{folio}/pagos', [PagosController::class, 'iniciar'])->middleware('throttle:10,1,v2-pago');
     Route::post('/pedidos/{folio}/pagos/{id}/confirmar', [PagosController::class, 'confirmar'])->whereNumber('id')->middleware('throttle:30,1,v2-confirmar-pago');
 });

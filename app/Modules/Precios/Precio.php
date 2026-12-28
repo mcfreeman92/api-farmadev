@@ -22,11 +22,12 @@ use Illuminate\Support\Carbon;
  * @property int $sucursal_id
  * @property string|null $precio
  * @property int $existencia
+ * @property int $existencia_minima
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Table('producto_sucursal')]
-#[Fillable(['producto_id', 'sucursal_id', 'precio', 'existencia'])]
+#[Fillable(['producto_id', 'sucursal_id', 'precio', 'existencia', 'existencia_minima'])]
 #[UseFactory(PrecioFactory::class)]
 class Precio extends Model
 {

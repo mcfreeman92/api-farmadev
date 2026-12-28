@@ -12,6 +12,7 @@ use App\Modules\Lealtad\Bolsa;
 use App\Modules\Lealtad\Servicios\Monedero;
 use App\Modules\Modulo;
 use App\Modules\Pedidos\Pedido;
+use App\Modules\Precios\ListaPrecio;
 use App\Modules\Sistema\Panel\SucursalDelPanel;
 use App\Support\Aviso;
 use Illuminate\Database\Eloquent\Builder;
@@ -102,6 +103,7 @@ final class ClientesController extends Controller
                 'telefono' => $cliente->cliente?->telefono,
                 'ruta_id' => $cliente->cliente?->ruta_id,
                 'vendedor_id' => $cliente->cliente?->vendedor_id,
+                'lista_precio_id' => $cliente->cliente?->lista_precio_id,
                 'restringido' => (bool) $cliente->cliente?->restringido,
                 'estado' => $cliente->cliente->estado->value ?? EstadoCliente::Pendiente->value,
                 'aprobado_en' => $cliente->cliente?->aprobado_en?->toIso8601String(),
@@ -125,6 +127,7 @@ final class ClientesController extends Controller
             'sucursales' => SucursalDelPanel::opciones($usuario),
             'rutas' => $this->rutas($request),
             'vendedores' => $this->vendedores($usuario),
+            'listas' => Modulo::Precios->activo() ? ListaPrecio::query()->where('activa', true)->orderBy('nombre')->get(['id', 'nombre'])->toArray() : [],
             'puedeEditar' => $usuario->can('clientes.editar'),
             'lealtad' => $this->lealtad($cliente, $usuario),
         ]);
@@ -171,6 +174,7 @@ final class ClientesController extends Controller
             'telefono' => ['nullable', 'string', 'max:20'],
             'ruta_id' => ['nullable', 'integer', Rule::exists('rutas', 'id')],
             'vendedor_id' => ['nullable', 'integer', Rule::in(array_column($this->vendedores($usuario), 'id'))],
+            'lista_precio_id' => ['nullable', 'integer', Rule::exists('listas_precios', 'id')],
             'restringido' => ['boolean'],
             'activo' => ['boolean'],
         ]);
@@ -194,6 +198,7 @@ final class ClientesController extends Controller
                 'telefono' => $datos['telefono'] ?? null,
                 'ruta_id' => $datos['ruta_id'] ?? null,
                 'vendedor_id' => $datos['vendedor_id'] ?? null,
+                'lista_precio_id' => $datos['lista_precio_id'] ?? null,
                 'restringido' => (bool) ($datos['restringido'] ?? false),
             ]);
 

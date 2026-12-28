@@ -3,8 +3,13 @@
 use App\Modules\Carrito\Http\VaciarCarritosController;
 use App\Modules\Catalogo\Http\ProductosController;
 use App\Modules\Clientes\Http\ClientesController;
+use App\Modules\Clientes\Http\HorariosRutaController;
+use App\Modules\Inventario\Http\InventarioController;
 use App\Modules\Lealtad\Http\LealtadPanelController;
+use App\Modules\Pedidos\Http\CalificacionesController;
+use App\Modules\Pedidos\Http\FacturacionController;
 use App\Modules\Pedidos\Http\PedidosController;
+use App\Modules\Precios\Http\ListasPreciosController;
 use App\Modules\Precios\Http\PromocionesController;
 use App\Modules\Reportes\Http\ReporteVentasController;
 use App\Modules\Reportes\Tablero\TableroController;
@@ -38,6 +43,7 @@ Route::middleware(['auth', 'panel'])->group(function () {
 
     Route::middleware('modulo:catalogo')->group(function () {
         Route::get('productos', [ProductosController::class, 'index'])->name('productos.index');
+        Route::get('productos/buscar', [ProductosController::class, 'buscar'])->name('productos.buscar');
         Route::get('productos/nuevo', [ProductosController::class, 'create'])->name('productos.create');
         Route::post('productos', [ProductosController::class, 'store'])->name('productos.store');
         Route::get('productos/{producto}', [ProductosController::class, 'edit'])->name('productos.edit');
@@ -46,8 +52,35 @@ Route::middleware(['auth', 'panel'])->group(function () {
     });
 
     Route::middleware('modulo:precios')->group(function () {
-        Route::get('promociones/productos', [PromocionesController::class, 'buscarProductos'])->name('promociones.productos');
         Route::resource('promociones', PromocionesController::class)->except('show')->parameters(['promociones' => 'promocion']);
+    });
+
+    Route::middleware('modulo:inventario')->group(function () {
+        Route::get('inventario', [InventarioController::class, 'index'])->name('inventario.index');
+        Route::get('inventario/movimientos', [InventarioController::class, 'movimientos'])->name('inventario.movimientos');
+        Route::post('inventario/movimientos', [InventarioController::class, 'mover'])->name('inventario.mover');
+    });
+
+    Route::middleware('modulo:facturacion')->group(function () {
+        Route::get('facturacion', [FacturacionController::class, 'index'])->name('facturacion.index');
+        Route::post('facturacion/{solicitud}', [FacturacionController::class, 'atender'])->name('facturacion.atender');
+        Route::get('facturacion/{solicitud}/{tipo}', [FacturacionController::class, 'archivo'])->whereIn('tipo', ['pdf', 'xml'])->name('facturacion.archivo');
+    });
+
+    Route::middleware('modulo:precios')->group(function () {
+        Route::get('listas-precios/{lista}', [ListasPreciosController::class, 'show'])->name('listas-precios.show');
+        Route::put('listas-precios/{lista}/productos', [ListasPreciosController::class, 'guardar'])->name('listas-precios.guardar');
+        Route::delete('listas-precios/{lista}/productos/{fila}', [ListasPreciosController::class, 'quitar'])->name('listas-precios.quitar');
+    });
+
+    Route::middleware('modulo:pedidos')->group(function () {
+        Route::get('calificaciones', [CalificacionesController::class, 'index'])->name('calificaciones.index');
+        Route::patch('calificaciones/{calificacion}', [CalificacionesController::class, 'responder'])->name('calificaciones.responder');
+    });
+
+    Route::middleware('modulo:clientes')->group(function () {
+        Route::get('rutas/{ruta}/horarios', [HorariosRutaController::class, 'edit'])->name('rutas.horarios');
+        Route::put('rutas/{ruta}/horarios', [HorariosRutaController::class, 'update'])->name('rutas.horarios.guardar');
     });
 
     Route::middleware('modulo:lealtad')->prefix('lealtad')->name('lealtad.')->group(function () {

@@ -19,6 +19,7 @@ use App\Modules\Lealtad\Regla;
 use App\Modules\Lealtad\TipoBolsa;
 use App\Modules\Modulo;
 use App\Modules\Pagos\MetodoPago;
+use App\Modules\Precios\ListaPrecio;
 use App\Modules\Sucursales\Sucursal;
 use Closure;
 
@@ -84,15 +85,23 @@ final class CatalogoDeRecursos
                 Campo::texto('correo', 'Correo', 255)->reglas(['email']),
                 Campo::texto('codigo_almacen', 'Código de almacén (SAP)', 30)->ayuda('Liga la sucursal con su almacén en SAP.')->enListado(),
                 Campo::imagen('logo', 'Logo'),
+                Campo::opcion('lista_precio_id', 'Lista de precios', $this->listas(), 'Precios normales')->reglas(['exists:listas_precios,id'])->ayuda('Para todos los clientes de la sucursal, salvo que su ruta o el cliente tengan otra.'),
                 Campo::casilla('activa', 'Activa')->enListado(),
             ]),
 
             (new Recurso('rutas', 'Ruta', 'Rutas', 'Rutas de reparto a las que se asignan los clientes.', Ruta::class, Modulo::Clientes, [
                 Campo::texto('nombre', 'Nombre', 150)->requerido()->enListado(),
-                Campo::area('descripcion', 'Descripción y horarios de entrega', 1000)->enListado(),
+                Campo::area('descripcion', 'Descripción', 1000)->enListado(),
                 Campo::opcion('sucursal_id', 'Sucursal', $this->sucursales(), 'Todas las sucursales')->reglas(['exists:sucursales,id'])->enListado(),
+                Campo::opcion('lista_precio_id', 'Lista de precios', $this->listas(), 'La de la sucursal')->reglas(['exists:listas_precios,id']),
                 Campo::casilla('activa', 'Activa')->enListado(),
-            ]))->porSucursal(),
+            ]))->porSucursal()->accion('Horarios', '/rutas/{id}/horarios'),
+
+            (new Recurso('listas-precios', 'Lista de precios', 'Listas de precios', 'Precios especiales por cliente, ruta o sucursal. Gana la del cliente, luego la de su ruta y luego la de su sucursal.', ListaPrecio::class, Modulo::Precios, [
+                Campo::texto('nombre', 'Nombre', 150)->requerido()->enListado(),
+                Campo::area('descripcion', 'Descripción', 1000),
+                Campo::casilla('activa', 'Activa')->enListado(),
+            ]))->accion('Productos', '/listas-precios/{id}'),
 
             (new Recurso('metodos-pago', 'Método de pago', 'Métodos de pago', 'Logos de formas de pago que la tienda muestra.', MetodoPago::class, Modulo::Pagos, [
                 Campo::texto('nombre', 'Nombre', 100)->requerido()->enListado(),
@@ -223,6 +232,15 @@ final class CatalogoDeRecursos
     {
         return fn () => array_values(Categoria::query()->orderBy('nombre')->get(['id', 'nombre'])
             ->map(fn (Categoria $c) => ['valor' => (string) $c->id, 'nombre' => $c->nombre])->all());
+    }
+
+    /**
+     * @return Closure(): list<array{valor: string, nombre: string}>
+     */
+    private function listas(): Closure
+    {
+        return fn () => array_values(ListaPrecio::query()->orderBy('nombre')->get(['id', 'nombre'])
+            ->map(fn (ListaPrecio $l) => ['valor' => (string) $l->id, 'nombre' => $l->nombre])->all());
     }
 
     /**

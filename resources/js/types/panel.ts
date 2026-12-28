@@ -9,6 +9,7 @@ export type Panel = {
         pedidos: number;
         solicitudes_acceso: number;
         sin_stock: number;
+        facturas: number;
     };
     notificacionesSinLeer: number;
 };

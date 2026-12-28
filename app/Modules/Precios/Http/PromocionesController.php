@@ -3,14 +3,12 @@
 namespace App\Modules\Precios\Http;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Catalogo\Producto;
 use App\Modules\Pedidos\PedidoLinea;
 use App\Modules\Precios\MotorPrecios;
 use App\Modules\Precios\Promocion;
 use App\Modules\Precios\TipoPromocion;
 use App\Modules\Sistema\Panel\SucursalDelPanel;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -136,21 +134,6 @@ final class PromocionesController extends Controller
     /**
      * Búsqueda de productos para elegir el de la promoción.
      */
-    public function buscarProductos(Request $request): JsonResponse
-    {
-        Gate::authorize('precios.ver');
-        $q = trim($request->string('q')->value());
-
-        $productos = Producto::query()
-            ->when($q !== '', fn (Builder $c) => $c->where(fn (Builder $w) => $w->where('nombre', 'like', "%{$q}%")->orWhere('sku', 'like', "%{$q}%")))
-            ->orderBy('nombre')
-            ->limit(15)
-            ->get(['id', 'nombre', 'sku'])
-            ->map(fn (Producto $p) => ['id' => $p->id, 'nombre' => $p->nombre, 'sku' => $p->sku]);
-
-        return response()->json($productos);
-    }
-
     private function formulario(Request $request, ?Promocion $promocion): Response
     {
         $usuario = $this->usuario($request);

@@ -59,6 +59,7 @@ type FilaPrecio = {
     sucursal: string;
     precio: string;
     existencia: string;
+    existencia_minima: string;
 };
 
 function Varios({
@@ -172,7 +173,7 @@ export default function FormularioProducto({
 
     const cambiarPrecio = (
         indice: number,
-        campo: 'precio' | 'existencia',
+        campo: 'precio' | 'existencia' | 'existencia_minima',
         valor: string,
     ) => {
         formPrecios.setData(
@@ -422,6 +423,9 @@ export default function FormularioProducto({
                                                     <TableHead>
                                                         Existencia
                                                     </TableHead>
+                                                    <TableHead title="Abajo de este número sale la alerta de existencia baja">
+                                                        Mínimo
+                                                    </TableHead>
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -479,6 +483,28 @@ export default function FormularioProducto({
                                                                     }
                                                                     aria-label={`Existencia en ${fila.sucursal}`}
                                                                     className="w-24"
+                                                                />
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                <Input
+                                                                    type="number"
+                                                                    min={0}
+                                                                    value={
+                                                                        fila.existencia_minima
+                                                                    }
+                                                                    onChange={(
+                                                                        e,
+                                                                    ) =>
+                                                                        cambiarPrecio(
+                                                                            i,
+                                                                            'existencia_minima',
+                                                                            e
+                                                                                .target
+                                                                                .value,
+                                                                        )
+                                                                    }
+                                                                    aria-label={`Existencia mínima en ${fila.sucursal}`}
+                                                                    className="w-20"
                                                                 />
                                                             </TableCell>
                                                         </TableRow>

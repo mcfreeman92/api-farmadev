@@ -7,11 +7,14 @@ use App\Modules\Catalogo\Categoria;
 use App\Modules\Catalogo\Laboratorio;
 use App\Modules\Catalogo\PrincipioActivo;
 use App\Modules\Catalogo\Producto;
+use App\Modules\Inventario\Existencias;
+use App\Modules\Inventario\TipoMovimiento;
 use App\Modules\Precios\Precio;
 use App\Modules\Sistema\Panel\SucursalDelPanel;
 use App\Support\Archivos;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -119,7 +122,7 @@ final class ProductosController extends Controller
     /**
      * Precio (con o sin IVA según la instalación) y existencia por sucursal.
      */
-    public function precios(Request $request, Producto $producto): RedirectResponse
+    public function precios(Request $request, Producto $producto, Existencias $existencias): RedirectResponse
     {
         Gate::authorize('precios.editar');
         $usuario = $this->usuario($request);
@@ -129,9 +132,10 @@ final class ProductosController extends Controller
             'precios.*.sucursal_id' => ['required', 'integer', 'distinct', Rule::exists('sucursales', 'id')],
             'precios.*.precio' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'precios.*.existencia' => ['required', 'integer', 'min:0', 'max:9999999'],
+            'precios.*.existencia_minima' => ['nullable', 'integer', 'min:0', 'max:9999999'],
         ]);
 
-        DB::transaction(function () use ($datos, $producto, $usuario) {
+        DB::transaction(function () use ($datos, $producto, $usuario, $existencias) {
             foreach ($datos['precios'] as $fila) {
                 if (! $usuario->alcanzaSucursal((int) $fila['sucursal_id'])) {
                     continue;
@@ -139,14 +143,34 @@ final class ProductosController extends Controller
 
                 Precio::query()->updateOrCreate(
                     ['producto_id' => $producto->id, 'sucursal_id' => (int) $fila['sucursal_id']],
-                    ['precio' => $fila['precio'] === null || $fila['precio'] === '' ? null : round((float) $fila['precio'], 2), 'existencia' => (int) $fila['existencia']],
+                    [
+                        'precio' => $fila['precio'] === null || $fila['precio'] === '' ? null : round((float) $fila['precio'], 2),
+                        'existencia_minima' => (int) ($fila['existencia_minima'] ?? 0),
+                    ],
                 );
+                $existencias->mover($producto->id, (int) $fila['sucursal_id'], TipoMovimiento::Ajuste, (int) $fila['existencia'], 'Ajuste desde la ficha del producto', $usuario);
             }
         });
 
         $this->aviso('Precios y existencias guardados.');
 
         return back();
+    }
+
+    /**
+     * Búsqueda rápida para los selectores de producto del panel.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        abort_unless(Gate::any(['catalogo.ver', 'precios.ver', 'inventario.ver']), 403);
+        $q = trim((string) ($request->validate(['q' => ['nullable', 'string', 'max:100']])['q'] ?? ''));
+
+        return response()->json(Producto::query()
+            ->when($q !== '', fn (Builder $c) => $c->where(fn (Builder $w) => $w->where('nombre', 'like', "%{$q}%")->orWhere('sku', 'like', "%{$q}%")->orWhere('codigo_barras', $q)))
+            ->orderBy('nombre')
+            ->limit(15)
+            ->get(['id', 'nombre', 'sku'])
+            ->map(fn (Producto $p) => ['id' => $p->id, 'nombre' => $p->nombre, 'sku' => $p->sku]));
     }
 
     private function formulario(Request $request, ?Producto $producto): Response
@@ -187,6 +211,7 @@ final class ProductosController extends Controller
                     'sucursal' => $s['nombre'],
                     'precio' => $precio?->precio === null ? '' : (string) $precio->precio,
                     'existencia' => (string) ($precio->existencia ?? 0),
+                    'existencia_minima' => (string) ($precio->existencia_minima ?? 0),
                 ];
             }, $sucursales),
             'categorias' => $this->opciones(Categoria::class),

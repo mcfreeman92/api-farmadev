@@ -11,7 +11,8 @@ import {
 } from '@/components/campos';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
-import { index, productos, store, update } from '@/routes/promociones';
+import { buscar } from '@/routes/productos';
+import { index, store, update } from '@/routes/promociones';
 
 type Promocion = {
     id: number;
@@ -158,7 +159,7 @@ export default function FormularioPromocion({
                     >
                         <BuscadorProducto
                             id="producto"
-                            url={productos().url}
+                            url={buscar().url}
                             valor={form.data.producto}
                             onCambio={(p) => form.setData('producto', p)}
                         />

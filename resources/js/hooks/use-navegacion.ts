@@ -6,6 +6,7 @@ import {
     Building2,
     ClipboardList,
     CreditCard,
+    FileText,
     FlaskConical,
     FolderTree,
     Gift,
@@ -19,14 +20,20 @@ import {
     Route,
     ScrollText,
     Settings2,
+    Star,
+    Tags,
     ShieldCheck,
     UserCheck,
     UserRound,
     Users,
+    Warehouse,
 } from 'lucide-react';
 import { usePuede } from '@/hooks/use-puede';
 import { dashboard } from '@/routes';
+import { index as calificaciones } from '@/routes/calificaciones';
 import { index as clientes } from '@/routes/clientes';
+import { index as facturacion } from '@/routes/facturacion';
+import { index as inventario } from '@/routes/inventario';
 import { canjes } from '@/routes/lealtad';
 import { index as notificaciones } from '@/routes/notificaciones';
 import { index as pedidos } from '@/routes/pedidos';
@@ -69,6 +76,12 @@ export function useNavegacion(): NavGroup[] {
                     insignia: contadores?.sin_stock,
                 },
                 {
+                    title: 'Calificaciones de pedidos',
+                    href: calificaciones(),
+                    icon: Star,
+                    permiso: 'pedidos.ver',
+                },
+                {
                     title: 'Productos',
                     href: productos(),
                     icon: Package,
@@ -105,10 +118,29 @@ export function useNavegacion(): NavGroup[] {
                     insignia: contadores?.solicitudes_acceso,
                 },
                 {
-                    title: 'Rutas',
+                    title: 'Solicitudes de facturación',
+                    href: facturacion(),
+                    icon: FileText,
+                    permiso: 'facturacion.ver',
+                    insignia: contadores?.facturas,
+                },
+                {
+                    title: 'Inventario',
+                    href: inventario(),
+                    icon: Warehouse,
+                    permiso: 'inventario.ver',
+                },
+                {
+                    title: 'Rutas y horarios',
                     href: recursos('rutas'),
                     icon: Route,
                     permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Listas de precios',
+                    href: recursos('listas-precios'),
+                    icon: Tags,
+                    permiso: 'precios.ver',
                 },
                 {
                     title: 'Métodos de pago',

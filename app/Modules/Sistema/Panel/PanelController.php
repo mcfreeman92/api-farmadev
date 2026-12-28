@@ -71,6 +71,7 @@ final class PanelController extends Controller
             'titulo' => (string) ($datos['titulo'] ?? $datos['title'] ?? 'Aviso'),
             'mensaje' => (string) ($datos['mensaje'] ?? $datos['message'] ?? ''),
             'enlace' => match (true) {
+                is_string($datos['enlace'] ?? null) && str_starts_with($datos['enlace'], '/') && ! str_starts_with($datos['enlace'], '//') => $datos['enlace'],
                 is_numeric($datos['pedido_id'] ?? null) => '/pedidos/'.(int) $datos['pedido_id'],
                 is_numeric($datos['cliente_id'] ?? null) => '/clientes/'.(int) $datos['cliente_id'],
                 default => null,

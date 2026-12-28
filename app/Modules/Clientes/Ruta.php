@@ -18,11 +18,12 @@ use Illuminate\Support\Carbon;
  * @property string $nombre
  * @property string|null $descripcion
  * @property bool $activa
+ * @property int|null $lista_precio_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Table('rutas')]
-#[Fillable(['sucursal_id', 'nombre', 'descripcion', 'activa'])]
+#[Fillable(['sucursal_id', 'nombre', 'descripcion', 'activa', 'lista_precio_id'])]
 class Ruta extends Model
 {
     /**
@@ -47,5 +48,13 @@ class Ruta extends Model
     public function clientes(): HasMany
     {
         return $this->hasMany(Cliente::class);
+    }
+
+    /**
+     * @return HasMany<RutaHorario, $this>
+     */
+    public function horarios(): HasMany
+    {
+        return $this->hasMany(RutaHorario::class)->orderBy('dia');
     }
 }

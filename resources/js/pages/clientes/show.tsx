@@ -26,6 +26,7 @@ type Cliente = {
     celular: string | null;
     telefono: string | null;
     ruta_id: number | null;
+    lista_precio_id: number | null;
     vendedor_id: number | null;
     restringido: boolean;
     estado: 'pendiente' | 'aprobado' | 'rechazado';
@@ -49,6 +50,7 @@ export default function MostrarCliente({
     sucursales,
     rutas,
     vendedores,
+    listas,
     puedeEditar,
     lealtad,
 }: {
@@ -63,6 +65,7 @@ export default function MostrarCliente({
     sucursales: Opcion[];
     rutas: Opcion[];
     vendedores: Opcion[];
+    listas: Opcion[];
     puedeEditar: boolean;
     lealtad: {
         bolsas: {
@@ -91,6 +94,7 @@ export default function MostrarCliente({
         telefono: cliente.telefono ?? '',
         ruta_id: String(cliente.ruta_id ?? ''),
         vendedor_id: String(cliente.vendedor_id ?? ''),
+        lista_precio_id: String(cliente.lista_precio_id ?? ''),
         restringido: cliente.restringido,
         activo: cliente.activo,
     });
@@ -101,6 +105,7 @@ export default function MostrarCliente({
             ...d,
             ruta_id: d.ruta_id || null,
             vendedor_id: d.vendedor_id || null,
+            lista_precio_id: d.lista_precio_id || null,
         }));
         form.put(update(cliente.id).url, { preserveScroll: true });
     };
@@ -237,6 +242,14 @@ export default function MostrarCliente({
                                         opciones={opciones(vendedores)}
                                         {...campo('vendedor_id')}
                                     />
+                                    {listas.length > 0 && (
+                                        <CampoSelect
+                                            etiqueta="Lista de precios"
+                                            ninguno="La de su ruta o sucursal"
+                                            opciones={opciones(listas)}
+                                            {...campo('lista_precio_id')}
+                                        />
+                                    )}
                                     <div className="space-y-3 sm:col-span-2">
                                         <CampoCasilla
                                             id="activo"
