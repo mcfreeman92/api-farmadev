@@ -4,6 +4,8 @@ use App\Modules\Carrito\Http\VaciarCarritosController;
 use App\Modules\Catalogo\Http\ProductosController;
 use App\Modules\Clientes\Http\ClientesController;
 use App\Modules\Clientes\Http\HorariosRutaController;
+use App\Modules\Clientes\Http\SeguimientoController;
+use App\Modules\Clientes\Http\VendedoresController;
 use App\Modules\Inventario\Http\InventarioController;
 use App\Modules\Lealtad\Http\LealtadPanelController;
 use App\Modules\Pedidos\Http\CalificacionesController;
@@ -80,6 +82,13 @@ Route::middleware(['auth', 'panel'])->group(function () {
 
     Route::middleware('modulo:clientes')->group(function () {
         Route::get('rutas/{ruta}/horarios', [HorariosRutaController::class, 'edit'])->name('rutas.horarios');
+        Route::get('seguimiento/en-linea', [SeguimientoController::class, 'enLinea'])->name('seguimiento.en-linea');
+        Route::get('seguimiento/carritos', [SeguimientoController::class, 'carritos'])->name('seguimiento.carritos');
+        Route::post('seguimiento/carritos/{cliente}/aviso', [SeguimientoController::class, 'avisarCarrito'])->middleware('throttle:30,1,aviso-carrito')->name('seguimiento.carritos.aviso');
+        Route::get('seguimiento/inactivos', [SeguimientoController::class, 'inactivos'])->name('seguimiento.inactivos');
+        Route::get('vendedores', [VendedoresController::class, 'index'])->name('vendedores.index');
+        Route::get('vendedores/{vendedor}', [VendedoresController::class, 'show'])->name('vendedores.show');
+        Route::put('vendedores/{vendedor}/meta', [VendedoresController::class, 'meta'])->name('vendedores.meta');
         Route::put('rutas/{ruta}/horarios', [HorariosRutaController::class, 'update'])->name('rutas.horarios.guardar');
     });
 

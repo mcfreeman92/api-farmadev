@@ -51,12 +51,14 @@ const NOMBRE_ESTADO: Record<string, string> = {
 export default function Clientes({
     clientes,
     filtros,
+    segmentos,
     rutas,
     puedeEditar,
 }: {
     clientes: Paginado<Cliente>;
-    filtros: { q: string; estado: string; ruta: string };
+    filtros: { q: string; estado: string; ruta: string; segmento: string };
     rutas: { id: number; nombre: string }[];
+    segmentos: { valor: string; nombre: string }[];
     puedeEditar: boolean;
 }) {
     const [valores, setValores] = useState(filtros);
@@ -122,6 +124,14 @@ export default function Clientes({
                         valor={valores.estado}
                         onCambio={(v) => aplicar({ estado: v })}
                         opciones={ESTADOS}
+                    />
+                    <FiltroSelect
+                        etiqueta="Segmento"
+                        todos="Todos los segmentos"
+                        className="w-64"
+                        valor={valores.segmento}
+                        onCambio={(v) => aplicar({ segmento: v })}
+                        opciones={segmentos}
                     />
                     {rutas.length > 0 && (
                         <FiltroSelect

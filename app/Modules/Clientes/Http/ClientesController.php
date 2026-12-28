@@ -30,6 +30,14 @@ use Inertia\Response;
  */
 final class ClientesController extends Controller
 {
+    /** Segmentos de clientes según cómo compran. */
+    public const SEGMENTOS = [
+        'nuevos' => 'Nuevos (últimos 30 días)',
+        'frecuentes' => 'Frecuentes (3+ pedidos en 90 días)',
+        'en_riesgo' => 'En riesgo (sin comprar en 60 días)',
+        'sin_compras' => 'Nunca han comprado',
+    ];
+
     public function index(Request $request): Response
     {
         Gate::authorize('clientes.ver');
@@ -38,8 +46,10 @@ final class ClientesController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'estado' => ['nullable', Rule::enum(EstadoCliente::class)],
             'ruta' => ['nullable', 'integer'],
+            'segmento' => ['nullable', Rule::in(array_keys(self::SEGMENTOS))],
         ]);
         $q = trim((string) ($filtros['q'] ?? ''));
+        $pagados = fn (Builder $p) => $p->whereHas('estadoPago', fn (Builder $e) => $e->whereNotIn('clave', ['cancelado', 'rechazado', 'reembolsado']));
 
         $consulta = $this->clientes($request)
             ->with(['cliente.ruta:id,nombre', 'cliente.vendedor:id,name', 'sucursal:id,nombre'])
@@ -55,6 +65,13 @@ final class ClientesController extends Controller
                     ->orWhere('rfc', 'like', "%{$q}%"))))
             ->when($filtros['estado'] ?? null, fn (Builder $c, string $e) => $c->whereHas('cliente', fn (Builder $k) => $k->where('estado', $e)))
             ->when($filtros['ruta'] ?? null, fn (Builder $c, int $r) => $c->whereHas('cliente', fn (Builder $k) => $k->where('ruta_id', $r)))
+            ->when($filtros['segmento'] ?? null, fn (Builder $c, string $segmento) => match ($segmento) {
+                'nuevos' => $c->where('created_at', '>=', now()->subDays(30)),
+                'frecuentes' => $c->whereHas('pedidos', fn (Builder $p) => $pagados($p)->where('created_at', '>=', now()->subDays(90)), '>=', 3),
+                'en_riesgo' => $c->whereHas('pedidos', $pagados)->whereDoesntHave('pedidos', fn (Builder $p) => $pagados($p)->where('created_at', '>=', now()->subDays(60))),
+                'sin_compras' => $c->whereDoesntHave('pedidos', $pagados),
+                default => $c,
+            })
             ->orderByRaw('(select estado from clientes where clientes.user_id = users.id) = ? desc', [EstadoCliente::Pendiente->value])
             ->orderByDesc('id');
 
@@ -74,7 +91,8 @@ final class ClientesController extends Controller
                 'ultimo_pedido' => $u->getAttribute('pedidos_max_created_at'),
                 'registrado' => $u->created_at?->toIso8601String(),
             ]),
-            'filtros' => ['q' => $q, 'estado' => $filtros['estado'] ?? '', 'ruta' => (string) ($filtros['ruta'] ?? '')],
+            'filtros' => ['q' => $q, 'estado' => $filtros['estado'] ?? '', 'ruta' => (string) ($filtros['ruta'] ?? ''), 'segmento' => $filtros['segmento'] ?? ''],
+            'segmentos' => array_map(fn (string $valor, string $nombre) => ['valor' => $valor, 'nombre' => $nombre], array_keys(self::SEGMENTOS), self::SEGMENTOS),
             'rutas' => $this->rutas($request),
             'puedeEditar' => $usuario->can('clientes.editar'),
         ]);

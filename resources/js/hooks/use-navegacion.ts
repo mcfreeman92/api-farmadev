@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import {
     Award,
+    BriefcaseBusiness,
     Bell,
     Boxes,
     Building2,
@@ -17,14 +18,17 @@ import {
     PackageX,
     Percent,
     Pill,
+    Radio,
     Route,
     ScrollText,
     Settings2,
     Star,
     Tags,
     ShieldCheck,
+    ShoppingCart,
     UserCheck,
     UserRound,
+    UserX,
     Users,
     Warehouse,
 } from 'lucide-react';
@@ -40,10 +44,12 @@ import { index as pedidos } from '@/routes/pedidos';
 import { index as productos } from '@/routes/productos';
 import { index as promociones } from '@/routes/promociones';
 import { index as recursos } from '@/routes/recursos';
+import { carritos, enLinea, inactivos } from '@/routes/seguimiento';
 import { index as auditoria } from '@/routes/sistema/auditoria';
 import { edit as configuraciones } from '@/routes/sistema/configuraciones';
 import { index as roles } from '@/routes/sistema/roles';
 import { index as usuarios } from '@/routes/sistema/usuarios';
+import { index as vendedores } from '@/routes/vendedores';
 import type { NavGroup } from '@/types';
 
 /**
@@ -123,6 +129,30 @@ export function useNavegacion(): NavGroup[] {
                     icon: FileText,
                     permiso: 'facturacion.ver',
                     insignia: contadores?.facturas,
+                },
+                {
+                    title: 'Clientes en tiempo real',
+                    href: enLinea(),
+                    icon: Radio,
+                    permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Carritos abandonados',
+                    href: carritos(),
+                    icon: ShoppingCart,
+                    permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Clientes inactivos',
+                    href: inactivos(),
+                    icon: UserX,
+                    permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Vendedores',
+                    href: vendedores(),
+                    icon: BriefcaseBusiness,
+                    permiso: 'clientes.ver',
                 },
                 {
                     title: 'Inventario',

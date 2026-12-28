@@ -16,4 +16,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 #[Table('vendedor_metas')]
 #[Fillable(['user_id', 'periodo', 'monto'])]
-class VendedorMeta extends Model {}
+class VendedorMeta extends Model
+{
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['monto' => 'decimal:2'];
+    }
+}
