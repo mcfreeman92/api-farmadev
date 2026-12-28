@@ -15,6 +15,16 @@ abstract class TestCase extends BaseTestCase
 
     protected string $seeder = BaseSeeder::class;
 
+    /**
+     * Las pruebas del backend no dependen de que el panel esté compilado.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
+
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
     {
         if (! Features::enabled($feature)) {
