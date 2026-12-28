@@ -11,11 +11,14 @@ final class Acceso
 
     public const ECOMMERCE = 'acceso.ecommerce';
 
+    /** Comprar en el ecommerce a nombre de un cliente de su sucursal (vendedor). */
+    public const OPERAR_COMO_CLIENTE = 'acceso.operar_como_cliente';
+
     /**
      * @return list<string>
      */
     public static function todos(): array
     {
-        return [self::PANEL, self::ECOMMERCE];
+        return [self::PANEL, self::ECOMMERCE, self::OPERAR_COMO_CLIENTE];
     }
 }

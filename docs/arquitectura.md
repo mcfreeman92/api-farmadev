@@ -4,12 +4,12 @@ Un solo código en Laravel 13 que se instala por separado para cada cliente. Cad
 
 ## Piezas
 
-| Pieza               | Qué es                                                                                                                                                                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API                 | Rutas en `routes/api.php` con Sanctum (tokens con vencimiento) y el limitador `api`. En la fase 3 se publica aquí la API legado con el mismo contrato de hoy y la API v2 en `/api/v2`. |
-| Panel               | React con Inertia dentro del mismo Laravel (kit oficial: TypeScript, Tailwind, shadcn/ui, Fortify con verificación en dos pasos). Rutas en `routes/web.php`.                           |
-| Colas y programador | Cola en base de datos (o Redis) y `routes/console.php` para las tareas periódicas.                                                                                                     |
-| Tiempo real         | Laravel Reverb. El panel solo se conecta si la instalación tiene `VITE_REVERB_APP_KEY`.                                                                                                |
+| Pieza               | Qué es                                                                                                                                                                                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API                 | Rutas en `routes/api.php` con Sanctum (tokens con vencimiento) y el limitador `api`. La API legado (`app/Modules/ApiLegado`) traduce los módulos al contrato de hoy; ver [api-legado.md](api-legado.md). La API v2 (`/api/v2`) está diseñada en [api-v2.yaml](api-v2.yaml). |
+| Panel               | React con Inertia dentro del mismo Laravel (kit oficial: TypeScript, Tailwind, shadcn/ui, Fortify con verificación en dos pasos). Rutas en `routes/web.php`.                                                                                                                |
+| Colas y programador | Cola en base de datos (o Redis) y `routes/console.php` para las tareas periódicas.                                                                                                                                                                                          |
+| Tiempo real         | Laravel Reverb. El panel solo se conecta si la instalación tiene `VITE_REVERB_APP_KEY`.                                                                                                                                                                                     |
 
 ## Módulos
 
@@ -39,13 +39,17 @@ Reglas que se cuidan en el servidor:
 
 `php artisan farmadev:permisos` crea permisos y roles fijos, y `php artisan farmadev:catalogos` los catálogos base (estados de pago y envío). Los dos son idempotentes y corren en cada despliegue.
 
+## Precios
+
+`App\Modules\Precios\MotorPrecios` es el único lugar donde se calcula un importe: carrito, pedido, PDF, lealtad y las dos APIs lo usan. Parte del precio con IVA (lo suma si la instalación carga precios sin IVA), elige la promoción vigente de mayor jerarquía y, en las de volumen, el escalón más alto que alcanza la cantidad. La API legado solo cambia la forma (precios sin IVA, etiquetas de antes) con `App\Modules\ApiLegado\PreciosLegado`.
+
 ## Datos
 
 El esquema completo, sus decisiones y dónde cae cada dato de los sistemas actuales están en [esquema.md](esquema.md).
 
 ## Configuración por instalación
 
-`config/farmadev.php` toma los valores del `.env`. La pantalla de Configuraciones guarda en la tabla `ajustes` los que el cliente puede cambiar (marca, zona horaria, remitente de correos, módulos, pasarelas, si los precios incluyen IVA) y `App\Modules\Sistema\Configuracion\Ajustes` los aplica sobre `config()` al arrancar. Las credenciales nunca se guardan ahí: solo en el `.env` del servidor.
+`config/farmadev.php` toma los valores del `.env`. La pantalla de Configuraciones guarda en la tabla `ajustes` los que el cliente puede cambiar (marca y datos de contacto, zona horaria, remitente de correos, módulos, pasarelas, si los precios incluyen IVA, compra mínima y con qué front es compatible la API legado) y `App\Modules\Sistema\Configuracion\Ajustes` los aplica sobre `config()` al arrancar. Las credenciales nunca se guardan ahí: solo en el `.env` del servidor.
 
 ## Auditoría
 

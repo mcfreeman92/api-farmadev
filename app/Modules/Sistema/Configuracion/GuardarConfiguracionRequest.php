@@ -25,6 +25,9 @@ class GuardarConfiguracionRequest extends FormRequest
         return [
             'marca_nombre' => ['required', 'string', 'max:100'],
             'marca_correo_contacto' => ['nullable', 'email', 'max:255'],
+            'marca_telefono' => ['nullable', 'string', 'max:30'],
+            'marca_whatsapp' => ['nullable', 'string', 'max:30'],
+            'marca_direccion' => ['nullable', 'string', 'max:255'],
             'zona_horaria' => ['required', 'string', Rule::in(DateTimeZone::listIdentifiers())],
             'correo_remitente_direccion' => ['required', 'email', 'max:255'],
             'correo_remitente_nombre' => ['required', 'string', 'max:100'],
@@ -33,6 +36,8 @@ class GuardarConfiguracionRequest extends FormRequest
             'pasarelas' => ['present', 'array'],
             'pasarelas.*' => ['string', 'distinct', Rule::in(self::PASARELAS)],
             'precios_incluyen_iva' => ['required', 'boolean'],
+            'pedido_monto_minimo' => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'api_legado_variante' => ['required', Rule::in(['estandar', 'dimefa'])],
         ];
     }
 

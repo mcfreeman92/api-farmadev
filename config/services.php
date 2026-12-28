@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'google' => [
+        // Solo el ID de cliente: sirve para validar el token que manda el front.
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+    ],
+
 ];

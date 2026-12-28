@@ -1,0 +1,674 @@
+openapi: 3.1.0
+info:
+    title: API-farmadev v2
+    version: 2.0.0-diseno
+    description: |
+        API para fronts nuevos. Diseño de la fase 3; se implementa en la fase 4
+        junto con el módulo de pedidos y pagos, empezando por el checkout.
+
+        Convenciones:
+        - Rutas y campos en español, en snake_case. Importes en pesos con dos
+          decimales, como cadenas ("116.00") para no perder centavos.
+        - Todos los importes salen del motor de precios único (reglas 1 a 4).
+        - Errores con application/problem+json (RFC 9457) y un campo `codigo`
+          estable para que el front decida qué mostrar.
+        - Listados paginados con `pagina` y `por_pagina` (máximo 100) y la
+          respuesta `{ datos, paginacion }`.
+        - Las operaciones que crean pedidos o cobran piden `Idempotency-Key`.
+        - Un vendedor opera a nombre de un cliente con `X-Operar-Como`, como en
+          la API legado (regla 13).
+servers:
+    - url: /api/v2
+security:
+    - token: []
+tags:
+    - name: Checkout
+    - name: Pedidos
+    - name: Pagos
+    - name: Catálogo
+    - name: Carrito
+    - name: Cuenta
+
+paths:
+    /sesiones:
+        post:
+            tags: [Cuenta]
+            summary: Inicia sesión y entrega un token
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [correo, contrasena, dispositivo]
+                            properties:
+                                correo: { type: string, format: email }
+                                contrasena: { type: string }
+                                dispositivo:
+                                    {
+                                        type: string,
+                                        description: 'Nombre del token, por ejemplo "iPhone de Ana"',
+                                    }
+            responses:
+                '201':
+                    description: Sesión iniciada
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    token: { type: string }
+                                    vence_en:
+                                        { type: string, format: date-time }
+                                    usuario:
+                                        { $ref: '#/components/schemas/Usuario' }
+                '401': { $ref: '#/components/responses/Problema' }
+                '403': { $ref: '#/components/responses/Problema' }
+                '429': { $ref: '#/components/responses/Problema' }
+        delete:
+            tags: [Cuenta]
+            summary: Cierra la sesión del token actual
+            responses:
+                '204': { description: 'Sesión cerrada' }
+
+    /yo:
+        get:
+            tags: [Cuenta]
+            summary: Usuario de la sesión, con permisos
+            responses:
+                '200':
+                    description: Usuario
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Usuario' }
+
+    /productos:
+        get:
+            tags: [Catálogo]
+            summary: Productos con precio en la sucursal del cliente
+            parameters:
+                - { name: buscar, in: query, schema: { type: string } }
+                - {
+                      name: categoria,
+                      in: query,
+                      schema: { type: array, items: { type: integer } },
+                      style: form,
+                      explode: false,
+                  }
+                - {
+                      name: laboratorio,
+                      in: query,
+                      schema: { type: array, items: { type: integer } },
+                      style: form,
+                      explode: false,
+                  }
+                - { name: con_promocion, in: query, schema: { type: boolean } }
+                - { name: disponibles, in: query, schema: { type: boolean } }
+                - {
+                      name: orden,
+                      in: query,
+                      schema:
+                          {
+                              type: string,
+                              enum:
+                                  [
+                                      nombre,
+                                      -nombre,
+                                      precio,
+                                      -precio,
+                                      recientes,
+                                      relevancia,
+                                  ],
+                          },
+                  }
+                - $ref: '#/components/parameters/Pagina'
+                - $ref: '#/components/parameters/PorPagina'
+            responses:
+                '200':
+                    description: Página de productos
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    datos:
+                                        {
+                                            type: array,
+                                            items:
+                                                {
+                                                    $ref: '#/components/schemas/Producto',
+                                                },
+                                        }
+                                    paginacion:
+                                        {
+                                            $ref: '#/components/schemas/Paginacion',
+                                        }
+
+    /productos/{slug}:
+        get:
+            tags: [Catálogo]
+            summary: Detalle de un producto
+            parameters:
+                - {
+                      name: slug,
+                      in: path,
+                      required: true,
+                      schema: { type: string },
+                  }
+            responses:
+                '200':
+                    description: Producto
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Producto' }
+                '404': { $ref: '#/components/responses/Problema' }
+
+    /carrito:
+        get:
+            tags: [Carrito]
+            summary: Carrito con totales del motor de precios
+            responses:
+                '200':
+                    description: Carrito
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Carrito' }
+        delete:
+            tags: [Carrito]
+            summary: Vacía el carrito
+            responses:
+                '204': { description: 'Carrito vacío' }
+
+    /carrito/renglones:
+        put:
+            tags: [Carrito]
+            summary: Fija la cantidad de un producto (0 lo quita)
+            description: |
+                Idempotente: manda la cantidad final, no la que se suma. Respeta la
+                existencia y la venta máxima diaria (reglas 6 y 9) y rechaza
+                productos sin precio en la sucursal (regla 8).
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [producto_id, cantidad]
+                            properties:
+                                producto_id: { type: integer }
+                                cantidad: { type: integer, minimum: 0 }
+            responses:
+                '200':
+                    description: Carrito actualizado. Si se ajustó la cantidad, `avisos` lo dice.
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Carrito' }
+                '422': { $ref: '#/components/responses/Problema' }
+
+    /checkout/cotizacion:
+        post:
+            tags: [Checkout]
+            summary: Revisa el carrito y calcula el pedido sin crearlo
+            description: |
+                Mismo cálculo que crear el pedido. Devuelve lo que impide comprar
+                (producto sin precio, sin existencia, límite diario, compra mínima) en
+                `problemas`, uno por renglón, para que el front los muestre todos a la vez.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            { $ref: '#/components/schemas/SolicitudCheckout' }
+            responses:
+                '200':
+                    description: Cotización
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Cotizacion' }
+
+    /checkout/pedidos:
+        post:
+            tags: [Checkout]
+            summary: Crea el pedido con el carrito actual
+            description: |
+                En una transacción: vuelve a cotizar, valida que las direcciones sean
+                del cliente, guarda totales por renglón y vacía el carrito. Si algo
+                cambió desde la cotización (precio, existencia), responde 409 con la
+                cotización nueva. Con la misma `Idempotency-Key` devuelve el mismo
+                pedido sin crear otro.
+            parameters:
+                - $ref: '#/components/parameters/Idempotencia'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            allOf:
+                                - $ref: '#/components/schemas/SolicitudCheckout'
+                                - type: object
+                                  required: [total_esperado]
+                                  properties:
+                                      total_esperado:
+                                          {
+                                              type: string,
+                                              description: 'Total que vio el cliente; si no coincide, 409.',
+                                          }
+            responses:
+                '201':
+                    description: Pedido creado
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Pedido' }
+                '409':
+                    description: El total cambió
+                    content:
+                        application/problem+json:
+                            schema:
+                                allOf:
+                                    - $ref: '#/components/schemas/Problema'
+                                    - type: object
+                                      properties:
+                                          cotizacion:
+                                              {
+                                                  $ref: '#/components/schemas/Cotizacion',
+                                              }
+                '422': { $ref: '#/components/responses/Problema' }
+
+    /pedidos:
+        get:
+            tags: [Pedidos]
+            summary: Pedidos del cliente
+            parameters:
+                - { name: estado_pago, in: query, schema: { type: string } }
+                - { name: estado_envio, in: query, schema: { type: string } }
+                - {
+                      name: desde,
+                      in: query,
+                      schema: { type: string, format: date },
+                  }
+                - {
+                      name: hasta,
+                      in: query,
+                      schema: { type: string, format: date },
+                  }
+                - $ref: '#/components/parameters/Pagina'
+                - $ref: '#/components/parameters/PorPagina'
+            responses:
+                '200':
+                    description: Página de pedidos
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    datos:
+                                        {
+                                            type: array,
+                                            items:
+                                                {
+                                                    $ref: '#/components/schemas/Pedido',
+                                                },
+                                        }
+                                    paginacion:
+                                        {
+                                            $ref: '#/components/schemas/Paginacion',
+                                        }
+
+    /pedidos/{folio}:
+        get:
+            tags: [Pedidos]
+            summary: Detalle de un pedido propio
+            parameters:
+                - {
+                      name: folio,
+                      in: path,
+                      required: true,
+                      schema: { type: string },
+                  }
+            responses:
+                '200':
+                    description: Pedido
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Pedido' }
+                '404': { $ref: '#/components/responses/Problema' }
+
+    /pedidos/{folio}/pagos:
+        post:
+            tags: [Pagos]
+            summary: Inicia el pago de un pedido
+            description: |
+                Crea un intento de pago con la pasarela elegida (de las activas en la
+                instalación). El estado del pago lo cambian solo la pasarela, por su
+                webhook firmado, o el panel.
+            parameters:
+                - {
+                      name: folio,
+                      in: path,
+                      required: true,
+                      schema: { type: string },
+                  }
+                - $ref: '#/components/parameters/Idempotencia'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [pasarela]
+                            properties:
+                                pasarela:
+                                    {
+                                        type: string,
+                                        enum: [paypal, openpay, transferencia],
+                                    }
+                                token_tarjeta:
+                                    {
+                                        type: string,
+                                        description: 'Token de OpenPay creado en el front; la tarjeta nunca pasa por aquí.',
+                                    }
+                                device_session_id: { type: string }
+            responses:
+                '201':
+                    description: Intento de pago
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/IntentoPago' }
+                '409': { $ref: '#/components/responses/Problema' }
+
+components:
+    securitySchemes:
+        token:
+            type: http
+            scheme: bearer
+            description: Token de Sanctum. Vence según SANCTUM_EXPIRATION.
+
+    parameters:
+        Pagina:
+            {
+                name: pagina,
+                in: query,
+                schema: { type: integer, minimum: 1, default: 1 },
+            }
+        PorPagina:
+            {
+                name: por_pagina,
+                in: query,
+                schema:
+                    { type: integer, minimum: 1, maximum: 100, default: 20 },
+            }
+        Idempotencia:
+            name: Idempotency-Key
+            in: header
+            required: true
+            schema: { type: string, maxLength: 80 }
+
+    responses:
+        Problema:
+            description: Error
+            content:
+                application/problem+json:
+                    schema: { $ref: '#/components/schemas/Problema' }
+
+    schemas:
+        Importe:
+            type: string
+            pattern: '^-?\d+\.\d{2}$'
+            examples: ['116.00']
+
+        Problema:
+            type: object
+            required: [title, status, codigo]
+            properties:
+                type: { type: string }
+                title: { type: string }
+                status: { type: integer }
+                detail: { type: string }
+                codigo:
+                    {
+                        type: string,
+                        examples:
+                            [
+                                sin-precio,
+                                sin-existencia,
+                                limite-diario,
+                                compra-minima,
+                                total-cambio,
+                                cliente-requerido,
+                            ],
+                    }
+                errores:
+                    type: object
+                    additionalProperties:
+                        { type: array, items: { type: string } }
+
+        Paginacion:
+            type: object
+            properties:
+                pagina: { type: integer }
+                por_pagina: { type: integer }
+                total: { type: integer }
+                paginas: { type: integer }
+
+        Usuario:
+            type: object
+            properties:
+                id: { type: integer }
+                nombre: { type: string }
+                correo: { type: string }
+                avatar_url: { type: [string, 'null'] }
+                sucursal:
+                    {
+                        type: object,
+                        properties:
+                            { id: { type: integer }, nombre: { type: string } },
+                    }
+                cliente:
+                    type: [object, 'null']
+                    properties:
+                        numero: { type: [string, 'null'] }
+                        apellidos: { type: [string, 'null'] }
+                        nombre_farmacia: { type: [string, 'null'] }
+                        estado:
+                            {
+                                type: string,
+                                enum: [pendiente, aprobado, rechazado],
+                            }
+                roles: { type: array, items: { type: string } }
+                permisos: { type: array, items: { type: string } }
+
+        Promocion:
+            type: object
+            properties:
+                id: { type: integer }
+                tipo: { type: string, enum: [normal, volumen, axb] }
+                etiqueta:
+                    {
+                        type: string,
+                        examples: ['Por 6 Piezas 15% de Descuento'],
+                    }
+                descuento: { type: [string, 'null'] }
+                cantidad_minima: { type: [integer, 'null'] }
+                piezas_lleva: { type: [integer, 'null'] }
+                piezas_paga: { type: [integer, 'null'] }
+                termina_el: { type: string, format: date }
+
+        Producto:
+            type: object
+            properties:
+                id: { type: integer }
+                sku: { type: string }
+                slug: { type: string }
+                nombre: { type: string }
+                descripcion_corta: { type: [string, 'null'] }
+                imagen_url: { type: string }
+                laboratorio: { type: [string, 'null'] }
+                categorias:
+                    {
+                        type: array,
+                        items:
+                            {
+                                type: object,
+                                properties:
+                                    {
+                                        id: { type: integer },
+                                        nombre: { type: string },
+                                    },
+                            },
+                    }
+                principios_activos: { type: array, items: { type: string } }
+                precio:
+                    type: [object, 'null']
+                    description: null si no tiene precio en la sucursal del cliente
+                    properties:
+                        lista_con_iva: { $ref: '#/components/schemas/Importe' }
+                        final_con_iva: { $ref: '#/components/schemas/Importe' }
+                        iva_tasa: { type: string }
+                promocion:
+                    {
+                        oneOf:
+                            [
+                                { $ref: '#/components/schemas/Promocion' },
+                                { type: 'null' },
+                            ],
+                    }
+                existencia: { type: integer }
+                venta_maxima_diaria:
+                    { type: integer, description: '0 es sin límite' }
+                favorito: { type: boolean }
+
+        Renglon:
+            type: object
+            properties:
+                producto: { $ref: '#/components/schemas/Producto' }
+                cantidad: { type: integer }
+                subtotal: { $ref: '#/components/schemas/Importe' }
+                descuento: { $ref: '#/components/schemas/Importe' }
+                iva: { $ref: '#/components/schemas/Importe' }
+                total: { $ref: '#/components/schemas/Importe' }
+                problema:
+                    {
+                        oneOf:
+                            [
+                                { $ref: '#/components/schemas/Problema' },
+                                { type: 'null' },
+                            ],
+                    }
+
+        Totales:
+            type: object
+            properties:
+                subtotal: { $ref: '#/components/schemas/Importe' }
+                descuento: { $ref: '#/components/schemas/Importe' }
+                iva: { $ref: '#/components/schemas/Importe' }
+                total: { $ref: '#/components/schemas/Importe' }
+
+        Carrito:
+            type: object
+            properties:
+                renglones:
+                    {
+                        type: array,
+                        items: { $ref: '#/components/schemas/Renglon' },
+                    }
+                totales: { $ref: '#/components/schemas/Totales' }
+                avisos:
+                    {
+                        type: array,
+                        items: { $ref: '#/components/schemas/Problema' },
+                    }
+
+        SolicitudCheckout:
+            type: object
+            required: [tipo_entrega, tipo_comprobante, forma_pago]
+            properties:
+                tipo_entrega:
+                    { type: string, enum: [recogida, envio], default: recogida }
+                tipo_comprobante:
+                    { type: string, enum: [factura, ticket], default: factura }
+                forma_pago:
+                    { type: string, enum: [paypal, openpay, transferencia] }
+                direccion_envio_id:
+                    {
+                        type: [integer, 'null'],
+                        description: 'Obligatoria con envio',
+                    }
+                datos_facturacion_id:
+                    {
+                        type: [integer, 'null'],
+                        description: 'Obligatorio con factura',
+                    }
+                notas: { type: [string, 'null'], maxLength: 500 }
+
+        Cotizacion:
+            type: object
+            properties:
+                renglones:
+                    {
+                        type: array,
+                        items: { $ref: '#/components/schemas/Renglon' },
+                    }
+                totales: { $ref: '#/components/schemas/Totales' }
+                compra_minima: { $ref: '#/components/schemas/Importe' }
+                se_puede_comprar: { type: boolean }
+                problemas:
+                    {
+                        type: array,
+                        items: { $ref: '#/components/schemas/Problema' },
+                    }
+
+        Pedido:
+            type: object
+            properties:
+                folio: { type: string }
+                creado_en: { type: string, format: date-time }
+                sucursal: { type: string }
+                estado_pago:
+                    {
+                        type: object,
+                        properties:
+                            {
+                                clave: { type: string },
+                                nombre: { type: string },
+                            },
+                    }
+                estado_envio:
+                    {
+                        type: object,
+                        properties:
+                            {
+                                clave: { type: string },
+                                nombre: { type: string },
+                            },
+                    }
+                tipo_entrega: { type: string, enum: [recogida, envio] }
+                tipo_comprobante: { type: string, enum: [factura, ticket] }
+                forma_pago: { type: string }
+                renglones:
+                    {
+                        type: array,
+                        items: { $ref: '#/components/schemas/Renglon' },
+                    }
+                totales: { $ref: '#/components/schemas/Totales' }
+                direccion_envio: { type: [object, 'null'] }
+                datos_facturacion: { type: [object, 'null'] }
+                pdf_url: { type: string }
+
+        IntentoPago:
+            type: object
+            properties:
+                id: { type: integer }
+                pasarela: { type: string }
+                estado:
+                    {
+                        type: string,
+                        enum: [pendiente, requiere_accion, aprobado, rechazado],
+                    }
+                monto: { $ref: '#/components/schemas/Importe' }
+                url_redireccion:
+                    {
+                        type: [string, 'null'],
+                        description: 'PayPal o 3D Secure',
+                    }
+                referencia_transferencia: { type: [object, 'null'] }

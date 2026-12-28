@@ -25,12 +25,17 @@ final class Ajustes
     public const CLAVES = [
         'marca_nombre' => 'farmadev.marca.nombre',
         'marca_correo_contacto' => 'farmadev.marca.correo_contacto',
+        'marca_telefono' => 'farmadev.marca.telefono',
+        'marca_whatsapp' => 'farmadev.marca.whatsapp',
+        'marca_direccion' => 'farmadev.marca.direccion',
         'zona_horaria' => 'app.timezone',
         'correo_remitente_direccion' => 'mail.from.address',
         'correo_remitente_nombre' => 'mail.from.name',
         'modulos' => 'farmadev.modulos',
         'pasarelas' => 'farmadev.pasarelas',
         'precios_incluyen_iva' => 'farmadev.precios.incluyen_iva',
+        'pedido_monto_minimo' => 'farmadev.pedidos.monto_minimo',
+        'api_legado_variante' => 'farmadev.api_legado.variante',
     ];
 
     public function __construct(

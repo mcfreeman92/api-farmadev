@@ -76,6 +76,7 @@ erDiagram
 - **Promociones** con `tipo` (normal, volumen, axb), `jerarquia` y vigencia. `sucursal_id` nulo aplica a todas. Los escalones de volumen son varias filas de la misma jerarquía con distinta `cantidad_minima`. `origen` y `codigo_externo` sirven para las que importe SAP.
 - **Estados de pago y envío como catálogos** (regla 10) con `alias`: los textos que mandan los fronts hoy. La fase 3 traduce el texto libre de la API legado al estado.
 - **Pagos e idempotencia.** Un cobro es único por `pasarela + referencia_externa`, y un aviso de pasarela por `pasarela + evento_id`. Así un reintento no duplica cobros.
+- **Precios en las líneas de pedido**: `precio_unitario` es el de lista sin IVA; `subtotal` es sin IVA ya con descuento, `iva` y `total` con IVA. Salen del motor de precios al comprar y no se recalculan.
 - **Costo del producto** (`productos.costo`, `pedido_lineas.costo_unitario`) para medir ganancias en reportes y en el asistente; nunca sale en la API pública.
 - **Lealtad** con un libro de movimientos con signo y `restantes` por acumulación, para gastar primero los puntos que vencen antes (regla 14).
 - **Notificaciones** con la tabla estándar de Laravel, que sirve a la campana del ecommerce y del panel.

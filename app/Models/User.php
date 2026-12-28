@@ -149,6 +149,47 @@ class User extends Authenticatable
         return $this->activo && ($this->esAdministrador() || $this->checkPermissionTo(Acceso::PANEL));
     }
 
+    public function esCliente(): bool
+    {
+        return $this->hasRole(RolFijo::Cliente->value);
+    }
+
+    /**
+     * Puede entrar al ecommerce: activo, con acceso.ecommerce y, si es
+     * cliente, con su registro aprobado (regla 12).
+     */
+    public function puedeEntrarAlEcommerce(): bool
+    {
+        if (! $this->activo || ! ($this->esAdministrador() || $this->checkPermissionTo(Acceso::ECOMMERCE))) {
+            return false;
+        }
+
+        return ! $this->esCliente() || $this->cliente?->estaAprobado() === true;
+    }
+
+    /**
+     * Vendedores y quien tenga el permiso de comprar a nombre de clientes.
+     */
+    public function puedeOperarComoClientes(): bool
+    {
+        return $this->activo && ($this->esAdministrador() || $this->checkPermissionTo(Acceso::OPERAR_COMO_CLIENTE));
+    }
+
+    /**
+     * Regla 13: un vendedor solo atiende clientes activos y aprobados de su
+     * sucursal, y si el cliente tiene vendedor asignado, solo a los suyos.
+     */
+    public function puedeOperarComo(User $cliente): bool
+    {
+        if (! $this->puedeOperarComoClientes() || ! $cliente->esCliente() || ! $cliente->puedeEntrarAlEcommerce()) {
+            return false;
+        }
+
+        $asignado = $cliente->cliente?->vendedor_id;
+
+        return $this->alcanzaSucursal($cliente->sucursal_id) && ($asignado === null || $asignado === $this->id);
+    }
+
     /**
      * Un usuario tiene alcance global si es Administrador o si alguno de sus
      * roles es global. Si no, solo alcanza su propia sucursal.

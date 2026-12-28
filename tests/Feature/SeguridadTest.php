@@ -20,15 +20,18 @@ it('limita los intentos de la API', function () {
     $api = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($ruta) => str_starts_with($ruta->uri(), 'api/'));
 
+    expect($api)->not->toBeEmpty();
+
     foreach ($api as $ruta) {
-        expect($ruta->gatherMiddleware())->toContain('throttle:api');
+        expect($ruta->gatherMiddleware())->toContain('api');
     }
 
     expect(app('router')->getMiddlewareGroups()['api'])->toContain('throttle:api');
 });
 
 it('no expone tareas de mantenimiento como rutas', function () {
-    $uris = collect(Route::getRoutes()->getRoutes())->map->uri();
+    // api/clear-expired-carts queda por compatibilidad y no borra nada (regla 7).
+    $uris = collect(Route::getRoutes()->getRoutes())->map->uri()->reject(fn ($uri) => $uri === 'api/clear-expired-carts');
 
     expect($uris->filter(fn ($uri) => str_contains($uri, 'clear') || str_contains($uri, 'artisan')))->toBeEmpty();
 });
