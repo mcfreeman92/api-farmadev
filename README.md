@@ -2,7 +2,7 @@
 
 Backend y panel de administración del ecommerce, en Laravel 13. Un solo código que se instala por separado en el servidor de cada cliente, con su propia base de datos y sus módulos encendidos por configuración.
 
-- **API** para los fronts del ecommerce (Sanctum). La [API legado](docs/api-legado.md) responde con el mismo contrato que los sistemas actuales; la [API v2](docs/api-v2.yaml) está diseñada en OpenAPI y se implementa con el checkout en la fase 4.
+- **API** para los fronts del ecommerce (Sanctum). La [API legado](docs/api-legado.md) responde con el mismo contrato que los sistemas actuales; la [API v2](docs/api-v2.yaml), para fronts nuevos, está documentada en OpenAPI (sesión, catálogo, carrito, checkout, pedidos y pagos).
 - **Panel** en React con Inertia dentro del mismo Laravel (TypeScript, Tailwind, shadcn/ui).
 - **Roles y permisos** con `spatie/laravel-permission`: Cliente y Administrador fijos, los demás roles se crean en el panel con permisos por módulo y alcance por sucursal.
 
@@ -38,6 +38,9 @@ El seeder crea un catálogo de ejemplo (productos, precios por sucursal, promoci
 | `php artisan farmadev:instalar`  | Prepara una instalación nueva y su primer administrador                               |
 | `php artisan farmadev:permisos`  | Crea los permisos de módulos nuevos (corre en cada despliegue)                        |
 | `php artisan farmadev:catalogos` | Carga los catálogos base, como los estados de pago y envío (corre en cada despliegue) |
+| `php artisan carritos:vaciar`    | Vacía los carritos de todos los clientes                                              |
+| `php artisan lealtad:vencer`     | Vence los puntos con fecha pasada (corre solo cada noche)                             |
+| `php artisan sap:sincronizar`    | Trae de SAP artículos, precios y existencias (`--ahora` para no usar la cola)         |
 
 ## Seguridad
 

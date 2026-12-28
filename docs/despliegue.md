@@ -34,7 +34,11 @@ Cada cliente tiene su propia instalación: su servidor (o su sitio), su base de 
     - `FARMADEV_API_LEGADO_VARIANTE`: `estandar` o `dimefa`, según el front que ya usa el cliente.
     - `FARMADEV_URL_RESTABLECER`: la página del front donde el cliente elige su contraseña nueva.
     - `GOOGLE_CLIENT_ID` solo si el front tiene inicio de sesión con Google.
-    - Las llaves de pasarelas e integraciones (se agregan en las fases siguientes) van solo aquí.
+    - Pasarelas, solo las que use el cliente: `PAYPAL_*` y `OPENPAY_*` (llaves de producción, `PAYPAL_MODO=live`, `OPENPAY_SANDBOX=false`), y para transferencia `FARMADEV_TRANSFERENCIA_*`.
+    - Webhooks: en PayPal da de alta `https://<dominio>/api/callback-paypal` con los eventos `CHECKOUT.ORDER.APPROVED` y `PAYMENT.CAPTURE.*` y copia su ID en `PAYPAL_WEBHOOK_ID`. En OpenPay da de alta `https://<dominio>/api/webhook/openpay` con un usuario y contraseña largos y ponlos en `OPENPAY_WEBHOOK_USUARIO` y `OPENPAY_WEBHOOK_CONTRASENA`.
+    - Front nuevo (API v2): `FARMADEV_V2_URL_PAGO_TERMINADO` y `FARMADEV_V2_URL_PAGO_CANCELADO`, las páginas a las que vuelve el cliente después de PayPal o 3D Secure.
+    - SAP Business One, si aplica: `SAP_URL` (termina en `/b1s/v1`), `SAP_BASE_DATOS`, `SAP_USUARIO`, `SAP_CONTRASENA`, `SAP_LISTA_PRECIOS` y `SAP_CADA_MINUTOS`. La verificación TLS nunca se apaga; si el servidor de SAP usa un certificado propio, pon la ruta de su CA en `SAP_CA`. Liga cada sucursal con su almacén en el campo "código de almacén".
+    - Todas las llaves van solo aquí, nunca en el repositorio.
 3. Corre el primer despliegue: `deploy/deploy.sh main` (el script vive en el repo; la primera vez cópialo al servidor o clona el repo aparte).
 4. Prepara la instalación y el primer administrador:
     ```bash
@@ -68,12 +72,16 @@ Regresa `current` a la versión anterior. Las migraciones no se revierten solas:
 
 ## Qué queda programado
 
-| Tarea                                                 | Frecuencia      |
-| ----------------------------------------------------- | --------------- |
-| Borrar tokens de API vencidos                         | diario          |
-| Limpiar trabajos fallidos de más de 7 días            | diario          |
-| Limpiar lotes de colas viejos                         | diario          |
-| Borrar enlaces de restablecer contraseña vencidos     | cada 15 minutos |
-| Borrar auditoría más vieja que `ACTIVITY_LOGGER_DAYS` | semanal         |
+| Tarea                                                 | Frecuencia         |
+| ----------------------------------------------------- | ------------------ |
+| Borrar tokens de API vencidos                         | diario             |
+| Limpiar trabajos fallidos de más de 7 días            | diario             |
+| Limpiar lotes de colas viejos                         | diario             |
+| Borrar enlaces de restablecer contraseña vencidos     | cada 15 minutos    |
+| Borrar auditoría más vieja que `ACTIVITY_LOGGER_DAYS` | semanal            |
+| Vencer puntos de lealtad                              | diario, 00:15      |
+| Sincronizar con SAP (si está configurado)             | `SAP_CADA_MINUTOS` |
+
+Los correos, avisos y la sincronización con SAP corren en la cola: el proceso `queue:work` de [`deploy/supervisor.conf`](../deploy/supervisor.conf) debe estar activo. Si los correos a una dirección fallan tres veces seguidas, se dejan de mandar a esa dirección hasta que alguien la reactive.
 
 Ninguna tarea de mantenimiento se expone como ruta web.

@@ -64,9 +64,3 @@ it('filtra pedidos solo por campos permitidos', function () {
     $this->postJson('/api/purchases', ['filters' => [['property' => 'user_id', 'operator' => '=', 'value' => 1]]])
         ->assertStatus(422);
 });
-
-it('avisa que crear pedidos y pagar llega después', function () {
-    $this->postJson('/api/compra', ['products' => []])
-        ->assertStatus(501)
-        ->assertJsonPath('code', 'no-disponible');
-});

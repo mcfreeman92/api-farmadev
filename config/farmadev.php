@@ -37,6 +37,19 @@ return [
     // Pasarelas de pago ofrecidas en esta instalación (paypal, openpay, transferencia).
     'pasarelas' => $lista(env('FARMADEV_PASARELAS', '')),
 
+    // Datos que ve el cliente para pagar por transferencia.
+    'transferencia' => [
+        'banco' => env('FARMADEV_TRANSFERENCIA_BANCO'),
+        'beneficiario' => env('FARMADEV_TRANSFERENCIA_BENEFICIARIO'),
+        'clabe' => env('FARMADEV_TRANSFERENCIA_CLABE'),
+    ],
+
+    // URLs del front nuevo a las que vuelve el cliente después de pagar (API v2).
+    'api_v2' => [
+        'url_pago_terminado' => env('FARMADEV_V2_URL_PAGO_TERMINADO'),
+        'url_pago_cancelado' => env('FARMADEV_V2_URL_PAGO_CANCELADO'),
+    ],
+
     'precios' => [
         // true: los precios cargados ya incluyen IVA. false: se suma la tasa de cada producto.
         'incluyen_iva' => (bool) env('FARMADEV_PRECIOS_INCLUYEN_IVA', true),

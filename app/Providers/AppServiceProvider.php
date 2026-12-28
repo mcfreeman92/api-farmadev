@@ -4,14 +4,20 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\ApiLegado\ContextoCliente;
+use App\Modules\Pedidos\Eventos\AlCambiarPedido;
 use App\Modules\Sistema\Configuracion\Ajustes;
+use App\Modules\Sistema\Correos\ControlDeCorreos;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Events\NotificationSending;
+use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -44,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAuthorization();
         $this->configureRateLimiting();
         $this->configurePasswordReset();
+        $this->configureEvents();
 
         $this->app->make(Ajustes::class)->aplicar();
     }
@@ -120,5 +127,16 @@ class AppServiceProvider extends ServiceProvider
 
             return route('password.reset', ['token' => $token, 'email' => $usuario->getEmailForPasswordReset()]);
         });
+    }
+
+    /**
+     * Reacciones de los módulos a lo que pasa en otros (pedidos, correos).
+     */
+    private function configureEvents(): void
+    {
+        Event::subscribe(AlCambiarPedido::class);
+        Event::listen(NotificationSending::class, [ControlDeCorreos::class, 'alEnviar']);
+        Event::listen(NotificationSent::class, [ControlDeCorreos::class, 'alEnviarse']);
+        Event::listen(JobFailed::class, [ControlDeCorreos::class, 'alFallarTrabajo']);
     }
 }

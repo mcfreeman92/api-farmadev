@@ -22,6 +22,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 /**
  * @property int $id
  * @property string $folio
+ * @property string $canal
  * @property int $user_id
  * @property int $sucursal_id
  * @property int|null $capturado_por
@@ -41,6 +42,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property array<string, mixed>|null $datos_facturacion
  * @property string|null $referencia_pago_url
  * @property string|null $notas
+ * @property array<string, mixed>|null $datos_legado
+ * @property string|null $clave_idempotencia
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -49,7 +52,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
     'folio', 'user_id', 'sucursal_id', 'capturado_por', 'vendedor_id', 'forma_pago', 'tipo_entrega',
     'tipo_comprobante', 'estado_pago_id', 'estado_envio_id', 'subtotal', 'descuento', 'iva', 'total',
     'direccion_envio_id', 'datos_facturacion_id', 'direccion_envio', 'datos_facturacion',
-    'referencia_pago_url', 'notas',
+    'referencia_pago_url', 'notas', 'canal', 'datos_legado', 'clave_idempotencia',
 ])]
 #[UseFactory(PedidoFactory::class)]
 class Pedido extends Model
@@ -79,6 +82,7 @@ class Pedido extends Model
             'total' => 'decimal:2',
             'direccion_envio' => 'array',
             'datos_facturacion' => 'array',
+            'datos_legado' => 'array',
         ];
     }
 

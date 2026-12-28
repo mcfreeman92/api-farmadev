@@ -4,12 +4,12 @@ Un solo código en Laravel 13 que se instala por separado para cada cliente. Cad
 
 ## Piezas
 
-| Pieza               | Qué es                                                                                                                                                                                                                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API                 | Rutas en `routes/api.php` con Sanctum (tokens con vencimiento) y el limitador `api`. La API legado (`app/Modules/ApiLegado`) traduce los módulos al contrato de hoy; ver [api-legado.md](api-legado.md). La API v2 (`/api/v2`) está diseñada en [api-v2.yaml](api-v2.yaml). |
-| Panel               | React con Inertia dentro del mismo Laravel (kit oficial: TypeScript, Tailwind, shadcn/ui, Fortify con verificación en dos pasos). Rutas en `routes/web.php`.                                                                                                                |
-| Colas y programador | Cola en base de datos (o Redis) y `routes/console.php` para las tareas periódicas.                                                                                                                                                                                          |
-| Tiempo real         | Laravel Reverb. El panel solo se conecta si la instalación tiene `VITE_REVERB_APP_KEY`.                                                                                                                                                                                     |
+| Pieza               | Qué es                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API                 | Rutas en `routes/api.php` con Sanctum (tokens con vencimiento) y el limitador `api`. La API legado (`app/Modules/ApiLegado`) traduce los módulos al contrato de hoy; ver [api-legado.md](api-legado.md). La API v2 (`/api/v2`, `app/Modules/ApiV2`, rutas en `routes/api_v2.php`) sigue [api-v2.yaml](api-v2.yaml) y responde errores como `application/problem+json`. |
+| Panel               | React con Inertia dentro del mismo Laravel (kit oficial: TypeScript, Tailwind, shadcn/ui, Fortify con verificación en dos pasos). Rutas en `routes/web.php`.                                                                                                                                                                                                           |
+| Colas y programador | Cola en base de datos (o Redis) y `routes/console.php` para las tareas periódicas.                                                                                                                                                                                                                                                                                     |
+| Tiempo real         | Laravel Reverb. El panel solo se conecta si la instalación tiene `VITE_REVERB_APP_KEY`.                                                                                                                                                                                                                                                                                |
 
 ## Módulos
 
@@ -42,6 +42,15 @@ Reglas que se cuidan en el servidor:
 ## Precios
 
 `App\Modules\Precios\MotorPrecios` es el único lugar donde se calcula un importe: carrito, pedido, PDF, lealtad y las dos APIs lo usan. Parte del precio con IVA (lo suma si la instalación carga precios sin IVA), elige la promoción vigente de mayor jerarquía y, en las de volumen, el escalón más alto que alcanza la cantidad. La API legado solo cambia la forma (precios sin IVA, etiquetas de antes) con `App\Modules\ApiLegado\PreciosLegado`.
+
+## Pedidos, pagos y lealtad
+
+- **Crear un pedido** pasa siempre por `Pedidos\Crear\RevisarPedido` (precio en la sucursal, existencia, venta máxima diaria, compra mínima, direcciones del cliente) y `CrearPedido` (una transacción, totales guardados por línea, idempotencia por clave). La API legado, la v2 y el panel usan las mismas dos clases.
+- **El estado de pago** nace en Pendiente y solo lo cambia `Pagos\RegistrarPago`, que llaman las pasarelas (al volver el cliente, por su webhook verificado) o el panel. Un pago aprobado marca Pagado solo si cubre el total; un aviso viejo no regresa un pago aprobado.
+- **Eventos**: `PedidoCreado`, `PedidoPagado` y `PagoRevertido` disparan los puntos de lealtad (pendientes al crear, acreditados al pagar, cancelados si se rechaza) y los avisos por campana y correo.
+- **Correos**: van por la cola. `Sistema\Correos\ControlDeCorreos` registra cada envío y suspende un tipo de correo tras tres fallos seguidos.
+- **SAP Business One** (opcional): `Integraciones\Sap` trae artículos, precio de una lista y existencia por almacén en un trabajo de cola. Las credenciales van en el `.env` y la verificación TLS nunca se apaga.
+- **PDF y reportes**: `Reportes\Pdf\DocumentosPdf` (pedido carta, ticket de 80 mm, catálogo de precios y de ofertas por sucursal) y `Reportes\ReporteVentas` (CSV para Excel, por pedido o por producto, limitado a la sucursal de quien lo pide).
 
 ## Datos
 

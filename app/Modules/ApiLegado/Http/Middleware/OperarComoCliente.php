@@ -3,6 +3,7 @@
 namespace App\Modules\ApiLegado\Http\Middleware;
 
 use App\Models\User;
+use App\Modules\ApiV2\Problema;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,15 +20,18 @@ final class OperarComoCliente
 {
     public const CABECERA = 'X-Operar-Como';
 
-    private const SIN_SUPLANTAR = ['api/desconectar', 'api/vendedor/clientes'];
+    private const SIN_SUPLANTAR = ['api/desconectar', 'api/vendedor/clientes', 'api/v2/sesiones'];
 
-    private const SIN_CLIENTE_ELEGIDO = ['api/perfil', 'api/user', 'api/desconectar', 'api/vendedor/clientes'];
+    private const SIN_CLIENTE_ELEGIDO = ['api/perfil', 'api/user', 'api/desconectar', 'api/vendedor/clientes', 'api/v2/yo', 'api/v2/sesiones'];
 
     /** Cosas de la cuenta del cliente que el vendedor no toca. */
     private const BLOQUEADAS_OPERANDO = [
         'api/apicambiar-pass', 'api/cambiar-pass', 'api/editarperfil', 'api/subir-avatar',
         'api/change-noti-read/*', 'api/noti-read-all', 'api/noti-delete-all',
     ];
+
+    /** Códigos de la API v2 para cada rechazo. */
+    private const CODIGOS_V2 = [428 => 'cliente-requerido', 403 => 'acceso-denegado'];
 
     private const SOLO_LECTURA_OPERANDO = ['api/notifications/*', 'api/notifications-all/*'];
 
@@ -49,17 +53,14 @@ final class OperarComoCliente
             if ($real->puedeOperarComoClientes()) {
                 return $request->is(...self::SIN_CLIENTE_ELEGIDO)
                     ? $next($request)
-                    : response()->json([
-                        'msg' => 'Selecciona el cliente con el que vas a operar.',
-                        'code' => 'CLIENTE_REQUERIDO',
-                    ], 428);
+                    : $this->rechazar($request, 428, 'Selecciona el cliente con el que vas a operar.', ['code' => 'CLIENTE_REQUERIDO']);
             }
 
-            return response()->json(['msg' => 'El acceso ha sido denegado. Contacte al administrador.'], 403);
+            return $this->rechazar($request, 403, 'El acceso ha sido denegado. Contacte al administrador.');
         }
 
         if (! $real->puedeOperarComoClientes()) {
-            return response()->json(['msg' => 'No autorizado para operar como otro usuario.'], 403);
+            return $this->rechazar($request, 403, 'No autorizado para operar como otro usuario.');
         }
 
         if ($request->is(...self::SIN_SUPLANTAR)) {
@@ -69,12 +70,12 @@ final class OperarComoCliente
         $cliente = ctype_digit($id) ? User::query()->find((int) $id) : null;
 
         if (! $cliente instanceof User || ! $real->puedeOperarComo($cliente)) {
-            return response()->json(['msg' => 'Ese cliente no está asignado a tu cuenta.'], 403);
+            return $this->rechazar($request, 403, 'Ese cliente no está asignado a tu cuenta.');
         }
 
         if ($request->is(...self::BLOQUEADAS_OPERANDO)
             || ($request->is(...self::SOLO_LECTURA_OPERANDO) && ! $request->isMethod('GET'))) {
-            return response()->json(['msg' => 'Esta acción no está disponible mientras operas como un cliente.'], 403);
+            return $this->rechazar($request, 403, 'Esta acción no está disponible mientras operas como un cliente.');
         }
 
         $request->attributes->set('usuario_real', $real);
@@ -82,6 +83,18 @@ final class OperarComoCliente
         $request->setUserResolver(fn () => $cliente);
 
         return $next($request);
+    }
+
+    /**
+     * @param  array<string, string>  $extraLegado
+     */
+    private function rechazar(Request $request, int $estado, string $mensaje, array $extraLegado = []): Response
+    {
+        if ($request->is('api/v2/*')) {
+            return Problema::respuesta($estado, self::CODIGOS_V2[$estado], $mensaje);
+        }
+
+        return response()->json(['msg' => $mensaje, ...$extraLegado], $estado);
     }
 
     /**

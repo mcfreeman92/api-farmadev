@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
     title: API-farmadev v2
-    version: 2.0.0-diseno
+    version: 2.0.0
     description: |
-        API para fronts nuevos. Diseño de la fase 3; se implementa en la fase 4
-        junto con el módulo de pedidos y pagos, empezando por el checkout.
+        API para fronts nuevos. Implementada en app/Modules/ApiV2 (rutas en
+        routes/api_v2.php).
 
         Convenciones:
         - Rutas y campos en español, en snake_case. Importes en pesos con dos
@@ -334,6 +334,59 @@ paths:
                             schema: { $ref: '#/components/schemas/Pedido' }
                 '404': { $ref: '#/components/responses/Problema' }
 
+    /pedidos/{folio}/pdf:
+        get:
+            tags: [Pedidos]
+            summary: PDF del pedido (carta, o ticket de 80 mm con formato=ticket)
+            parameters:
+                - {
+                      name: folio,
+                      in: path,
+                      required: true,
+                      schema: { type: string },
+                  }
+                - {
+                      name: formato,
+                      in: query,
+                      schema: { type: string, enum: [carta, ticket] },
+                  }
+            responses:
+                '200':
+                    description: PDF
+                    content:
+                        application/pdf:
+                            schema: { type: string, format: binary }
+                '404': { $ref: '#/components/responses/Problema' }
+
+    /pedidos/{folio}/pagos/{id}/confirmar:
+        post:
+            tags: [Pagos]
+            summary: Pregunta a la pasarela cómo quedó un pago al volver el cliente
+            description: |
+                Para la vuelta desde 3D Secure (OpenPay) o desde PayPal (captura la
+                orden aprobada). Si el pago ya no está pendiente, solo lo devuelve.
+            parameters:
+                - {
+                      name: folio,
+                      in: path,
+                      required: true,
+                      schema: { type: string },
+                  }
+                - {
+                      name: id,
+                      in: path,
+                      required: true,
+                      schema: { type: integer },
+                  }
+            responses:
+                '200':
+                    description: Pago
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/IntentoPago' }
+                '404': { $ref: '#/components/responses/Problema' }
+                '409': { $ref: '#/components/responses/Problema' }
+
     /pedidos/{folio}/pagos:
         post:
             tags: [Pagos]
@@ -376,6 +429,7 @@ paths:
                         application/json:
                             schema: { $ref: '#/components/schemas/IntentoPago' }
                 '409': { $ref: '#/components/responses/Problema' }
+                '502': { $ref: '#/components/responses/Problema' }
 
 components:
     securitySchemes:
@@ -671,4 +725,13 @@ components:
                         type: [string, 'null'],
                         description: 'PayPal o 3D Secure',
                     }
-                referencia_transferencia: { type: [object, 'null'] }
+                referencia_transferencia:
+                    {
+                        type: [object, 'null'],
+                        description: 'banco, beneficiario, clabe y referencia (el folio)',
+                    }
+                mensaje:
+                    {
+                        type: [string, 'null'],
+                        description: 'Por qué se rechazó, en palabras para el cliente',
+                    }

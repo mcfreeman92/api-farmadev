@@ -1,0 +1,42 @@
+<?php
+
+use App\Modules\ApiV2\Http\Controllers\CarritoController;
+use App\Modules\ApiV2\Http\Controllers\CheckoutController;
+use App\Modules\ApiV2\Http\Controllers\PagosController;
+use App\Modules\ApiV2\Http\Controllers\PedidosController;
+use App\Modules\ApiV2\Http\Controllers\ProductosController;
+use App\Modules\ApiV2\Http\Controllers\SesionesController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API v2
+|--------------------------------------------------------------------------
+|
+| Para fronts nuevos. Contrato en docs/api-v2.yaml. Errores como
+| application/problem+json con un campo `codigo` estable.
+|
+*/
+
+Route::post('/sesiones', [SesionesController::class, 'crear'])->middleware('throttle:10,1,v2-sesion');
+
+Route::middleware(['auth:sanctum', 'legado.operar', 'throttle:api'])->group(function () {
+    Route::delete('/sesiones', [SesionesController::class, 'cerrar']);
+    Route::get('/yo', [SesionesController::class, 'yo']);
+
+    Route::get('/productos', [ProductosController::class, 'index']);
+    Route::get('/productos/{slug}', [ProductosController::class, 'show']);
+
+    Route::get('/carrito', [CarritoController::class, 'show']);
+    Route::delete('/carrito', [CarritoController::class, 'vaciar']);
+    Route::put('/carrito/renglones', [CarritoController::class, 'fijar']);
+
+    Route::post('/checkout/cotizacion', [CheckoutController::class, 'cotizar']);
+    Route::post('/checkout/pedidos', [CheckoutController::class, 'crear'])->middleware('throttle:20,1,v2-pedido');
+
+    Route::get('/pedidos', [PedidosController::class, 'index']);
+    Route::get('/pedidos/{folio}', [PedidosController::class, 'show']);
+    Route::get('/pedidos/{folio}/pdf', [PedidosController::class, 'pdf'])->middleware('throttle:30,1,v2-pdf');
+    Route::post('/pedidos/{folio}/pagos', [PagosController::class, 'iniciar'])->middleware('throttle:10,1,v2-pago');
+    Route::post('/pedidos/{folio}/pagos/{id}/confirmar', [PagosController::class, 'confirmar'])->whereNumber('id')->middleware('throttle:30,1,v2-confirmar-pago');
+});

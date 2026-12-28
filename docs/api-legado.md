@@ -68,21 +68,24 @@ IVA como antes.
 
 ## Rutas
 
-| Ruta                                                                                                                                     | Estado                  |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `ingresar`, `registrar`, `recuperar-pass`, `auth-google`                                                                                 | Listas                  |
-| `perfil`, `user`, `editarperfil`, `subir-avatar`, `apicambiar-pass`, `cambiar-pass`, `desconectar`                                       | Listas                  |
-| `sucursales`, `sucursal/{id}`, `rutas`, `configuracion`, `get-configuration-api`                                                         | Listas                  |
-| Catálogo: `products/*`, `product/{id_or_slug}`, `allproducts/*`, `products-*`, `product-promociones`, `category-product`, `laboratorios` | Listas                  |
-| Contenido: `slider`, `modal`, `top-promo`, `fake-noti`, `metodos-pago`                                                                   | Listas                  |
-| `cart-user`, `cart-user-delete-all`, `fav-user`, `fav-user-delete-all`                                                                   | Listas                  |
-| `shipping-address*`, `billing-address*`                                                                                                  | Listas                  |
-| `noti*`, `change-noti-read/{id}`, `notifications/*`                                                                                      | Listas                  |
-| `vendedor/clientes`                                                                                                                      | Lista                   |
-| `compra` (GET), `compra/{id}` (GET), `purchases`, `purchases/details/{id}`                                                               | Listas                  |
-| `compra` (POST, PUT, DELETE), `compra-pdf/{id}`, `product/catalogo/{cant?}`                                                              | Fase 4 (responden 501)  |
-| `openpay-config`, `compra/payment/*`, `webhook/openpay`, `callback-paypal`, `paypal-process/{orderId}`                                   | Fase 4 (responden 501)  |
-| `clear-expired-carts`                                                                                                                    | No borra nada (regla 7) |
+| Ruta                                                                                                                                                   | Estado                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `ingresar`, `registrar`, `recuperar-pass`, `auth-google`                                                                                               | Listas                  |
+| `perfil`, `user`, `editarperfil`, `subir-avatar`, `apicambiar-pass`, `cambiar-pass`, `desconectar`                                                     | Listas                  |
+| `sucursales`, `sucursal/{id}`, `rutas`, `configuracion`, `get-configuration-api`                                                                       | Listas                  |
+| Catálogo: `products/*`, `product/{id_or_slug}`, `allproducts/*`, `products-*`, `product-promociones`, `category-product`, `laboratorios`               | Listas                  |
+| Contenido: `slider`, `modal`, `top-promo`, `fake-noti`, `metodos-pago`                                                                                 | Listas                  |
+| `cart-user`, `cart-user-delete-all`, `fav-user`, `fav-user-delete-all`                                                                                 | Listas                  |
+| `shipping-address*`, `billing-address*`                                                                                                                | Listas                  |
+| `noti*`, `change-noti-read/{id}`, `notifications/*`                                                                                                    | Listas                  |
+| `vendedor/clientes`                                                                                                                                    | Lista                   |
+| `compra` (GET), `compra/{id}` (GET), `purchases`, `purchases/details/{id}`                                                                             | Listas                  |
+| `compra` (POST), `compra/payment/openpay`, `compra/payment/transfer`, `compra/payment/verify-3ds/{id}`, `openpay-config`                               | Listas                  |
+| `compra-pdf/{id}`, `product/catalogo/{cant?}`, `promociones/catalogo-pdf`                                                                              | Listas                  |
+| `webhook/openpay`, `callback-paypal`, `paypal-process/{orderId}`                                                                                       | Listas                  |
+| `lealtad/bolsas`, `lealtad/premios`, `lealtad/movimientos`, `lealtad/canjes`, `lealtad/canjes/{id}/cancelar`, `lealtad/simular`, `lealtad/pedido/{id}` | Listas (módulo Lealtad) |
+| `compra/{id}` (PUT, DELETE)                                                                                                                            | 403 a propósito         |
+| `clear-expired-carts`                                                                                                                                  | No borra nada (regla 7) |
 
 Se agregó `POST /api/restablecer-pass` (`token`, `email`, `password`,
 `password_confirmation`) para que el front cambie la contraseña con el enlace
@@ -127,7 +130,34 @@ Cambios a propósito, por seguridad o por las reglas de negocio confirmadas:
   negocio (nombre, correo, teléfono, WhatsApp, dirección, logo y compra
   mínima), nunca llaves.
 - **`clear-expired-carts`**: ya no vacía carritos (regla 7); el administrador
-  los vacía desde el panel (fase 4).
+  los vacía desde el panel (pide contraseña y escribir VACIAR) o con
+  `php artisan carritos:vaciar`.
+- **Crear pedido** (`POST compra`): los importes salen del motor de precios
+  del servidor, no de lo que manda el front; `status_pago` y `status_envio`
+  del front se ignoran (el pedido nace Pendiente). Se rechaza con `422` y un
+  `code` estable: `sin-precio` (con la lista en `productos`), `sin-existencia`,
+  `limite-diario`, `compra-minima`, `direccion-invalida`,
+  `facturacion-invalida`, `producto-no-existe`. Las direcciones deben ser del
+  cliente. El texto de `tipo_pago`, `tipo_envio` y `tipo_comprobante` se
+  guarda tal cual y se devuelve igual.
+- **PayPal en la API legado**: si llega `cod_compra` con `tipo_pago` PayPal,
+  se consulta la orden con PayPal y el pedido queda Pagado solo si la captura
+  cubre el total. Una orden ya usada no paga un segundo pedido.
+- **OpenPay**: se cobra el total que calcula el servidor; si el front manda
+  otro `amount`, responde `409` con `code: "total-cambio"` y el total correcto
+  para que el cliente lo confirme. Si el banco no responde, el pedido queda
+  Pendiente (no se da por rechazado).
+- **Editar o cancelar pedidos** (`PUT`/`DELETE compra/{id}`): responden 403;
+  los cambios de estado los hace la pasarela o el panel.
+- **Webhooks**: OpenPay con usuario y contraseña (`OPENPAY_WEBHOOK_*`) y
+  PayPal con su firma (`PAYPAL_WEBHOOK_ID`). En los dos casos se vuelve a
+  consultar el cargo con la pasarela antes de cambiar el pedido, y cada aviso
+  se procesa una sola vez.
+- **PDF**: `compra-pdf/{id}` solo da los pedidos del propio cliente. El
+  catálogo PDF ya no se guarda en una carpeta pública; se arma al pedirlo
+  (máximo 3000 productos).
+- **Lealtad**: rutas de Luin (`/api/lealtad/...`) con las mismas respuestas;
+  desaparecen (404) si el módulo Lealtad está apagado.
 - **Resource routes**: `cart-user` y `fav-user` publican index, store, show,
   update y destroy; las rutas `create` y `edit` de antes devolvían vacío y no
   se publican.
