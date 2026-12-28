@@ -1,3 +1,5 @@
+import '@fontsource-variable/instrument-sans';
+import { configureEcho } from '@laravel/echo-react';
 import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -6,14 +8,17 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// Tiempo real (Reverb): solo se conecta si la instalación lo configuró.
+if (import.meta.env.VITE_REVERB_APP_KEY) {
+    configureEcho({ broadcaster: 'reverb' });
+}
+
+const appName = import.meta.env.VITE_APP_NAME || 'Farmadev';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'welcome':
-                return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

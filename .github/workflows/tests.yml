@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   ci:
+    name: Pruebas, estilo y tipos
     runs-on: ubuntu-latest
 
     steps:
@@ -36,3 +37,27 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Dependencias PHP sin vulnerabilidades conocidas
+        run: composer audit
+
+      - name: Dependencias JS sin vulnerabilidades altas
+        run: npm audit --omit=dev --audit-level=high
+
+  secretos:
+    name: Escaneo de secretos
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Gitleaks
+        env:
+          GITLEAKS_VERSION: 8.28.0
+        run: |
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz gitleaks
+          ./gitleaks git . --redact --no-banner --exit-code 1

@@ -12,6 +12,8 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /** Permisos efectivos ("modulo.accion"). Solo para mostrar u ocultar; el servidor siempre revisa. */
+    permisos: string[];
 };
 
 export type TwoFactorSetupData = {

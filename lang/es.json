@@ -1,0 +1,9 @@
+{
+    "Password updated.": "Contraseña actualizada.",
+    "Profile updated.": "Perfil actualizado.",
+    "The provided password was incorrect.": "La contraseña no es correcta.",
+    "The provided two factor authentication code was invalid.": "El código de verificación en dos pasos no es válido.",
+    "The provided two factor recovery code was invalid.": "El código de recuperación no es válido.",
+    "Two factor authentication enabled.": "Verificación en dos pasos activada.",
+    "Two factor authentication disabled.": "Verificación en dos pasos desactivada."
+}

@@ -11,4 +11,11 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon | null;
     isActive?: boolean;
+    /** Permiso necesario para ver la opción en el menú. */
+    permiso?: string;
+};
+
+export type NavGroup = {
+    title: string;
+    items: NavItem[];
 };

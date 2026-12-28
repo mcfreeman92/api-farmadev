@@ -3,6 +3,9 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Modules\Sistema\Acceso\Rol;
+use App\Modules\Sistema\Acceso\RolFijo;
+use App\Modules\Sucursales\Sucursal;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -34,6 +37,35 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    public function administrador(): static
+    {
+        return $this->conRol(RolFijo::Administrador->value);
+    }
+
+    public function cliente(): static
+    {
+        return $this->conRol(RolFijo::Cliente->value);
+    }
+
+    public function conRol(string|Rol $rol): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->assignRole($rol));
+    }
+
+    public function enSucursal(Sucursal $sucursal): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'sucursal_id' => $sucursal->id,
+        ]);
+    }
+
+    public function inactivo(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'activo' => false,
+        ]);
     }
 
     /**
