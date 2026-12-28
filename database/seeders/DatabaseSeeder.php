@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Modules\Clientes\Cliente;
 use App\Modules\Sistema\Acceso\Acceso;
 use App\Modules\Sistema\Acceso\Alcance;
 use App\Modules\Sistema\Acceso\Rol;
@@ -17,7 +18,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(AccesoSeeder::class);
+        $this->call(BaseSeeder::class);
 
         if (app()->isProduction()) {
             return;
@@ -57,10 +58,13 @@ class DatabaseSeeder extends Seeder
             'name' => 'Vendedor Norte',
             'email' => 'vendedor@example.com',
         ]);
-        User::factory()->cliente()->enSucursal($matriz)->create([
+        $cliente = User::factory()->cliente()->enSucursal($matriz)->create([
             'name' => 'Cliente de prueba',
             'email' => 'cliente@example.com',
         ]);
+        Cliente::factory()->for($cliente)->create();
+
+        $this->call(DemoSeeder::class);
     }
 
     /**

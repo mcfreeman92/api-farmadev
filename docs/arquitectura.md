@@ -37,7 +37,11 @@ Reglas que se cuidan en el servidor:
 - Nadie puede dar un rol con permisos que él no tiene, ni un rol global si su alcance es por sucursal; Administrador solo lo da otro Administrador.
 - Los usuarios no se borran: se desactivan, y al desactivarlos se les cortan los tokens de API.
 
-`php artisan farmadev:permisos` crea permisos y roles fijos; es idempotente y corre en cada despliegue.
+`php artisan farmadev:permisos` crea permisos y roles fijos, y `php artisan farmadev:catalogos` los catálogos base (estados de pago y envío). Los dos son idempotentes y corren en cada despliegue.
+
+## Datos
+
+El esquema completo, sus decisiones y dónde cae cada dato de los sistemas actuales están en [esquema.md](esquema.md).
 
 ## Configuración por instalación
 

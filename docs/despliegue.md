@@ -38,7 +38,7 @@ Cada cliente tiene su propia instalación: su servidor (o su sitio), su base de 
     cd /var/www/farmadev/current
     php artisan farmadev:instalar
     ```
-    Pide el nombre de la primera sucursal y los datos del administrador. La contraseña se escribe en pantalla y no queda en el historial.
+    Crea permisos, roles fijos y catálogos base, y pide el nombre de la primera sucursal y los datos del administrador. La contraseña se escribe en pantalla y no queda en el historial.
 5. Configura nginx con [`deploy/nginx.conf`](../deploy/nginx.conf), los procesos con [`deploy/supervisor.conf`](../deploy/supervisor.conf) y el programador en cron:
     ```
     * * * * * cd /var/www/farmadev/current && php artisan schedule:run >> /dev/null 2>&1
@@ -51,7 +51,7 @@ Cada cliente tiene su propia instalación: su servidor (o su sitio), su base de 
 deploy/deploy.sh main        # o una etiqueta: deploy/deploy.sh v1.2.0
 ```
 
-El script descarga la versión, instala dependencias, compila el panel, corre migraciones y `farmadev:permisos`, arma las cachés y solo al final cambia el enlace `current`. Las colas y Reverb se reinician para tomar el código nuevo.
+El script descarga la versión, instala dependencias, compila el panel, corre migraciones, `farmadev:permisos` y `farmadev:catalogos`, arma las cachés y solo al final cambia el enlace `current`. Las colas y Reverb se reinician para tomar el código nuevo.
 
 Para que no haya tiempo fuera, las migraciones deben ser compatibles con la versión anterior durante unos segundos (agregar columnas antes de usarlas, quitar las viejas en un despliegue posterior).
 
