@@ -14,6 +14,9 @@ export default function AppLogo() {
                 <span className="mb-0.5 truncate leading-tight font-semibold">
                     {name}
                 </span>
+                <span className="truncate text-xs text-muted-foreground">
+                    Panel de administración
+                </span>
             </div>
         </>
     );

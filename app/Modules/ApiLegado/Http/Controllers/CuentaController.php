@@ -325,14 +325,6 @@ final class CuentaController extends Controller
         ]);
     }
 
-    private function usuario(Request $request): User
-    {
-        $usuario = $request->user();
-        abort_unless($usuario instanceof User, 401);
-
-        return $usuario;
-    }
-
     private function guardarAvatar(?UploadedFile $archivo): ?string
     {
         if ($archivo === null) {

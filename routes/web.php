@@ -1,17 +1,78 @@
 <?php
 
 use App\Modules\Carrito\Http\VaciarCarritosController;
+use App\Modules\Catalogo\Http\ProductosController;
+use App\Modules\Clientes\Http\ClientesController;
+use App\Modules\Lealtad\Http\LealtadPanelController;
+use App\Modules\Pedidos\Http\PedidosController;
+use App\Modules\Precios\Http\PromocionesController;
 use App\Modules\Reportes\Http\ReporteVentasController;
+use App\Modules\Reportes\Tablero\TableroController;
 use App\Modules\Sistema\Acceso\RolController;
 use App\Modules\Sistema\Auditoria\AuditoriaController;
 use App\Modules\Sistema\Configuracion\ConfiguracionController;
+use App\Modules\Sistema\Panel\PanelController;
+use App\Modules\Sistema\Recursos\RecursosController;
 use App\Modules\Sistema\Usuarios\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth', 'panel'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', TableroController::class)->name('dashboard');
+
+    Route::post('panel/sucursal', [PanelController::class, 'elegirSucursal'])->name('panel.sucursal');
+    Route::get('notificaciones', [PanelController::class, 'notificaciones'])->name('notificaciones.index');
+    Route::get('notificaciones/recientes', [PanelController::class, 'recientes'])->name('notificaciones.recientes');
+    Route::patch('notificaciones/{id}/leida', [PanelController::class, 'leer'])->name('notificaciones.leer');
+    Route::post('notificaciones/leidas', [PanelController::class, 'leerTodas'])->name('notificaciones.leer-todas');
+
+    Route::middleware('modulo:pedidos')->group(function () {
+        Route::get('pedidos', [PedidosController::class, 'index'])->name('pedidos.index');
+        Route::get('pedidos/{pedido}', [PedidosController::class, 'show'])->name('pedidos.show');
+        Route::get('pedidos/{pedido}/pdf', [PedidosController::class, 'pdf'])->name('pedidos.pdf');
+        Route::patch('pedidos/{pedido}/envio', [PedidosController::class, 'cambiarEnvio'])->name('pedidos.envio');
+        Route::post('pedidos/{pedido}/pago', [PedidosController::class, 'confirmarPago'])->name('pedidos.pago');
+        Route::post('pedidos/{pedido}/cancelar', [PedidosController::class, 'cancelar'])->name('pedidos.cancelar');
+    });
+
+    Route::middleware('modulo:catalogo')->group(function () {
+        Route::get('productos', [ProductosController::class, 'index'])->name('productos.index');
+        Route::get('productos/nuevo', [ProductosController::class, 'create'])->name('productos.create');
+        Route::post('productos', [ProductosController::class, 'store'])->name('productos.store');
+        Route::get('productos/{producto}', [ProductosController::class, 'edit'])->name('productos.edit');
+        Route::post('productos/{producto}', [ProductosController::class, 'update'])->name('productos.update');
+        Route::put('productos/{producto}/precios', [ProductosController::class, 'precios'])->name('productos.precios');
+    });
+
+    Route::middleware('modulo:precios')->group(function () {
+        Route::get('promociones/productos', [PromocionesController::class, 'buscarProductos'])->name('promociones.productos');
+        Route::resource('promociones', PromocionesController::class)->except('show')->parameters(['promociones' => 'promocion']);
+    });
+
+    Route::middleware('modulo:lealtad')->prefix('lealtad')->name('lealtad.')->group(function () {
+        Route::get('canjes', [LealtadPanelController::class, 'canjes'])->name('canjes');
+        Route::patch('canjes/{canje}', [LealtadPanelController::class, 'cambiarCanje'])->name('canjes.estado');
+        Route::get('premios/{premio}/existencias', [LealtadPanelController::class, 'existencias'])->name('existencias');
+        Route::put('premios/{premio}/existencias', [LealtadPanelController::class, 'guardarExistencias'])->name('existencias.guardar');
+        Route::post('clientes/{cliente}/ajuste', [LealtadPanelController::class, 'ajustar'])->name('ajuste');
+    });
+
+    Route::middleware('modulo:clientes')->group(function () {
+        Route::get('clientes', [ClientesController::class, 'index'])->name('clientes.index');
+        Route::get('clientes/{cliente}', [ClientesController::class, 'show'])->name('clientes.show');
+        Route::put('clientes/{cliente}', [ClientesController::class, 'update'])->name('clientes.update');
+        Route::post('clientes/{cliente}/revision', [ClientesController::class, 'revisar'])->name('clientes.revisar');
+    });
+
+    Route::prefix('catalogos/{recurso}')->name('recursos.')->controller(RecursosController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nuevo', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}', 'edit')->whereNumber('id')->name('edit');
+        Route::post('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+    });
 
     Route::delete('carritos', VaciarCarritosController::class)
         ->middleware(['password.confirm', 'throttle:3,1,vaciar-carritos'])

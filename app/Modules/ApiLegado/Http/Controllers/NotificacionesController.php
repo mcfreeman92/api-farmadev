@@ -3,7 +3,6 @@
 namespace App\Modules\ApiLegado\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
@@ -122,13 +121,5 @@ final class NotificacionesController extends Controller
     private function noEncontrada(): JsonResponse
     {
         return response()->json(['success' => false, 'message' => 'Notificación no encontrada'], 404);
-    }
-
-    private function usuario(Request $request): User
-    {
-        $usuario = $request->user();
-        abort_unless($usuario instanceof User, 401);
-
-        return $usuario;
     }
 }
