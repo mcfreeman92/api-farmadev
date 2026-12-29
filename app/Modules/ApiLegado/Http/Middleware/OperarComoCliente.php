@@ -82,7 +82,18 @@ final class OperarComoCliente
         auth()->setUser($cliente);
         $request->setUserResolver(fn () => $cliente);
 
-        return $next($request);
+        $respuesta = $next($request);
+
+        // Auditoría: quién hizo qué a nombre de quién (las lecturas no se anotan).
+        if (! $request->isMethodSafe()) {
+            activity('operar_como_cliente')
+                ->causedBy($real)
+                ->performedOn($cliente)
+                ->withProperties(['metodo' => $request->method(), 'ruta' => '/'.$request->path(), 'estado' => $respuesta->getStatusCode()])
+                ->log('Operó como cliente');
+        }
+
+        return $respuesta;
     }
 
     /**
