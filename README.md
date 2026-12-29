@@ -3,7 +3,7 @@
 Backend y panel de administración del ecommerce, en Laravel 13. Un solo código que se instala por separado en el servidor de cada cliente, con su propia base de datos y sus módulos encendidos por configuración.
 
 - **API** para los fronts del ecommerce (Sanctum). La [API legado](docs/api-legado.md) responde con el mismo contrato que los sistemas actuales; la [API v2](docs/api-v2.yaml), para fronts nuevos, está documentada en OpenAPI (sesión, catálogo, carrito, checkout, pedidos y pagos).
-- **Panel** en React con Inertia dentro del mismo Laravel (TypeScript, Tailwind, shadcn/ui).
+- **Panel** en React con Inertia dentro del mismo Laravel (TypeScript, Tailwind, shadcn/ui): tablero con ventas por periodo, pedidos, clientes y solicitudes de acceso, productos, promociones, listas de precios, inventario con alertas, facturación, calificaciones, lealtad, rutas y horarios, vendedores con metas, carritos abandonados, clientes inactivos y en tiempo real, catálogos, archivos, exportación a Excel y un asistente de IA con el proveedor que elija cada cliente.
 - **Roles y permisos** con `spatie/laravel-permission`: Cliente y Administrador fijos, los demás roles se crean en el panel con permisos por módulo y alcance por sucursal.
 
 Más detalle en [docs/arquitectura.md](docs/arquitectura.md), el modelo de datos en [docs/esquema.md](docs/esquema.md) y la guía de servidor en [docs/despliegue.md](docs/despliegue.md).

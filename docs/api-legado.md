@@ -91,6 +91,11 @@ Se agregó `POST /api/restablecer-pass` (`token`, `email`, `password`,
 `password_confirmation`) para que el front cambie la contraseña con el enlace
 del correo.
 
+También se agregó `POST /api/actividad` (con sesión): `plataforma` (`web`,
+`android`, `ios` u `otra`) y `pantalla` (texto corto, opcional). Responde 204. Es opcional: el front que la llame cada minuto o al cambiar de
+pantalla aparece en "Clientes en tiempo real" del panel; el que no la
+llame sigue funcionando igual.
+
 ## Diferencias con los backends anteriores
 
 Cambios a propósito, por seguridad o por las reglas de negocio confirmadas:

@@ -431,6 +431,175 @@ paths:
                 '409': { $ref: '#/components/responses/Problema' }
                 '502': { $ref: '#/components/responses/Problema' }
 
+    /pedidos/{folio}/calificacion:
+        put:
+            tags: [Pedidos]
+            summary: Califica un pedido pagado o entregado
+            description: Una calificación por pedido; volver a enviarla la corrige.
+            parameters:
+                - {
+                      name: folio,
+                      in: path,
+                      required: true,
+                      schema: { type: string },
+                  }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [estrellas]
+                            properties:
+                                estrellas:
+                                    { type: integer, minimum: 1, maximum: 5 }
+                                comentario: { type: string, maxLength: 1000 }
+            responses:
+                '200':
+                    description: Pedido con su calificación
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Pedido' }
+                '404': { $ref: '#/components/responses/Problema' }
+                '422': { $ref: '#/components/responses/Problema' }
+
+    /pedidos/{folio}/factura:
+        post:
+            tags: [Pedidos]
+            summary: Pide factura de un pedido pagado
+            description: |
+                Los pedidos con tipo_comprobante factura la piden solos al pagarse.
+                Esta ruta sirve para pedirla después. Al emitirla, el cliente recibe
+                un aviso y los enlaces aparecen en `factura` del pedido.
+            parameters:
+                - {
+                      name: folio,
+                      in: path,
+                      required: true,
+                      schema: { type: string },
+                  }
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                notas: { type: string, maxLength: 500 }
+            responses:
+                '201':
+                    description: Pedido con su solicitud de factura
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Pedido' }
+                '422': { $ref: '#/components/responses/Problema' }
+
+    /pedidos/{folio}/factura/{tipo}:
+        get:
+            tags: [Pedidos]
+            summary: Descarga el PDF o XML de la factura emitida
+            parameters:
+                - {
+                      name: folio,
+                      in: path,
+                      required: true,
+                      schema: { type: string },
+                  }
+                - {
+                      name: tipo,
+                      in: path,
+                      required: true,
+                      schema: { type: string, enum: [pdf, xml] },
+                  }
+            responses:
+                '200': { description: Archivo }
+                '404': { $ref: '#/components/responses/Problema' }
+
+    /actividad:
+        post:
+            tags: [Cuenta]
+            summary: Avisa en qué pantalla está el cliente
+            description: Opcional. Con esto el panel muestra a los clientes conectados. Llámala al cambiar de pantalla o cada minuto.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [plataforma]
+                            properties:
+                                plataforma:
+                                    {
+                                        type: string,
+                                        enum: [web, android, ios, otra],
+                                    }
+                                pantalla: { type: string, maxLength: 120 }
+            responses:
+                '204': { description: Registrado }
+
+    /asistente:
+        post:
+            tags: [Asistente]
+            summary: Platica con el asistente de compras
+            description: |
+                Solo si la instalación lo encendió para la tienda. El historial lo guarda
+                el front (máximo 20 mensajes). Si el asistente arma un pedido, viene en
+                `propuesta`; no toca el carrito: el front se lo muestra al cliente y, si
+                lo confirma, manda cada renglón a PUT /carrito/renglones.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [mensaje]
+                            properties:
+                                mensaje: { type: string, maxLength: 1000 }
+                                historial:
+                                    type: array
+                                    maxItems: 20
+                                    items:
+                                        type: object
+                                        required: [rol, texto]
+                                        properties:
+                                            rol:
+                                                {
+                                                    type: string,
+                                                    enum: [usuario, asistente],
+                                                }
+                                            texto: { type: string }
+            responses:
+                '200':
+                    description: Respuesta
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    respuesta: { type: string }
+                                    propuesta:
+                                        type: [object, 'null']
+                                        properties:
+                                            total:
+                                                {
+                                                    $ref: '#/components/schemas/Importe',
+                                                }
+                                            renglones:
+                                                type: array
+                                                items:
+                                                    type: object
+                                                    properties:
+                                                        producto_id:
+                                                            { type: integer }
+                                                        nombre: { type: string }
+                                                        cantidad:
+                                                            { type: integer }
+                                                        total:
+                                                            {
+                                                                $ref: '#/components/schemas/Importe',
+                                                            }
+                '404': { $ref: '#/components/responses/Problema' }
+                '502': { $ref: '#/components/responses/Problema' }
+
 components:
     securitySchemes:
         token:
@@ -708,6 +877,24 @@ components:
                 direccion_envio: { type: [object, 'null'] }
                 datos_facturacion: { type: [object, 'null'] }
                 pdf_url: { type: string }
+                calificacion:
+                    type: [object, 'null']
+                    properties:
+                        estrellas: { type: integer, minimum: 1, maximum: 5 }
+                        comentario: { type: [string, 'null'] }
+                        respuesta: { type: [string, 'null'] }
+                factura:
+                    type: [object, 'null']
+                    properties:
+                        estado:
+                            {
+                                type: string,
+                                enum: [pendiente, emitida, rechazada],
+                            }
+                        folio_fiscal: { type: [string, 'null'] }
+                        respuesta: { type: [string, 'null'] }
+                        pdf_url: { type: [string, 'null'] }
+                        xml_url: { type: [string, 'null'] }
 
         IntentoPago:
             type: object

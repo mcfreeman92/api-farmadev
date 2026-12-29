@@ -45,12 +45,15 @@ Cada cliente tiene su propia instalación: su servidor (o su sitio), su base de 
     cd /var/www/farmadev/current
     php artisan farmadev:instalar
     ```
-    Crea permisos, roles fijos y catálogos base, y pide el nombre de la primera sucursal y los datos del administrador. La contraseña se escribe en pantalla y no queda en el historial.
+    Crea permisos, roles fijos, roles de ejemplo editables y catálogos base, y pide el nombre de la primera sucursal y los datos del administrador. La contraseña se escribe en pantalla y no queda en el historial.
 5. Configura nginx con [`deploy/nginx.conf`](../deploy/nginx.conf), los procesos con [`deploy/supervisor.conf`](../deploy/supervisor.conf) y el programador en cron:
     ```
     * * * * * cd /var/www/farmadev/current && php artisan schedule:run >> /dev/null 2>&1
     ```
 6. Si la instalación usa tiempo real, llena `REVERB_*` con valores propios (`php artisan reverb:install` los genera) y pon `BROADCAST_CONNECTION=reverb`. Como `VITE_REVERB_*` se leen al compilar, despliega de nuevo después de cambiarlos.
+
+7. Asistente de IA (opcional): en el panel, Asistente IA, el administrador elige proveedor, modelo y carga su propia llave. Se guarda cifrada con la `APP_KEY`: si algún día cambias la `APP_KEY`, vuelve a cargar la llave. Cada pregunta se cobra en la cuenta del proveedor del cliente.
+8. Respaldos: además de la base de datos, respalda `shared/storage/app` (las facturas subidas en la bandeja de facturación van en el disco privado y las imágenes de la tienda en `public`).
 
 ## Actualizar
 
