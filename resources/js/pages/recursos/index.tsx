@@ -3,6 +3,7 @@ import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Estado } from '@/components/estado';
+import { BotonExportar } from '@/components/boton-exportar';
 import Heading from '@/components/heading';
 import Paginacion from '@/components/paginacion';
 import { Button } from '@/components/ui/button';
@@ -82,7 +83,12 @@ export default function ListadoDeRecurso({
     columnas: Columna[];
     filas: Paginado<Fila>;
     filtros: { q: string };
-    puede: { crear: boolean; editar: boolean; eliminar: boolean };
+    puede: {
+        crear: boolean;
+        editar: boolean;
+        eliminar: boolean;
+        exportar: boolean;
+    };
 }) {
     const [q, setQ] = useState(filtros.q);
 
@@ -110,13 +116,16 @@ export default function ListadoDeRecurso({
                         title={recurso.plural}
                         description={recurso.descripcion}
                     />
-                    {puede.crear && (
-                        <Button asChild>
-                            <Link href={create(recurso.clave)}>
-                                <Plus /> Nuevo
-                            </Link>
-                        </Button>
-                    )}
+                    <div className="flex gap-2">
+                        {puede.exportar && <BotonExportar />}
+                        {puede.crear && (
+                            <Button asChild>
+                                <Link href={create(recurso.clave)}>
+                                    <Plus /> Nuevo
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 <form onSubmit={buscar} className="flex max-w-md gap-2">

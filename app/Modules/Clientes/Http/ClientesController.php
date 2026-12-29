@@ -15,6 +15,7 @@ use App\Modules\Pedidos\Pedido;
 use App\Modules\Precios\ListaPrecio;
 use App\Modules\Sistema\Panel\SucursalDelPanel;
 use App\Support\Aviso;
+use App\Support\ExportarExcel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Clientes del ecommerce y aprobación de registros (regla 12): los aprueba
@@ -38,7 +40,7 @@ final class ClientesController extends Controller
         'sin_compras' => 'Nunca han comprado',
     ];
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|StreamedResponse
     {
         Gate::authorize('clientes.ver');
         $usuario = $this->usuario($request);
@@ -75,6 +77,17 @@ final class ClientesController extends Controller
             ->orderByRaw('(select estado from clientes where clientes.user_id = users.id) = ? desc', [EstadoCliente::Pendiente->value])
             ->orderByDesc('id');
 
+        if ($request->boolean('exportar')) {
+            Gate::authorize('clientes.exportar');
+
+            return ExportarExcel::descargar('clientes', ['Número', 'Nombre', 'Correo', 'Farmacia', 'RFC', 'Celular', 'Sucursal', 'Ruta', 'Vendedor', 'Estado', 'Activo', 'Pedidos', 'Último pedido', 'Registro'], $consulta, fn (User $u) => [
+                $u->cliente->numero ?? null, trim($u->name.' '.($u->cliente->apellidos ?? '')), $u->email, $u->cliente->nombre_farmacia ?? null,
+                $u->cliente->rfc ?? null, $u->cliente->celular ?? null, $u->sucursal->nombre ?? null, $u->cliente?->ruta?->nombre,
+                $u->cliente?->vendedor?->name, $u->cliente->estado->value ?? null, $u->activo, (int) $u->getAttribute('pedidos_count'),
+                $u->getAttribute('pedidos_max_created_at'), $u->created_at?->format('Y-m-d'),
+            ]);
+        }
+
         return Inertia::render('clientes/index', [
             'clientes' => $consulta->paginate(25)->withQueryString()->through(fn (User $u) => [
                 'id' => $u->id,
@@ -95,6 +108,7 @@ final class ClientesController extends Controller
             'segmentos' => array_map(fn (string $valor, string $nombre) => ['valor' => $valor, 'nombre' => $nombre], array_keys(self::SEGMENTOS), self::SEGMENTOS),
             'rutas' => $this->rutas($request),
             'puedeEditar' => $usuario->can('clientes.editar'),
+            'puedeExportar' => $usuario->can('clientes.exportar'),
         ]);
     }
 

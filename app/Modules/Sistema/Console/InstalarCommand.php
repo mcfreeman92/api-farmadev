@@ -4,6 +4,7 @@ namespace App\Modules\Sistema\Console;
 
 use App\Models\User;
 use App\Modules\Pedidos\SincronizarEstados;
+use App\Modules\Sistema\Acceso\RolesSugeridos;
 use App\Modules\Sistema\Acceso\RolFijo;
 use App\Modules\Sistema\Acceso\SincronizarPermisos;
 use App\Modules\Sucursales\Sucursal;
@@ -29,11 +30,17 @@ class InstalarCommand extends Command
 
     protected $description = 'Prepara una instalación nueva: permisos, primera sucursal y primer administrador';
 
-    public function handle(SincronizarPermisos $sincronizar, SincronizarEstados $estados): int
+    public function handle(SincronizarPermisos $sincronizar, SincronizarEstados $estados, RolesSugeridos $roles): int
     {
         $sincronizar();
         $estados();
         $this->components->info('Permisos, roles fijos y catálogos base creados.');
+
+        $creados = $roles->crear();
+
+        if ($creados !== []) {
+            $this->components->info('Roles de ejemplo (editables): '.implode(', ', $creados).'.');
+        }
 
         $sucursal = Sucursal::query()->first() ?? Sucursal::create([
             'nombre' => $this->option('sucursal') ?: text('Nombre de la primera sucursal', default: 'Matriz', required: true),

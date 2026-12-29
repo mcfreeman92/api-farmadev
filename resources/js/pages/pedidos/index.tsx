@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Estado } from '@/components/estado';
 import { FiltroSelect } from '@/components/filtro-select';
+import { BotonExportar } from '@/components/boton-exportar';
 import Heading from '@/components/heading';
 import Paginacion from '@/components/paginacion';
 import { Button } from '@/components/ui/button';
@@ -67,11 +68,13 @@ export default function Pedidos({
     filtros,
     estados,
     puedeExportar,
+    puedeExportarLista,
 }: {
     pedidos: Paginado<Pedido>;
     filtros: Filtros;
     estados: { pago: Opcion[]; envio: Opcion[] };
     puedeExportar: boolean;
+    puedeExportarLista: boolean;
 }) {
     const [valores, setValores] = useState<Filtros>(filtros);
 
@@ -108,13 +111,16 @@ export default function Pedidos({
                         title="Pedidos"
                         description="Pedidos de la tienda, de la API nueva y los que captura el personal."
                     />
-                    {puedeExportar && (
-                        <Button variant="outline" asChild>
-                            <a href={exportar}>
-                                <Download /> Exportar Excel
-                            </a>
-                        </Button>
-                    )}
+                    <div className="flex gap-2">
+                        {puedeExportarLista && <BotonExportar />}
+                        {puedeExportar && (
+                            <Button variant="outline" asChild>
+                                <a href={exportar}>
+                                    <Download /> Reporte de ventas
+                                </a>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 <form onSubmit={buscar} className="flex flex-wrap gap-2">

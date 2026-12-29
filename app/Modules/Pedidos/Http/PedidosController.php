@@ -12,6 +12,7 @@ use App\Modules\Pedidos\PedidoLinea;
 use App\Modules\Reportes\Pdf\DocumentosPdf;
 use App\Modules\Sistema\Panel\SucursalDelPanel;
 use App\Support\Aviso;
+use App\Support\ExportarExcel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,10 +22,11 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class PedidosController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|StreamedResponse
     {
         Gate::authorize('pedidos.ver');
         $usuario = $this->usuario($request);
@@ -50,6 +52,16 @@ final class PedidosController extends Controller
             ->when($filtros['hasta'] ?? null, fn (Builder $c, string $v) => $c->where('created_at', '<=', $v.' 23:59:59'))
             ->orderByDesc('id');
 
+        if ($request->boolean('exportar')) {
+            Gate::authorize('pedidos.exportar');
+
+            return ExportarExcel::descargar('pedidos', ['Folio', 'Fecha', 'Cliente', 'Correo', 'Sucursal', 'Vendedor', 'Total', 'Forma de pago', 'Pago', 'Envío', 'Entrega', 'Canal'], $consulta, fn (Pedido $p) => [
+                $p->folio, $p->created_at?->format('Y-m-d H:i'), $p->user->name ?? null, $p->user->email ?? null, $p->sucursal->nombre ?? null,
+                $p->vendedor->name ?? null, (float) $p->total, $p->forma_pago, $p->estadoPago->nombre ?? null, $p->estadoEnvio->nombre ?? null,
+                $p->tipo_entrega->etiqueta(), $p->canal,
+            ]);
+        }
+
         return Inertia::render('pedidos/index', [
             'pedidos' => $consulta->paginate(25)->withQueryString()->through(fn (Pedido $p) => [
                 'id' => $p->id,
@@ -68,6 +80,7 @@ final class PedidosController extends Controller
             'filtros' => array_map(fn ($v) => $v ?? '', array_replace(array_fill_keys(['q', 'estado_pago', 'estado_envio', 'canal', 'desde', 'hasta'], null), $filtros)),
             'estados' => $this->estados(),
             'puedeExportar' => $usuario->can('reportes.exportar'),
+            'puedeExportarLista' => $usuario->can('pedidos.exportar'),
         ]);
     }
 

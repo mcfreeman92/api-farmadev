@@ -19,7 +19,9 @@ use App\Modules\Precios\Promocion;
 use App\Modules\Sistema\Acceso\Acceso;
 use App\Modules\Sistema\Acceso\Rol;
 use App\Modules\Sucursales\Sucursal;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Usuario del panel con un rol propio: global o limitado a su sucursal.
@@ -278,4 +280,48 @@ describe('dashboard y notificaciones', function () {
             ->post(route('panel.sucursal'), ['sucursal_id' => $this->sur->id])
             ->assertForbidden();
     });
+});
+
+describe('exportar a Excel', function () {
+    it('descarga el listado con sus filtros y neutraliza fórmulas', function () {
+        pedidoEn($this->norte, ['folio' => '=HYPERLINK("x")']);
+        pedidoEn($this->sur);
+
+        $respuesta = $this->actingAs($this->admin)->get(route('pedidos.index', ['exportar' => 1, 'q' => 'HYPERLINK']));
+        $respuesta->assertOk()->assertDownload();
+        $csv = $respuesta->streamedContent();
+
+        expect($csv)->toStartWith("\xEF\xBB\xBF")
+            ->toContain('Folio,Fecha,Cliente')
+            ->toContain("'=HYPERLINK")
+            ->and(substr_count(trim($csv), "\n"))->toBe(1);
+    });
+
+    it('exporta un catálogo genérico y pide el permiso de exportar', function () {
+        Categoria::factory()->create(['nombre' => 'Vitaminas']);
+
+        $csv = $this->actingAs($this->admin)->get(route('recursos.index', ['categorias', 'exportar' => 1]))->streamedContent();
+        expect($csv)->toContain('Vitaminas');
+
+        $this->actingAs(usuarioPanel(['catalogo.ver']))->get(route('recursos.index', ['categorias', 'exportar' => 1]))->assertForbidden();
+    });
+});
+
+it('sube archivos y solo borra los que nadie usa', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('categorias/usada.png', 'x');
+    Categoria::factory()->create(['imagen' => 'categorias/usada.png']);
+
+    $this->actingAs($this->admin)->post(route('archivos.store'), ['archivo' => UploadedFile::fake()->image('nueva.png')])->assertRedirect();
+    $nueva = collect(Storage::disk('public')->files('archivos'))->first();
+
+    $this->actingAs($this->admin)->get(route('archivos.index'))
+        ->assertInertia(fn ($page) => $page->has('archivos.data', 2)->where('archivos.data.0.ruta', 'categorias/usada.png')->where('archivos.data.0.en_uso', true)->where('archivos.data.1.en_uso', false));
+
+    $this->actingAs($this->admin)->delete(route('archivos.destroy'), ['ruta' => 'categorias/usada.png'])->assertSessionHas('inertia.flash_data.toast.type', 'error');
+    $this->actingAs($this->admin)->delete(route('archivos.destroy'), ['ruta' => $nueva])->assertRedirect();
+    $this->actingAs($this->admin)->delete(route('archivos.destroy'), ['ruta' => '../.env'])->assertNotFound();
+
+    expect(Storage::disk('public')->exists('categorias/usada.png'))->toBeTrue()
+        ->and(Storage::disk('public')->exists($nueva))->toBeFalse();
 });

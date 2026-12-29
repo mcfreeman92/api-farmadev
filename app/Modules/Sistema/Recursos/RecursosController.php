@@ -5,6 +5,7 @@ namespace App\Modules\Sistema\Recursos;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Archivos;
+use App\Support\ExportarExcel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Listado y formulario de los catálogos simples (CatalogoDeRecursos).
@@ -26,21 +28,32 @@ final class RecursosController extends Controller
 {
     public function __construct(private readonly CatalogoDeRecursos $catalogo) {}
 
-    public function index(Request $request, string $recurso): Response
+    public function index(Request $request, string $recurso): Response|StreamedResponse
     {
         $definicion = $this->recurso($recurso, 'ver');
         $usuario = $this->usuario($request);
         $q = trim($request->string('q')->value());
         $columnas = array_values(array_filter($definicion->campos, fn (Campo $c) => $c->enListado));
 
-        $pagina = $this->consulta($definicion, $usuario)
+        $consulta = $this->consulta($definicion, $usuario)
             ->when($q !== '', fn (Builder $c) => $c->where(function (Builder $w) use ($definicion, $q) {
                 foreach ($definicion->busqueda as $columna) {
                     $w->orWhere($columna, 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%');
                 }
             }))
             ->orderBy($definicion->orden)
-            ->orderBy('id')
+            ->orderBy('id');
+
+        if ($request->boolean('exportar')) {
+            Gate::authorize($definicion->permiso('exportar'));
+            $todas = array_values(array_filter($definicion->campos, fn (Campo $c) => ! in_array($c->tipo, ['imagen', 'varios'], true)));
+
+            return ExportarExcel::descargar($definicion->clave, ['Id', ...array_map(fn (Campo $c) => $c->etiqueta, $todas)], $consulta, fn (Model $fila) => [
+                (int) $fila->getKey(), ...array_map(fn (Campo $c) => $this->mostrar($c, $fila), $todas),
+            ]);
+        }
+
+        $pagina = $consulta
             ->paginate(25)
             ->withQueryString()
             ->through(fn (Model $fila) => [
@@ -60,6 +73,7 @@ final class RecursosController extends Controller
                 'crear' => $usuario->can($definicion->permiso('crear')),
                 'editar' => $usuario->can($definicion->permiso('editar')),
                 'eliminar' => $usuario->can($definicion->permiso('eliminar')),
+                'exportar' => $usuario->can($definicion->permiso('exportar')),
             ],
         ]);
     }

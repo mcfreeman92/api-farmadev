@@ -14,7 +14,9 @@ it('prepara una instalación nueva con su primer administrador', function () {
 
     expect($admin->hasRole(RolFijo::Administrador->value))->toBeTrue()
         ->and($admin->sucursal?->nombre)->toBe('Matriz')
-        ->and(Sucursal::count())->toBe(1);
+        ->and(Sucursal::count())->toBe(1)
+        ->and(App\Modules\Sistema\Acceso\Rol::where('name', 'Vendedor')->sole()->hasPermissionTo(App\Modules\Sistema\Acceso\Acceso::OPERAR_COMO_CLIENTE))->toBeTrue()
+        ->and(App\Modules\Sistema\Acceso\Rol::where('name', 'Responsable de Inventario')->sole()->alcance->value)->toBe('sucursal');
 });
 
 it('no crea un segundo administrador si ya hay uno', function () {

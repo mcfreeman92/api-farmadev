@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Estado } from '@/components/estado';
 import { FiltroSelect } from '@/components/filtro-select';
+import { BotonExportar } from '@/components/boton-exportar';
 import Heading from '@/components/heading';
 import Paginacion from '@/components/paginacion';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,7 @@ export default function Productos({
     laboratorios,
     porSucursal,
     puedeCrear,
+    puedeExportar,
 }: {
     productos: Paginado<Producto>;
     filtros: {
@@ -61,6 +63,7 @@ export default function Productos({
     laboratorios: Opcion[];
     porSucursal: boolean;
     puedeCrear: boolean;
+    puedeExportar: boolean;
 }) {
     const [valores, setValores] = useState(filtros);
 
@@ -89,13 +92,16 @@ export default function Productos({
                                 : 'Existencia sumada de todas las sucursales. Elige una sucursal arriba para ver su precio.'
                         }
                     />
-                    {puedeCrear && (
-                        <Button asChild>
-                            <Link href={create()}>
-                                <Plus /> Nuevo producto
-                            </Link>
-                        </Button>
-                    )}
+                    <div className="flex gap-2">
+                        {puedeExportar && <BotonExportar />}
+                        {puedeCrear && (
+                            <Button asChild>
+                                <Link href={create()}>
+                                    <Plus /> Nuevo producto
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 <form

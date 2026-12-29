@@ -17,6 +17,7 @@ use App\Modules\Precios\Http\PromocionesController;
 use App\Modules\Reportes\Http\ReporteVentasController;
 use App\Modules\Reportes\Tablero\TableroController;
 use App\Modules\Sistema\Acceso\RolController;
+use App\Modules\Sistema\Archivos\ArchivosController;
 use App\Modules\Sistema\Auditoria\AuditoriaController;
 use App\Modules\Sistema\Configuracion\ConfiguracionController;
 use App\Modules\Sistema\Panel\PanelController;
@@ -57,6 +58,10 @@ Route::middleware(['auth', 'panel'])->group(function () {
     Route::middleware('modulo:precios')->group(function () {
         Route::resource('promociones', PromocionesController::class)->except('show')->parameters(['promociones' => 'promocion']);
     });
+
+    Route::get('archivos', [ArchivosController::class, 'index'])->name('archivos.index');
+    Route::post('archivos', [ArchivosController::class, 'store'])->middleware('throttle:30,1,subir-archivo')->name('archivos.store');
+    Route::delete('archivos', [ArchivosController::class, 'destroy'])->name('archivos.destroy');
 
     Route::middleware('modulo:asistente')->group(function () {
         Route::get('asistente', [AsistenteController::class, 'index'])->name('asistente.index');

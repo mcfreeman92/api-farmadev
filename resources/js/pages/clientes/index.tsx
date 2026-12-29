@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Estado } from '@/components/estado';
 import { FiltroSelect } from '@/components/filtro-select';
+import { BotonExportar } from '@/components/boton-exportar';
 import Heading from '@/components/heading';
 import Paginacion from '@/components/paginacion';
 import { Button } from '@/components/ui/button';
@@ -54,12 +55,14 @@ export default function Clientes({
     segmentos,
     rutas,
     puedeEditar,
+    puedeExportar,
 }: {
     clientes: Paginado<Cliente>;
     filtros: { q: string; estado: string; ruta: string; segmento: string };
     rutas: { id: number; nombre: string }[];
     segmentos: { valor: string; nombre: string }[];
     puedeEditar: boolean;
+    puedeExportar: boolean;
 }) {
     const [valores, setValores] = useState(filtros);
 
@@ -94,10 +97,13 @@ export default function Clientes({
         <>
             <Head title="Clientes" />
             <div className="space-y-6 p-4">
-                <Heading
-                    title="Clientes"
-                    description="Cuentas de la tienda. Los registros nuevos esperan aprobación de su sucursal."
-                />
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title="Clientes"
+                        description="Cuentas de la tienda. Los registros nuevos esperan aprobación de su sucursal."
+                    />
+                    {puedeExportar && <BotonExportar />}
+                </div>
 
                 <form
                     onSubmit={(e: FormEvent) => {

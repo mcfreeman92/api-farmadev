@@ -12,6 +12,7 @@ use App\Modules\Inventario\TipoMovimiento;
 use App\Modules\Precios\Precio;
 use App\Modules\Sistema\Panel\SucursalDelPanel;
 use App\Support\Archivos;
+use App\Support\ExportarExcel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
@@ -25,13 +26,14 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Productos del catálogo con su precio y existencia por sucursal.
  */
 final class ProductosController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|StreamedResponse
     {
         Gate::authorize('catalogo.ver');
         $usuario = $this->usuario($request);
@@ -65,6 +67,15 @@ final class ProductosController extends Controller
             ->when($vista === 'por_caducar', fn (Builder $c) => $c->whereNotNull('caducidad')->whereDate('caducidad', '<=', now()->addDays(90))->orderBy('caducidad'))
             ->orderBy('nombre');
 
+        if ($request->boolean('exportar')) {
+            Gate::authorize('catalogo.exportar');
+
+            return ExportarExcel::descargar('productos', ['SKU', 'Código de barras', 'Nombre', 'Laboratorio', 'IVA', 'Activo', 'Caducidad', $sucursal !== null ? 'Precio' : 'Sucursales con precio', 'Existencia'], $consulta, fn (Producto $p) => [
+                $p->sku, $p->codigo_barras, $p->nombre, $p->laboratorio?->nombre, (float) $p->iva_tasa, $p->activo, $p->caducidad?->toDateString(),
+                $sucursal !== null ? $p->precios->first()?->precio : $p->precios->whereNotNull('precio')->count(), (int) $p->precios->sum('existencia'),
+            ]);
+        }
+
         return Inertia::render('productos/index', [
             'productos' => $consulta->paginate(25)->withQueryString()->through(fn (Producto $p) => [
                 'id' => $p->id,
@@ -83,6 +94,7 @@ final class ProductosController extends Controller
             'laboratorios' => $this->opciones(Laboratorio::class),
             'porSucursal' => $sucursal !== null,
             'puedeCrear' => $usuario->can('catalogo.crear'),
+            'puedeExportar' => $usuario->can('catalogo.exportar'),
         ]);
     }
 

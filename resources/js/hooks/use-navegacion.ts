@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import {
     Award,
     Bot,
+    CircleUser,
     BriefcaseBusiness,
     Bell,
     Boxes,
@@ -10,6 +11,7 @@ import {
     CreditCard,
     FileText,
     FlaskConical,
+    FolderOpen,
     FolderTree,
     Gift,
     Image,
@@ -35,6 +37,8 @@ import {
 } from 'lucide-react';
 import { usePuede } from '@/hooks/use-puede';
 import { dashboard } from '@/routes';
+import { edit as miCuenta } from '@/routes/profile';
+import { index as archivos } from '@/routes/archivos';
 import { index as asistente } from '@/routes/asistente';
 import { index as calificaciones } from '@/routes/calificaciones';
 import { index as clientes } from '@/routes/clientes';
@@ -262,6 +266,13 @@ export function useNavegacion(): NavGroup[] {
                     icon: Bot,
                     permiso: 'asistente.ver',
                 },
+                {
+                    title: 'Archivos',
+                    href: archivos(),
+                    icon: FolderOpen,
+                    permiso: 'configuraciones.ver',
+                },
+                { title: 'Mi cuenta', href: miCuenta(), icon: CircleUser },
                 {
                     title: 'Auditoría',
                     href: auditoria(),
