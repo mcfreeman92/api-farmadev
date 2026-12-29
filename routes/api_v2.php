@@ -6,6 +6,7 @@ use App\Modules\ApiV2\Http\Controllers\PagosController;
 use App\Modules\ApiV2\Http\Controllers\PedidosController;
 use App\Modules\ApiV2\Http\Controllers\ProductosController;
 use App\Modules\ApiV2\Http\Controllers\SesionesController;
+use App\Modules\Asistente\Http\AsistenteTiendaController;
 use App\Modules\Clientes\Http\ActividadController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,7 @@ Route::post('/sesiones', [SesionesController::class, 'crear'])->middleware('thro
 Route::middleware(['auth:sanctum', 'legado.operar', 'throttle:api'])->group(function () {
     Route::delete('/sesiones', [SesionesController::class, 'cerrar']);
     Route::get('/yo', [SesionesController::class, 'yo']);
+    Route::post('/asistente', AsistenteTiendaController::class)->middleware(['modulo:asistente', 'throttle:15,1,v2-asistente']);
     Route::post('/actividad', ActividadController::class)->middleware('throttle:30,1,v2-actividad');
 
     Route::get('/productos', [ProductosController::class, 'index']);

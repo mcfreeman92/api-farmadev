@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Asistente\Http\AsistenteController;
 use App\Modules\Carrito\Http\VaciarCarritosController;
 use App\Modules\Catalogo\Http\ProductosController;
 use App\Modules\Clientes\Http\ClientesController;
@@ -55,6 +56,12 @@ Route::middleware(['auth', 'panel'])->group(function () {
 
     Route::middleware('modulo:precios')->group(function () {
         Route::resource('promociones', PromocionesController::class)->except('show')->parameters(['promociones' => 'promocion']);
+    });
+
+    Route::middleware('modulo:asistente')->group(function () {
+        Route::get('asistente', [AsistenteController::class, 'index'])->name('asistente.index');
+        Route::put('asistente/configuracion', [AsistenteController::class, 'configurar'])->middleware('password.confirm')->name('asistente.configurar');
+        Route::post('asistente/preguntas', [AsistenteController::class, 'preguntar'])->middleware('throttle:20,1,asistente-panel')->name('asistente.preguntar');
     });
 
     Route::middleware('modulo:inventario')->group(function () {
