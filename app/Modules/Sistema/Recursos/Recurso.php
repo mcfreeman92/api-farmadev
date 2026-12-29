@@ -19,6 +19,9 @@ final class Recurso
 
     public bool $porSucursal = false;
 
+    /** Columna que liga la fila con su sucursal; "id" cuando la fila es la sucursal misma. */
+    public string $columnaSucursal = 'sucursal_id';
+
     /** @var list<array{etiqueta: string, ruta: string}> Enlaces extra por fila; {id} se cambia por el id. */
     public array $acciones = [];
 
@@ -59,9 +62,14 @@ final class Recurso
     /**
      * La columna sucursal_id limita lo que ve quien tiene alcance de sucursal.
      */
-    public function porSucursal(): self
+    /**
+     * Quien tiene alcance por sucursal solo ve las filas de su sucursal y
+     * las globales (columna vacía), y solo cambia las de su sucursal.
+     */
+    public function porSucursal(string $columna = 'sucursal_id'): self
     {
         $this->porSucursal = true;
+        $this->columnaSucursal = $columna;
 
         return $this;
     }

@@ -159,7 +159,7 @@ final class ClientesController extends Controller
             'sucursales' => SucursalDelPanel::opciones($usuario),
             'rutas' => $this->rutas($request),
             'vendedores' => $this->vendedores($usuario),
-            'listas' => Modulo::Precios->activo() ? ListaPrecio::query()->where('activa', true)->orderBy('nombre')->get(['id', 'nombre'])->toArray() : [],
+            'listas' => Modulo::Precios->activo() && $usuario->can('precios.editar') ? ListaPrecio::query()->where('activa', true)->orderBy('nombre')->get(['id', 'nombre'])->toArray() : [],
             'puedeEditar' => $usuario->can('clientes.editar'),
             'lealtad' => $this->lealtad($cliente, $usuario),
         ]);
@@ -204,7 +204,7 @@ final class ClientesController extends Controller
             'rfc' => ['nullable', 'string', 'max:13'],
             'celular' => ['nullable', 'string', 'max:20'],
             'telefono' => ['nullable', 'string', 'max:20'],
-            'ruta_id' => ['nullable', 'integer', Rule::exists('rutas', 'id')],
+            'ruta_id' => ['nullable', 'integer', Rule::in([...array_column($this->rutas($request), 'id'), $cliente->cliente?->ruta_id])],
             'vendedor_id' => ['nullable', 'integer', Rule::in(array_column($this->vendedores($usuario), 'id'))],
             'lista_precio_id' => ['nullable', 'integer', Rule::exists('listas_precios', 'id')],
             'restringido' => ['boolean'],
@@ -213,7 +213,9 @@ final class ClientesController extends Controller
 
         abort_unless($usuario->alcanzaSucursal((int) $datos['sucursal_id']), 403);
 
-        DB::transaction(function () use ($cliente, $datos) {
+        $lista = $usuario->can('precios.editar') ? ($datos['lista_precio_id'] ?? null) : $cliente->cliente?->lista_precio_id;
+
+        DB::transaction(function () use ($cliente, $datos, $lista) {
             $cliente->forceFill([
                 'name' => $datos['nombre'],
                 'email' => $datos['correo'],
@@ -230,7 +232,7 @@ final class ClientesController extends Controller
                 'telefono' => $datos['telefono'] ?? null,
                 'ruta_id' => $datos['ruta_id'] ?? null,
                 'vendedor_id' => $datos['vendedor_id'] ?? null,
-                'lista_precio_id' => $datos['lista_precio_id'] ?? null,
+                'lista_precio_id' => $lista,
                 'restringido' => (bool) ($datos['restringido'] ?? false),
             ]);
 

@@ -88,6 +88,7 @@ final class RecursosController extends Controller
     public function store(Request $request, string $recurso): RedirectResponse
     {
         $definicion = $this->recurso($recurso, 'crear');
+        abort_if($definicion->porSucursal && $definicion->columnaSucursal === 'id' && ! $this->usuario($request)->tieneAlcanceGlobal(), 403);
         $modelo = new ($definicion->modelo)();
         $this->guardar($request, $definicion, $modelo);
 
@@ -107,6 +108,7 @@ final class RecursosController extends Controller
     {
         $definicion = $this->recurso($recurso, 'editar');
         $fila = $this->buscarFila($definicion, $this->usuario($request), $id);
+        $this->asegurarPropia($definicion, $this->usuario($request), $fila);
         $this->guardar($request, $definicion, $fila);
 
         $this->aviso('Cambios guardados.');
@@ -118,6 +120,8 @@ final class RecursosController extends Controller
     {
         $definicion = $this->recurso($recurso, 'eliminar');
         $fila = $this->buscarFila($definicion, $this->usuario($request), $id);
+        abort_if($definicion->porSucursal && $definicion->columnaSucursal === 'id' && ! $this->usuario($request)->tieneAlcanceGlobal(), 403);
+        $this->asegurarPropia($definicion, $this->usuario($request), $fila);
 
         try {
             $fila->delete();
@@ -160,10 +164,20 @@ final class RecursosController extends Controller
         $consulta = $definicion->modelo::query();
 
         if ($definicion->porSucursal && ! $usuario->tieneAlcanceGlobal()) {
-            $consulta->where(fn (Builder $w) => $w->whereNull('sucursal_id')->orWhere('sucursal_id', $usuario->sucursal_id));
+            $columna = $definicion->columnaSucursal;
+            $consulta->where(fn (Builder $w) => $w->whereNull($columna)->orWhere($columna, $usuario->sucursal_id));
         }
 
         return $consulta;
+    }
+
+    /**
+     * Una fila global (sin sucursal) solo la cambia quien tiene alcance
+     * global; si no, al guardarla se volvería de una sola sucursal.
+     */
+    private function asegurarPropia(Recurso $definicion, User $usuario, Model $fila): void
+    {
+        abort_if($definicion->porSucursal && ! $usuario->tieneAlcanceGlobal() && $fila->getAttribute($definicion->columnaSucursal) === null, 403);
     }
 
     private function buscarFila(Recurso $definicion, User $usuario, string $id): Model
@@ -207,8 +221,8 @@ final class RecursosController extends Controller
             };
         }
 
-        if ($definicion->porSucursal && ! $usuario->tieneAlcanceGlobal()) {
-            $fila->setAttribute('sucursal_id', $usuario->sucursal_id);
+        if ($definicion->porSucursal && $definicion->columnaSucursal !== 'id' && ! $usuario->tieneAlcanceGlobal()) {
+            $fila->setAttribute($definicion->columnaSucursal, $usuario->sucursal_id);
         }
 
         foreach ($archivos as $nombre => $archivo) {

@@ -76,7 +76,7 @@ final class CatalogoDeRecursos
                 Campo::texto('nombre', 'Nombre', 150)->requerido()->reglas(['unique:principios_activos,nombre,{id}'])->enListado(),
             ]),
 
-            new Recurso('sucursales', 'Sucursal', 'Sucursales', 'Cada cliente compra solo en su sucursal.', Sucursal::class, Modulo::Sucursales, [
+            (new Recurso('sucursales', 'Sucursal', 'Sucursales', 'Cada cliente compra solo en su sucursal.', Sucursal::class, Modulo::Sucursales, [
                 Campo::texto('nombre', 'Nombre', 150)->requerido()->enListado(),
                 Campo::area('descripcion', 'Descripción', 1000),
                 Campo::texto('direccion', 'Dirección', 500)->enListado(),
@@ -87,7 +87,7 @@ final class CatalogoDeRecursos
                 Campo::imagen('logo', 'Logo'),
                 Campo::opcion('lista_precio_id', 'Lista de precios', $this->listas(), 'Precios normales')->reglas(['exists:listas_precios,id'])->ayuda('Para todos los clientes de la sucursal, salvo que su ruta o el cliente tengan otra.'),
                 Campo::casilla('activa', 'Activa')->enListado(),
-            ]),
+            ]))->porSucursal('id'),
 
             (new Recurso('rutas', 'Ruta', 'Rutas', 'Rutas de reparto a las que se asignan los clientes.', Ruta::class, Modulo::Clientes, [
                 Campo::texto('nombre', 'Nombre', 150)->requerido()->enListado(),

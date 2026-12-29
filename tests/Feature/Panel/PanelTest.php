@@ -325,3 +325,18 @@ it('sube archivos y solo borra los que nadie usa', function () {
     expect(Storage::disk('public')->exists('categorias/usada.png'))->toBeTrue()
         ->and(Storage::disk('public')->exists($nueva))->toBeFalse();
 });
+
+it('un gerente no cambia rutas globales ni otras sucursales', function () {
+    $global = App\Modules\Clientes\Ruta::create(['nombre' => 'Todas']);
+    $propia = App\Modules\Clientes\Ruta::create(['nombre' => 'Norte', 'sucursal_id' => $this->norte->id]);
+    $gerente = usuarioPanel(['clientes.ver', 'clientes.editar', 'sucursales.ver', 'sucursales.editar', 'sucursales.crear', 'sucursales.eliminar'], $this->norte);
+
+    $this->actingAs($gerente)->post(route('recursos.update', ['rutas', $global->id]), ['nombre' => 'Mía', 'activa' => '1'])->assertForbidden();
+    $this->actingAs($gerente)->post(route('recursos.update', ['rutas', $propia->id]), ['nombre' => 'Norte 2', 'activa' => '1'])->assertRedirect();
+    expect($global->fresh()->sucursal_id)->toBeNull()->and($propia->fresh()->nombre)->toBe('Norte 2');
+
+    $this->actingAs($gerente)->post(route('recursos.update', ['sucursales', $this->sur->id]), ['nombre' => 'Otra', 'activa' => '1'])->assertNotFound();
+    $this->actingAs($gerente)->post(route('recursos.store', 'sucursales'), ['nombre' => 'Nueva', 'activa' => '1'])->assertForbidden();
+    $this->actingAs($gerente)->post(route('recursos.update', ['sucursales', $this->norte->id]), ['nombre' => 'Norte centro', 'activa' => '1'])->assertRedirect();
+    expect($this->norte->fresh()->nombre)->toBe('Norte centro');
+});

@@ -42,6 +42,7 @@ final class HorariosRutaController extends Controller
     {
         Gate::authorize('clientes.editar');
         $this->asegurar($request, $ruta);
+        abort_if($ruta->sucursal_id === null && ! $this->usuario($request)->tieneAlcanceGlobal(), 403);
 
         $datos = $request->validate([
             'dias' => ['required', 'array', 'size:7'],
