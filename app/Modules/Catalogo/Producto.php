@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalogo;
 
+use App\Modules\Pedidos\PedidoLinea;
 use App\Modules\Precios\Precio;
 use App\Modules\Precios\Promocion;
 use App\Modules\Sucursales\Sucursal;
@@ -150,6 +151,14 @@ class Producto extends Model
     public function promociones(): HasMany
     {
         return $this->hasMany(Promocion::class);
+    }
+
+    /**
+     * @return HasMany<PedidoLinea, $this>
+     */
+    public function lineasDePedido(): HasMany
+    {
+        return $this->hasMany(PedidoLinea::class);
     }
 
     /**

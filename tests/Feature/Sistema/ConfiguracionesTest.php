@@ -17,6 +17,11 @@ function datosConfiguracion(array $cambios = []): array
         'modulos' => ['catalogo', 'pedidos', 'pagos'],
         'pasarelas' => ['paypal'],
         'precios_incluyen_iva' => false,
+        'marca_telefono' => '5555555555',
+        'marca_whatsapp' => null,
+        'marca_direccion' => 'Av. Siempre Viva 1',
+        'pedido_monto_minimo' => 1500,
+        'api_legado_variante' => 'dimefa',
         ...$cambios,
     ];
 }

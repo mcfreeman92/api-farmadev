@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -88,6 +89,16 @@ class Promocion extends Model
      * @param  Builder<Promocion>  $query
      */
     public function scopeVigentes(Builder $query, int $sucursalId, ?Carbon $fecha = null): void
+    {
+        self::limitarAVigentes($query, $sucursalId, $fecha);
+    }
+
+    /**
+     * Lo mismo que el scope, para usarlo sobre una relación (carga ansiosa).
+     *
+     * @param  Builder<Promocion>|HasMany<Promocion, Producto>  $query
+     */
+    public static function limitarAVigentes(Builder|HasMany $query, int $sucursalId, ?Carbon $fecha = null): void
     {
         $dia = ($fecha ?? now())->toDateString();
 

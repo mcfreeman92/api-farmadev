@@ -21,12 +21,17 @@ type Props = {
     ajustes: {
         marca_nombre: string;
         marca_correo_contacto: string | null;
+        marca_telefono: string | null;
+        marca_whatsapp: string | null;
+        marca_direccion: string | null;
         zona_horaria: string;
         correo_remitente_direccion: string;
         correo_remitente_nombre: string;
         modulos: string[];
         pasarelas: string[];
         precios_incluyen_iva: boolean;
+        pedido_monto_minimo: number;
+        api_legado_variante: string;
     };
     opciones: {
         modulos: Opcion[];
@@ -44,7 +49,25 @@ export default function Configuraciones({
     const form = useForm({
         ...ajustes,
         marca_correo_contacto: ajustes.marca_correo_contacto ?? '',
+        marca_telefono: ajustes.marca_telefono ?? '',
+        marca_whatsapp: ajustes.marca_whatsapp ?? '',
+        marca_direccion: ajustes.marca_direccion ?? '',
     });
+
+    const campoTexto = (
+        campo: 'marca_telefono' | 'marca_whatsapp' | 'marca_direccion',
+        etiqueta: string,
+    ) => (
+        <div className="grid gap-2">
+            <Label htmlFor={campo}>{etiqueta}</Label>
+            <Input
+                id={campo}
+                value={form.data[campo]}
+                onChange={(e) => form.setData(campo, e.target.value)}
+            />
+            <InputError message={form.errors[campo]} />
+        </div>
+    );
 
     const alternar = (
         campo: 'modulos' | 'pasarelas',
@@ -142,6 +165,9 @@ export default function Configuraciones({
                                     message={form.errors.zona_horaria}
                                 />
                             </div>
+                            {campoTexto('marca_telefono', 'Teléfono')}
+                            {campoTexto('marca_whatsapp', 'WhatsApp')}
+                            {campoTexto('marca_direccion', 'Dirección')}
                         </CardContent>
                     </Card>
 
@@ -274,6 +300,73 @@ export default function Configuraciones({
                                 />
                                 Los precios cargados ya incluyen IVA
                             </label>
+                            <div className="grid gap-2 sm:max-w-xs">
+                                <Label htmlFor="pedido_monto_minimo">
+                                    Compra mínima con IVA (0 = sin mínimo)
+                                </Label>
+                                <Input
+                                    id="pedido_monto_minimo"
+                                    type="number"
+                                    min={0}
+                                    step="0.01"
+                                    value={form.data.pedido_monto_minimo}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'pedido_monto_minimo',
+                                            Number(e.target.value),
+                                        )
+                                    }
+                                />
+                                <InputError
+                                    message={form.errors.pedido_monto_minimo}
+                                />
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Fronts actuales</CardTitle>
+                            <CardDescription>
+                                La API legado responde igual que el backend
+                                anterior. Elige con cuál es compatible el front
+                                de esta instalación.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="grid gap-3">
+                            {[
+                                {
+                                    valor: 'estandar',
+                                    etiqueta:
+                                        'La Farmacia Central, Luin o FarmadistOTC',
+                                },
+                                { valor: 'dimefa', etiqueta: 'Dimefa' },
+                            ].map((opcion) => (
+                                <label
+                                    key={opcion.valor}
+                                    className="flex items-center gap-2 text-sm"
+                                >
+                                    <input
+                                        type="radio"
+                                        name="api_legado_variante"
+                                        value={opcion.valor}
+                                        checked={
+                                            form.data.api_legado_variante ===
+                                            opcion.valor
+                                        }
+                                        onChange={() =>
+                                            form.setData(
+                                                'api_legado_variante',
+                                                opcion.valor,
+                                            )
+                                        }
+                                    />
+                                    {opcion.etiqueta}
+                                </label>
+                            ))}
+                            <InputError
+                                message={form.errors.api_legado_variante}
+                            />
                         </CardContent>
                     </Card>
 

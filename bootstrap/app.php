@@ -3,6 +3,8 @@
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
+use App\Modules\ApiLegado\Http\Middleware\OperarComoCliente;
+use App\Modules\ApiLegado\RespuestasDeError;
 use App\Modules\Sistema\Http\Middleware\AsegurarAccesoPanel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,10 +38,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'panel' => AsegurarAccesoPanel::class,
+            'legado.operar' => OperarComoCliente::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        RespuestasDeError::registrar($exceptions);
     })->create();

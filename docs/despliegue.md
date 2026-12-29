@@ -31,6 +31,9 @@ Cada cliente tiene su propia instalación: su servidor (o su sitio), su base de 
     - `APP_KEY`: genera uno con `php artisan key:generate --show` y pégalo.
     - `DB_*`, `MAIL_*`, `SESSION_SECURE_COOKIE=true`.
     - `FARMADEV_MARCA`, `FARMADEV_MODULOS` y `FARMADEV_PASARELAS` según el cliente.
+    - `FARMADEV_API_LEGADO_VARIANTE`: `estandar` o `dimefa`, según el front que ya usa el cliente.
+    - `FARMADEV_URL_RESTABLECER`: la página del front donde el cliente elige su contraseña nueva.
+    - `GOOGLE_CLIENT_ID` solo si el front tiene inicio de sesión con Google.
     - Las llaves de pasarelas e integraciones (se agregan en las fases siguientes) van solo aquí.
 3. Corre el primer despliegue: `deploy/deploy.sh main` (el script vive en el repo; la primera vez cópialo al servidor o clona el repo aparte).
 4. Prepara la instalación y el primer administrador:

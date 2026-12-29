@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\ApiLegado\ContextoCliente;
 use App\Modules\Sistema\Configuracion\Ajustes;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -23,6 +25,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Cliente de la petición en la API legado (ya resuelto el "operar como").
+        $this->app->scoped(ContextoCliente::class, function ($app) {
+            $usuario = $app['request']->user();
+
+            return new ContextoCliente($usuario instanceof User ? $usuario : null);
+        });
+
         $this->app->singleton(Ajustes::class);
     }
 
@@ -34,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureAuthorization();
         $this->configureRateLimiting();
+        $this->configurePasswordReset();
 
         $this->app->make(Ajustes::class)->aplicar();
     }
@@ -89,6 +99,26 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
+        });
+    }
+
+    /**
+     * Los clientes del ecommerce cambian su contraseña en el front si la
+     * instalación tiene su dirección; si no, en la pantalla del panel.
+     */
+    private function configurePasswordReset(): void
+    {
+        ResetPassword::createUrlUsing(function (User $usuario, string $token): string {
+            $front = config('farmadev.api_legado.url_restablecer');
+
+            if (is_string($front) && $front !== '' && $usuario->esCliente()) {
+                return $front.(str_contains($front, '?') ? '&' : '?').http_build_query([
+                    'token' => $token,
+                    'email' => $usuario->getEmailForPasswordReset(),
+                ]);
+            }
+
+            return route('password.reset', ['token' => $token, 'email' => $usuario->getEmailForPasswordReset()]);
         });
     }
 }
