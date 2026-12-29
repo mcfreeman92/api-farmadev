@@ -65,6 +65,8 @@ El script descarga la versión, instala dependencias, compila el panel, corre mi
 
 Para que no haya tiempo fuera, las migraciones deben ser compatibles con la versión anterior durante unos segundos (agregar columnas antes de usarlas, quitar las viejas en un despliegue posterior).
 
+Después de cada despliegue, `php artisan farmadev:verificar` revisa que la instalación siga lista para producción (ver [produccion.md](produccion.md)).
+
 ## Volver atrás
 
 ```bash
@@ -83,6 +85,7 @@ Regresa `current` a la versión anterior. Las migraciones no se revierten solas:
 | Borrar enlaces de restablecer contraseña vencidos     | cada 15 minutos    |
 | Borrar auditoría más vieja que `ACTIVITY_LOGGER_DAYS` | semanal            |
 | Vencer puntos de lealtad                              | diario, 00:15      |
+| Latido para `farmadev:verificar`                      | cada minuto        |
 | Sincronizar con SAP (si está configurado)             | `SAP_CADA_MINUTOS` |
 
 Los correos, avisos y la sincronización con SAP corren en la cola: el proceso `queue:work` de [`deploy/supervisor.conf`](../deploy/supervisor.conf) debe estar activo. Si los correos a una dirección fallan tres veces seguidas, se dejan de mandar a esa dirección hasta que alguien la reactive.

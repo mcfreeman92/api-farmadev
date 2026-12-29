@@ -2,6 +2,8 @@
 
 use App\Modules\Integraciones\Sap\ClienteSap;
 use App\Modules\Integraciones\Sap\SincronizarConSap;
+use App\Modules\Sistema\Console\VerificarProduccionCommand;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -16,6 +18,8 @@ use Illuminate\Support\Facades\Schedule;
 |
 */
 
+// Latido para que farmadev:verificar sepa que el cron del scheduler corre.
+Schedule::call(fn () => Cache::put(VerificarProduccionCommand::LATIDO, now()->toIso8601String(), now()->addMinutes(5)))->everyMinute()->name('latido');
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
 Schedule::command('queue:prune-failed --hours=168')->daily();
 Schedule::command('queue:prune-batches --hours=48')->daily();
