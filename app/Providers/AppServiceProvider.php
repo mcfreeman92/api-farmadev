@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Modules\ApiLegado\ContextoCliente;
 use App\Modules\Pedidos\Eventos\AlCambiarPedido;
+use App\Modules\Precios\ListasDePrecios;
 use App\Modules\Sistema\Configuracion\Ajustes;
 use App\Modules\Sistema\Correos\ControlDeCorreos;
 use Carbon\CarbonImmutable;
@@ -39,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(Ajustes::class);
+        $this->app->scoped(ListasDePrecios::class);
     }
 
     /**

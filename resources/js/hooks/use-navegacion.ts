@@ -1,31 +1,237 @@
 import { usePage } from '@inertiajs/react';
 import {
+    Award,
+    Bot,
+    CircleUser,
+    BriefcaseBusiness,
+    Bell,
+    Boxes,
+    Building2,
+    ClipboardList,
+    CreditCard,
+    FileText,
+    FlaskConical,
+    FolderOpen,
+    FolderTree,
+    Gift,
+    Image,
     LayoutGrid,
+    Megaphone,
+    Package,
+    PackageX,
+    Percent,
+    Pill,
+    Radio,
+    Route,
     ScrollText,
     Settings2,
+    Star,
+    Tags,
     ShieldCheck,
+    ShoppingCart,
+    UserCheck,
+    UserRound,
+    UserX,
     Users,
+    Warehouse,
 } from 'lucide-react';
 import { usePuede } from '@/hooks/use-puede';
 import { dashboard } from '@/routes';
+import { edit as miCuenta } from '@/routes/profile';
+import { index as archivos } from '@/routes/archivos';
+import { index as asistente } from '@/routes/asistente';
+import { index as calificaciones } from '@/routes/calificaciones';
+import { index as clientes } from '@/routes/clientes';
+import { index as facturacion } from '@/routes/facturacion';
+import { index as inventario } from '@/routes/inventario';
+import { canjes } from '@/routes/lealtad';
+import { index as notificaciones } from '@/routes/notificaciones';
+import { index as pedidos } from '@/routes/pedidos';
+import { index as productos } from '@/routes/productos';
+import { index as promociones } from '@/routes/promociones';
+import { index as recursos } from '@/routes/recursos';
+import { carritos, enLinea, inactivos } from '@/routes/seguimiento';
 import { index as auditoria } from '@/routes/sistema/auditoria';
 import { edit as configuraciones } from '@/routes/sistema/configuraciones';
 import { index as roles } from '@/routes/sistema/roles';
 import { index as usuarios } from '@/routes/sistema/usuarios';
+import { index as vendedores } from '@/routes/vendedores';
 import type { NavGroup } from '@/types';
 
 /**
- * Menú del panel. Cada opción declara el permiso que necesita y solo se
- * muestra si el usuario lo tiene y su módulo está encendido.
+ * Menú del panel, con los grupos del diseño de referencia. Cada opción
+ * declara el permiso que necesita y solo se muestra si el usuario lo tiene
+ * y su módulo está encendido.
  */
 export function useNavegacion(): NavGroup[] {
     const puede = usePuede();
-    const { modulosActivos } = usePage().props;
+    const { modulosActivos, panel } = usePage().props;
+    const contadores = panel?.contadores;
 
     const grupos: NavGroup[] = [
         {
             title: 'Principal',
-            items: [{ title: 'Panel', href: dashboard(), icon: LayoutGrid }],
+            items: [
+                { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+                {
+                    title: 'Pedidos',
+                    href: pedidos(),
+                    icon: ClipboardList,
+                    permiso: 'pedidos.ver',
+                    insignia: contadores?.pedidos,
+                },
+                {
+                    title: 'Productos sin stock',
+                    href: productos({ query: { vista: 'sin_stock' } }),
+                    icon: PackageX,
+                    permiso: 'catalogo.ver',
+                    insignia: contadores?.sin_stock,
+                },
+                {
+                    title: 'Calificaciones de pedidos',
+                    href: calificaciones(),
+                    icon: Star,
+                    permiso: 'pedidos.ver',
+                },
+                {
+                    title: 'Productos',
+                    href: productos(),
+                    icon: Package,
+                    permiso: 'catalogo.ver',
+                },
+                {
+                    title: 'Promociones',
+                    href: promociones(),
+                    icon: Percent,
+                    permiso: 'precios.ver',
+                },
+                {
+                    title: 'Categorías',
+                    href: recursos('categorias'),
+                    icon: FolderTree,
+                    permiso: 'catalogo.ver',
+                },
+                {
+                    title: 'Sucursales',
+                    href: recursos('sucursales'),
+                    icon: Building2,
+                    permiso: 'sucursales.ver',
+                },
+            ],
+        },
+        {
+            title: 'Operación',
+            items: [
+                {
+                    title: 'Solicitudes de acceso',
+                    href: clientes({ query: { estado: 'pendiente' } }),
+                    icon: UserCheck,
+                    permiso: 'clientes.ver',
+                    insignia: contadores?.solicitudes_acceso,
+                },
+                {
+                    title: 'Solicitudes de facturación',
+                    href: facturacion(),
+                    icon: FileText,
+                    permiso: 'facturacion.ver',
+                    insignia: contadores?.facturas,
+                },
+                {
+                    title: 'Clientes en tiempo real',
+                    href: enLinea(),
+                    icon: Radio,
+                    permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Carritos abandonados',
+                    href: carritos(),
+                    icon: ShoppingCart,
+                    permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Clientes inactivos',
+                    href: inactivos(),
+                    icon: UserX,
+                    permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Vendedores',
+                    href: vendedores(),
+                    icon: BriefcaseBusiness,
+                    permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Inventario',
+                    href: inventario(),
+                    icon: Warehouse,
+                    permiso: 'inventario.ver',
+                },
+                {
+                    title: 'Rutas y horarios',
+                    href: recursos('rutas'),
+                    icon: Route,
+                    permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Listas de precios',
+                    href: recursos('listas-precios'),
+                    icon: Tags,
+                    permiso: 'precios.ver',
+                },
+                {
+                    title: 'Métodos de pago',
+                    href: recursos('metodos-pago'),
+                    icon: CreditCard,
+                    permiso: 'pagos.ver',
+                },
+                {
+                    title: 'Banners y avisos',
+                    href: recursos('sliders'),
+                    icon: Image,
+                    permiso: 'contenido.ver',
+                },
+                {
+                    title: 'Avisos de compra',
+                    href: recursos('notificaciones-compra'),
+                    icon: Megaphone,
+                    permiso: 'contenido.ver',
+                },
+                {
+                    title: 'Canjes de puntos',
+                    href: canjes(),
+                    icon: Gift,
+                    permiso: 'lealtad.ver',
+                },
+                {
+                    title: 'Premios',
+                    href: recursos('premios'),
+                    icon: Award,
+                    permiso: 'lealtad.ver',
+                },
+                {
+                    title: 'Reglas de puntos',
+                    href: recursos('reglas-lealtad'),
+                    icon: Boxes,
+                    permiso: 'lealtad.ver',
+                },
+            ],
+        },
+        {
+            title: 'Catálogos',
+            items: [
+                {
+                    title: 'Laboratorios',
+                    href: recursos('laboratorios'),
+                    icon: FlaskConical,
+                    permiso: 'catalogo.ver',
+                },
+                {
+                    title: 'Principios activos',
+                    href: recursos('principios-activos'),
+                    icon: Pill,
+                    permiso: 'catalogo.ver',
+                },
+            ],
         },
         {
             title: 'Control y sistema',
@@ -37,22 +243,47 @@ export function useNavegacion(): NavGroup[] {
                     permiso: 'usuarios.ver',
                 },
                 {
-                    title: 'Roles y permisos',
+                    title: 'Clientes',
+                    href: clientes(),
+                    icon: UserRound,
+                    permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Roles',
                     href: roles(),
                     icon: ShieldCheck,
                     permiso: 'roles.ver',
+                },
+                {
+                    title: 'Notificaciones',
+                    href: notificaciones(),
+                    icon: Bell,
+                    insignia: panel?.notificacionesSinLeer,
+                },
+                {
+                    title: 'Asistente IA',
+                    href: asistente(),
+                    icon: Bot,
+                    permiso: 'asistente.ver',
+                },
+                {
+                    title: 'Archivos',
+                    href: archivos(),
+                    icon: FolderOpen,
+                    permiso: 'configuraciones.ver',
+                },
+                { title: 'Mi cuenta', href: miCuenta(), icon: CircleUser },
+                {
+                    title: 'Auditoría',
+                    href: auditoria(),
+                    icon: ScrollText,
+                    permiso: 'auditoria.ver',
                 },
                 {
                     title: 'Configuraciones',
                     href: configuraciones(),
                     icon: Settings2,
                     permiso: 'configuraciones.ver',
-                },
-                {
-                    title: 'Auditoría',
-                    href: auditoria(),
-                    icon: ScrollText,
-                    permiso: 'auditoria.ver',
                 },
             ],
         },

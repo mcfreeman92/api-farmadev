@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Modulo;
 use App\Modules\Sistema\Acceso\Acceso;
 use App\Modules\Sistema\Acceso\Rol;
 use App\Modules\Sistema\Configuracion\Ajuste;
@@ -46,7 +47,7 @@ it('guarda la configuración y la aplica sin tocar el .env', function () {
 
 it('guarda todos los módulos encendidos como "todos"', function () {
     $admin = User::factory()->administrador()->create();
-    $todos = ['catalogo', 'precios', 'carrito', 'pedidos', 'pagos', 'clientes', 'contenido', 'lealtad', 'integraciones', 'reportes'];
+    $todos = array_map(fn (Modulo $m) => $m->value, Modulo::deNegocio());
 
     $this->actingAs($admin)->put(route('sistema.configuraciones.update'), datosConfiguracion(['modulos' => $todos]));
 

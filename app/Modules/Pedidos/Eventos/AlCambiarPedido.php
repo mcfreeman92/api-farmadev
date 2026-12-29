@@ -6,9 +6,11 @@ use App\Modules\Accion;
 use App\Modules\Lealtad\Servicios\Acumulacion;
 use App\Modules\Lealtad\TipoMovimiento;
 use App\Modules\Modulo;
+use App\Modules\Pedidos\Facturacion;
 use App\Modules\Pedidos\Notificaciones\NuevoPedido;
 use App\Modules\Pedidos\Notificaciones\PagoConfirmado;
 use App\Modules\Pedidos\Notificaciones\PedidoRegistrado;
+use App\Modules\Pedidos\TipoComprobante;
 use App\Modules\Sistema\Acceso\Destinatarios;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Notification;
@@ -16,11 +18,11 @@ use Throwable;
 
 /**
  * Lo que pasa cuando un pedido se crea, se paga o pierde su pago: avisos y
- * puntos de lealtad. Un aviso que falla nunca deshace el pedido.
+ * puntos de lealtad, y la solicitud de factura al pagarse. Un aviso que falla nunca deshace el pedido.
  */
 final class AlCambiarPedido
 {
-    public function __construct(private readonly Acumulacion $lealtad) {}
+    public function __construct(private readonly Acumulacion $lealtad, private readonly Facturacion $facturacion) {}
 
     public function creado(PedidoCreado $evento): void
     {
@@ -42,6 +44,10 @@ final class AlCambiarPedido
         $pedido = $evento->pedido;
         $this->lealtad->registrarPedido($pedido);
         $this->lealtad->acreditarPedido($pedido);
+
+        if ($pedido->tipo_comprobante === TipoComprobante::Factura) {
+            $this->avisar(fn () => $this->facturacion->solicitar($pedido));
+        }
 
         $this->avisar(function () use ($pedido) {
             $pedido->loadMissing('user');

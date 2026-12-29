@@ -15,7 +15,7 @@ Un solo código en Laravel 13 que se instala por separado para cada cliente. Cad
 
 `app/Modules/Modulo.php` declara los módulos y sus permisos (`<modulo>.<accion>`):
 
-- De negocio, encendidos por instalación (`FARMADEV_MODULOS` o la pantalla de Configuraciones): Catálogo, Precios, Carrito, Pedidos, Pagos, Clientes, Contenido, Lealtad, Integraciones y Reportes.
+- De negocio, encendidos por instalación (`FARMADEV_MODULOS` o la pantalla de Configuraciones): Catálogo, Precios, Carrito, Pedidos, Pagos, Clientes, Contenido, Lealtad, Integraciones, Reportes, Inventario, Facturación y Asistente de IA.
 - De sistema, siempre encendidos: Usuarios, Roles, Sucursales, Configuraciones y Auditoría.
 
 El código de cada módulo vive en `app/Modules/<Nombre>/`, agrupado por tema y no por tipo de archivo: el modelo, el controlador, el Form Request y la política de algo están juntos. Lo de sistema está en `app/Modules/Sistema/` (Acceso, Usuarios, Configuracion, Auditoria).
@@ -37,11 +37,11 @@ Reglas que se cuidan en el servidor:
 - Nadie puede dar un rol con permisos que él no tiene, ni un rol global si su alcance es por sucursal; Administrador solo lo da otro Administrador.
 - Los usuarios no se borran: se desactivan, y al desactivarlos se les cortan los tokens de API.
 
-`php artisan farmadev:permisos` crea permisos y roles fijos, y `php artisan farmadev:catalogos` los catálogos base (estados de pago y envío). Los dos son idempotentes y corren en cada despliegue.
+`php artisan farmadev:instalar` crea además roles de ejemplo editables (Propietario, Coordinador Comercial, Responsable de Inventario, Gerente de sucursal y Vendedor); si ya existe un rol con ese nombre no lo toca. `php artisan farmadev:permisos` crea permisos y roles fijos, y `php artisan farmadev:catalogos` los catálogos base (estados de pago y envío). Los dos son idempotentes y corren en cada despliegue.
 
 ## Precios
 
-`App\Modules\Precios\MotorPrecios` es el único lugar donde se calcula un importe: carrito, pedido, PDF, lealtad y las dos APIs lo usan. Parte del precio con IVA (lo suma si la instalación carga precios sin IVA), elige la promoción vigente de mayor jerarquía y, en las de volumen, el escalón más alto que alcanza la cantidad. La API legado solo cambia la forma (precios sin IVA, etiquetas de antes) con `App\Modules\ApiLegado\PreciosLegado`.
+`App\Modules\Precios\MotorPrecios` es el único lugar donde se calcula un importe: carrito, pedido, PDF, lealtad y las dos APIs lo usan. Si el cliente tiene una lista de precios activa con ese producto (la suya, la de su ruta o la de su sucursal, en ese orden), usa ese precio en lugar del de la sucursal. Parte del precio con IVA (lo suma si la instalación carga precios sin IVA), elige la promoción vigente de mayor jerarquía y, en las de volumen, el escalón más alto que alcanza la cantidad. La API legado solo cambia la forma (precios sin IVA, etiquetas de antes) con `App\Modules\ApiLegado\PreciosLegado`.
 
 ## Pedidos, pagos y lealtad
 
@@ -52,13 +52,26 @@ Reglas que se cuidan en el servidor:
 - **SAP Business One** (opcional): `Integraciones\Sap` trae artículos, precio de una lista y existencia por almacén en un trabajo de cola. Las credenciales van en el `.env` y la verificación TLS nunca se apaga.
 - **PDF y reportes**: `Reportes\Pdf\DocumentosPdf` (pedido carta, ticket de 80 mm, catálogo de precios y de ofertas por sucursal) y `Reportes\ReporteVentas` (CSV para Excel, por pedido o por producto, limitado a la sucursal de quien lo pide).
 
+## Panel
+
+Cada pantalla es una página de Inertia en `resources/js/pages` con su controlador en el módulo. Lo común:
+
+- **Sucursal global**: el selector del encabezado (`Sistema\Panel\SucursalDelPanel`) filtra listas y tablero para quien tiene alcance global; quien tiene alcance por sucursal siempre ve solo la suya.
+- **Insignias del menú** (`Sistema\Panel\Contadores`): pedidos por surtir, registros por aprobar, productos sin existencia y facturas por emitir, guardadas un minuto.
+- **Catálogos simples** (categorías, laboratorios, sucursales, rutas, listas de precios, contenido, lealtad): una sola pantalla genérica que se describe en `Sistema\Recursos\CatalogoDeRecursos`.
+- **Exportar a Excel**: cada listado principal se descarga con sus filtros como CSV UTF-8 con BOM (`App\Support\ExportarExcel`), con el permiso `<modulo>.exportar`.
+- **Inventario**: toda existencia que cambia (panel o SAP) pasa por `Inventario\Existencias`, que deja el movimiento. Alertas de sin existencia, existencia bajo el mínimo y caducidad próxima.
+- **Facturación**: al pagarse un pedido que pidió factura se abre una solicitud; el personal sube el PDF y el XML (disco privado) y el cliente recibe el aviso y la descarga desde la API v2.
+- **Clientes en tiempo real**: los fronts que llaman `POST /api/actividad` (o `/api/v2/actividad`) aparecen con su pantalla y carrito; la página se refresca sola cada 15 segundos.
+- **Asistente de IA** (`app/Modules/Asistente`, Laravel AI SDK): el administrador elige proveedor y modelo y carga la llave, que se guarda cifrada con la `APP_KEY` en `asistente_configuracion` y nunca vuelve al navegador. En el panel contesta con herramientas de solo lectura y los permisos de quien pregunta; en la tienda busca productos y arma una propuesta de pedido que el cliente confirma.
+
 ## Datos
 
 El esquema completo, sus decisiones y dónde cae cada dato de los sistemas actuales están en [esquema.md](esquema.md).
 
 ## Configuración por instalación
 
-`config/farmadev.php` toma los valores del `.env`. La pantalla de Configuraciones guarda en la tabla `ajustes` los que el cliente puede cambiar (marca y datos de contacto, zona horaria, remitente de correos, módulos, pasarelas, si los precios incluyen IVA, compra mínima y con qué front es compatible la API legado) y `App\Modules\Sistema\Configuracion\Ajustes` los aplica sobre `config()` al arrancar. Las credenciales nunca se guardan ahí: solo en el `.env` del servidor.
+`config/farmadev.php` toma los valores del `.env`. La pantalla de Configuraciones guarda en la tabla `ajustes` los que el cliente puede cambiar (marca y datos de contacto, zona horaria, remitente de correos, módulos, pasarelas, si los precios incluyen IVA, compra mínima y con qué front es compatible la API legado) y `App\Modules\Sistema\Configuracion\Ajustes` los aplica sobre `config()` al arrancar. Las credenciales nunca se guardan ahí: solo en el `.env` del servidor. La única excepción es la llave del asistente de IA, que el administrador carga en el panel y queda cifrada en su propia tabla, fuera de la auditoría.
 
 ## Auditoría
 

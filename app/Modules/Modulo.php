@@ -22,6 +22,9 @@ enum Modulo: string
     case Lealtad = 'lealtad';
     case Integraciones = 'integraciones';
     case Reportes = 'reportes';
+    case Inventario = 'inventario';
+    case Facturacion = 'facturacion';
+    case Asistente = 'asistente';
 
     // Sistema: siempre encendidos.
     case Usuarios = 'usuarios';
@@ -43,6 +46,9 @@ enum Modulo: string
             self::Lealtad => 'Lealtad',
             self::Integraciones => 'Integraciones',
             self::Reportes => 'Reportes',
+            self::Inventario => 'Inventario y alertas',
+            self::Facturacion => 'Facturación',
+            self::Asistente => 'Asistente de IA',
             self::Usuarios => 'Usuarios internos',
             self::Roles => 'Roles y permisos',
             self::Sucursales => 'Sucursales',
@@ -65,7 +71,8 @@ enum Modulo: string
     {
         return match ($this) {
             self::Auditoria => [Accion::Ver, Accion::Exportar],
-            self::Configuraciones => [Accion::Ver, Accion::Editar],
+            self::Configuraciones, self::Asistente => [Accion::Ver, Accion::Editar],
+            self::Facturacion => [Accion::Ver, Accion::Editar, Accion::Exportar],
             default => Accion::cases(),
         };
     }

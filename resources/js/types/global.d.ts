@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { Panel } from '@/types/panel';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -12,6 +13,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             modulosActivos: string[];
+            panel: Panel | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

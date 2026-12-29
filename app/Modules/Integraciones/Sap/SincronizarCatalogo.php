@@ -3,6 +3,8 @@
 namespace App\Modules\Integraciones\Sap;
 
 use App\Modules\Catalogo\Producto;
+use App\Modules\Inventario\Existencias;
+use App\Modules\Inventario\TipoMovimiento;
 use App\Modules\Precios\Precio;
 use App\Modules\Sucursales\Sucursal;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +20,7 @@ use Illuminate\Support\Str;
  */
 final class SincronizarCatalogo
 {
-    public function __construct(private readonly ClienteSap $sap) {}
+    public function __construct(private readonly ClienteSap $sap, private readonly Existencias $existencias) {}
 
     /**
      * @return array{articulos: int, nuevos: int, precios: int}
@@ -70,10 +72,14 @@ final class SincronizarCatalogo
 
                         Precio::query()->updateOrCreate(
                             ['producto_id' => $producto->id, 'sucursal_id' => $sucursal],
-                            [
-                                'precio' => is_numeric(data_get($precio, 'Price')) && (float) data_get($precio, 'Price') > 0 ? round((float) data_get($precio, 'Price'), 2) : null,
-                                'existencia' => max(0, (int) floor((float) data_get($almacen, 'InStock', 0) - (float) data_get($almacen, 'Committed', 0))),
-                            ],
+                            ['precio' => is_numeric(data_get($precio, 'Price')) && (float) data_get($precio, 'Price') > 0 ? round((float) data_get($precio, 'Price'), 2) : null],
+                        );
+                        $this->existencias->mover(
+                            $producto->id,
+                            $sucursal,
+                            TipoMovimiento::Sincronizacion,
+                            max(0, (int) floor((float) data_get($almacen, 'InStock', 0) - (float) data_get($almacen, 'Committed', 0))),
+                            'SAP',
                         );
                         $cuenta['precios']++;
                     }

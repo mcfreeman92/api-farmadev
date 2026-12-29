@@ -13,6 +13,8 @@ export type NavItem = {
     isActive?: boolean;
     /** Permiso necesario para ver la opción en el menú. */
     permiso?: string;
+    /** Número que se muestra junto a la opción (pendientes). */
+    insignia?: number;
 };
 
 export type NavGroup = {

@@ -84,8 +84,8 @@ final class OperarComoCliente
 
         $respuesta = $next($request);
 
-        // Auditoría: quién hizo qué a nombre de quién (las lecturas no se anotan).
-        if (! $request->isMethodSafe()) {
+        // Auditoría: quién hizo qué a nombre de quién (no se anotan lecturas ni avisos de actividad).
+        if (! $request->isMethodSafe() && ! $request->is('api/actividad', 'api/v2/actividad')) {
             activity('operar_como_cliente')
                 ->causedBy($real)
                 ->performedOn($cliente)

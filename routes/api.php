@@ -12,6 +12,7 @@ use App\Modules\ApiLegado\Http\Controllers\PdfController;
 use App\Modules\ApiLegado\Http\Controllers\PedidosController;
 use App\Modules\ApiLegado\Http\Controllers\SucursalesController;
 use App\Modules\ApiLegado\Http\Controllers\VendedorController;
+use App\Modules\Clientes\Http\ActividadController;
 use App\Modules\Lealtad\Http\LealtadController;
 use App\Modules\Pagos\Http\AvisosDePasarelaController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,9 @@ Route::middleware(['auth:sanctum', 'legado.operar'])->group(function () {
     Route::post('/apicambiar-pass', [CuentaController::class, 'cambiarPass']);
     Route::post('/cambiar-pass', [CuentaController::class, 'cambiarPass']);
     Route::post('/desconectar', [CuentaController::class, 'desconectar']);
+
+    // Actividad para "clientes en tiempo real" (ruta nueva, opcional)
+    Route::post('/actividad', ActividadController::class)->middleware('throttle:30,1,actividad');
 
     // Vendedor que compra a nombre de un cliente
     Route::get('/vendedor/clientes', [VendedorController::class, 'clientes']);

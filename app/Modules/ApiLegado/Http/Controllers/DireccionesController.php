@@ -65,7 +65,7 @@ final class DireccionesController extends Controller
     {
         $tipo = $this->tipo($request);
         $datos = $this->validar($request, $tipo, false);
-        $usuario = $this->usuario($request);
+        $usuario = $this->cuenta($request);
 
         DB::transaction(function () use ($datos, $usuario, $tipo) {
             if ($datos['predeterminada'] ?? false) {
@@ -171,7 +171,7 @@ final class DireccionesController extends Controller
      */
     private function query(?Request $request, string $tipo, ?User $usuario = null): Builder
     {
-        $usuario ??= $this->usuario($request);
+        $usuario ??= $this->cuenta($request);
 
         return self::TIPOS[$tipo]['modelo']::query()
             ->where('user_id', $usuario->id)
@@ -189,7 +189,7 @@ final class DireccionesController extends Controller
         return $tipo;
     }
 
-    private function usuario(?Request $request): User
+    private function cuenta(?Request $request): User
     {
         $usuario = $request?->user();
         abort_unless($usuario instanceof User, 401);

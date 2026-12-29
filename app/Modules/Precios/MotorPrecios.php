@@ -13,12 +13,14 @@ use Illuminate\Support\Collection;
  * Reglas confirmadas:
  * - 1 a 3: tres tipos de promoción; si hay varias vigentes gana la de mayor
  *   jerarquía, y dentro de ella el escalón de volumen más alto que alcance.
+ * - Si el cliente tiene lista de precios con ese producto, se usa ese precio
+ *   en vez del de su sucursal.
  * - 4: los cálculos parten del precio con IVA. Configuraciones dice si el
  *   precio cargado ya lo incluye o hay que sumar la tasa del producto.
  */
 final class MotorPrecios
 {
-    public function __construct(private readonly Config $config) {}
+    public function __construct(private readonly Config $config, private readonly ListasDePrecios $listas) {}
 
     /**
      * @param  Collection<int, Promocion>  $vigentes  Promociones vigentes del producto en la sucursal.
@@ -26,7 +28,7 @@ final class MotorPrecios
     public function cotizar(Producto $producto, Precio $precio, int $cantidad, Collection $vigentes): Cotizacion
     {
         $tasa = (float) $producto->iva_tasa;
-        $lista = (float) $precio->precio;
+        $lista = $this->listas->precio($producto) ?? (float) $precio->precio;
         $conIva = $this->incluyenIva() ? $lista : $lista * (1 + $tasa / 100);
         $sinIva = $conIva / (1 + $tasa / 100);
 

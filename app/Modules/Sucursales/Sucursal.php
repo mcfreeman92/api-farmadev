@@ -26,11 +26,12 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $correo
  * @property string|null $codigo_almacen
  * @property bool $activa
+ * @property int|null $lista_precio_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Table('sucursales')]
-#[Fillable(['nombre', 'logo', 'descripcion', 'direccion', 'telefono', 'whatsapp', 'correo', 'codigo_almacen', 'activa'])]
+#[Fillable(['nombre', 'logo', 'descripcion', 'direccion', 'telefono', 'whatsapp', 'correo', 'codigo_almacen', 'activa', 'lista_precio_id'])]
 #[UseFactory(SucursalFactory::class)]
 class Sucursal extends Model
 {

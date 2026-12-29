@@ -27,6 +27,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $celular
  * @property string|null $telefono
  * @property int|null $ruta_id
+ * @property int|null $lista_precio_id
  * @property int|null $vendedor_id
  * @property EstadoCliente $estado
  * @property int|null $aprobado_por
@@ -39,7 +40,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
 #[Table('clientes')]
 #[Fillable([
     'user_id', 'numero', 'apellidos', 'nombre_farmacia', 'rfc', 'celular', 'telefono',
-    'ruta_id', 'vendedor_id', 'estado', 'aprobado_por', 'aprobado_en', 'restringido',
+    'ruta_id',
+    'lista_precio_id', 'vendedor_id', 'estado', 'aprobado_por', 'aprobado_en', 'restringido',
 ])]
 #[UseFactory(ClienteFactory::class)]
 class Cliente extends Model

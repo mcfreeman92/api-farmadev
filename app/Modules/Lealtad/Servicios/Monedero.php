@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 final class Monedero
 {
     /** Siguientes estados posibles de un canje. */
-    private const FLUJO = [
+    public const FLUJO = [
         'solicitado' => ['aprobado', 'rechazado', 'cancelado'],
         'aprobado' => ['en_preparacion', 'cancelado'],
         'en_preparacion' => ['entregado', 'cancelado'],

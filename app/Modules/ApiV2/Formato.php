@@ -146,7 +146,8 @@ final class Formato
      */
     public function pedido(Pedido $pedido): array
     {
-        $pedido->loadMissing(['lineas', 'sucursal', 'estadoPago', 'estadoEnvio']);
+        $pedido->loadMissing(['lineas', 'sucursal', 'estadoPago', 'estadoEnvio', 'calificacion', 'solicitudFactura']);
+        $factura = $pedido->solicitudFactura;
 
         return [
             'folio' => $pedido->folio,
@@ -181,6 +182,18 @@ final class Formato
             'direccion_envio' => $pedido->direccion_envio,
             'datos_facturacion' => $pedido->datos_facturacion,
             'pdf_url' => url('/api/v2/pedidos/'.rawurlencode($pedido->folio).'/pdf'),
+            'calificacion' => $pedido->calificacion ? [
+                'estrellas' => $pedido->calificacion->estrellas,
+                'comentario' => $pedido->calificacion->comentario,
+                'respuesta' => $pedido->calificacion->respuesta,
+            ] : null,
+            'factura' => $factura ? [
+                'estado' => $factura->estado,
+                'folio_fiscal' => $factura->folio_fiscal,
+                'respuesta' => $factura->respuesta,
+                'pdf_url' => $factura->archivo_pdf ? url('/api/v2/pedidos/'.rawurlencode($pedido->folio).'/factura/pdf') : null,
+                'xml_url' => $factura->archivo_xml ? url('/api/v2/pedidos/'.rawurlencode($pedido->folio).'/factura/xml') : null,
+            ] : null,
         ];
     }
 }

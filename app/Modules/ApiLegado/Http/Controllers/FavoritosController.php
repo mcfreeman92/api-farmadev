@@ -3,7 +3,6 @@
 namespace App\Modules\ApiLegado\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Modules\ApiLegado\ConsultaCatalogo;
 use App\Modules\ApiLegado\Recursos\FavoritoRecurso;
 use App\Modules\Carrito\Favorito;
@@ -90,13 +89,5 @@ final class FavoritosController extends Controller
     private function noEncontrado(): JsonResponse
     {
         return response()->json(['msg' => 'No se encuentra ese producto en favoritos.'], 404);
-    }
-
-    private function usuario(Request $request): User
-    {
-        $usuario = $request->user();
-        abort_unless($usuario instanceof User, 401);
-
-        return $usuario;
     }
 }

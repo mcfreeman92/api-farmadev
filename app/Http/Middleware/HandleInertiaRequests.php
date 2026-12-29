@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Modules\Modulo;
+use App\Modules\Sistema\Panel\Contadores;
+use App\Modules\Sistema\Panel\SucursalDelPanel;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -45,6 +47,7 @@ class HandleInertiaRequests extends Middleware
                 'permisos' => fn () => $this->permisos($request->user()),
             ],
             'modulosActivos' => fn () => array_map(fn (Modulo $modulo) => $modulo->value, Modulo::activos()),
+            'panel' => fn () => $this->panel($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
@@ -73,5 +76,30 @@ class HandleInertiaRequests extends Middleware
 
         /** @var list<string> */
         return $user->getAllPermissions()->pluck('name')->values()->all();
+    }
+
+    /**
+     * Encabezado y menú del panel: sucursal elegida, insignias y avisos.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function panel(Request $request): ?array
+    {
+        $usuario = $request->user();
+
+        if (! $usuario instanceof User || ! $usuario->puedeEntrarAlPanel()) {
+            return null;
+        }
+
+        $sucursal = SucursalDelPanel::id($request);
+
+        return [
+            'sucursal' => $sucursal,
+            'sucursales' => SucursalDelPanel::opciones($usuario),
+            'puedeElegirSucursal' => $usuario->tieneAlcanceGlobal(),
+            'rol' => $usuario->getRoleNames()->first(),
+            'contadores' => app(Contadores::class)->de($usuario, $sucursal),
+            'notificacionesSinLeer' => $usuario->unreadNotifications()->count(),
+        ];
     }
 }
