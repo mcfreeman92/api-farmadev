@@ -64,6 +64,7 @@ rm -rf node_modules
 echo "→ Base de datos y permisos"
 php artisan migrate --force
 php artisan farmadev:permisos
+php artisan farmadev:catalogos
 
 echo "→ Cachés"
 php artisan storage:link --force

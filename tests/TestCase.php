@@ -2,7 +2,7 @@
 
 namespace Tests;
 
-use Database\Seeders\AccesoSeeder;
+use Database\Seeders\BaseSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Laravel\Fortify\Features;
 
@@ -13,7 +13,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected bool $seed = true;
 
-    protected string $seeder = AccesoSeeder::class;
+    protected string $seeder = BaseSeeder::class;
 
     /**
      * Las pruebas del backend no dependen de que el panel esté compilado.

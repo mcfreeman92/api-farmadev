@@ -2,6 +2,12 @@
 
 namespace App\Models;
 
+use App\Modules\Carrito\CarritoItem;
+use App\Modules\Carrito\Favorito;
+use App\Modules\Clientes\Cliente;
+use App\Modules\Clientes\DatosFacturacion;
+use App\Modules\Clientes\DireccionEnvio;
+use App\Modules\Pedidos\Pedido;
 use App\Modules\Sistema\Acceso\Acceso;
 use App\Modules\Sistema\Acceso\Alcance;
 use App\Modules\Sistema\Acceso\Rol;
@@ -15,6 +21,8 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -28,6 +36,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $avatar
+ * @property string|null $google_id
  * @property int|null $sucursal_id
  * @property bool $activo
  * @property Carbon|null $email_verified_at
@@ -39,9 +49,10 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Sucursal|null $sucursal
+ * @property-read Cliente|null $cliente
  */
-#[Fillable(['name', 'email', 'password', 'sucursal_id', 'activo'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['name', 'email', 'avatar', 'google_id', 'password', 'sucursal_id', 'activo'])]
+#[Hidden(['password', 'google_id', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 #[UsePolicy(UsuarioPolicy::class)]
 class User extends Authenticatable
 {
@@ -76,6 +87,56 @@ class User extends Authenticatable
     public function sucursal(): BelongsTo
     {
         return $this->belongsTo(Sucursal::class);
+    }
+
+    /**
+     * Datos de negocio si la cuenta es de un cliente del ecommerce.
+     *
+     * @return HasOne<Cliente, $this>
+     */
+    public function cliente(): HasOne
+    {
+        return $this->hasOne(Cliente::class);
+    }
+
+    /**
+     * @return HasMany<DireccionEnvio, $this>
+     */
+    public function direccionesEnvio(): HasMany
+    {
+        return $this->hasMany(DireccionEnvio::class);
+    }
+
+    /**
+     * @return HasMany<DatosFacturacion, $this>
+     */
+    public function datosFacturacion(): HasMany
+    {
+        return $this->hasMany(DatosFacturacion::class);
+    }
+
+    /**
+     * @return HasMany<CarritoItem, $this>
+     */
+    public function carrito(): HasMany
+    {
+        return $this->hasMany(CarritoItem::class);
+    }
+
+    /**
+     * @return HasMany<Favorito, $this>
+     */
+    public function favoritos(): HasMany
+    {
+        return $this->hasMany(Favorito::class);
+    }
+
+    /**
+     * @return HasMany<Pedido, $this>
+     */
+    public function pedidos(): HasMany
+    {
+        return $this->hasMany(Pedido::class);
     }
 
     public function esAdministrador(): bool

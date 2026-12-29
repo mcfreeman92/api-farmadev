@@ -6,7 +6,7 @@ Backend y panel de administración del ecommerce, en Laravel 13. Un solo código
 - **Panel** en React con Inertia dentro del mismo Laravel (TypeScript, Tailwind, shadcn/ui).
 - **Roles y permisos** con `spatie/laravel-permission`: Cliente y Administrador fijos, los demás roles se crean en el panel con permisos por módulo y alcance por sucursal.
 
-Más detalle en [docs/arquitectura.md](docs/arquitectura.md) y la guía de servidor en [docs/despliegue.md](docs/despliegue.md).
+Más detalle en [docs/arquitectura.md](docs/arquitectura.md), el modelo de datos en [docs/esquema.md](docs/esquema.md) y la guía de servidor en [docs/despliegue.md](docs/despliegue.md).
 
 ## Desarrollo local
 
@@ -18,7 +18,7 @@ php artisan db:seed     # datos de ejemplo
 composer dev            # servidor, colas, logs y Vite
 ```
 
-El seeder crea estos usuarios de ejemplo, todos con la contraseña `password` (solo existe fuera de producción):
+El seeder crea un catálogo de ejemplo (productos, precios por sucursal, promociones, clientes, pedidos, contenido y lealtad) y estos usuarios, todos con la contraseña `password` (solo existe fuera de producción):
 
 | Correo               | Rol                                       |
 | -------------------- | ----------------------------------------- |
@@ -29,14 +29,15 @@ El seeder crea estos usuarios de ejemplo, todos con la contraseña `password` (s
 
 ## Comandos útiles
 
-| Comando                         | Para qué                                                       |
-| ------------------------------- | -------------------------------------------------------------- |
-| `composer test`                 | Estilo (Pint), tipos (Larastan) y pruebas (Pest)               |
-| `composer ci:check`             | Lo mismo que corre el CI, incluido el panel                    |
-| `composer lint`                 | Corrige el estilo de PHP                                       |
-| `npm run check:fix`             | Corrige el estilo y lint del panel                             |
-| `php artisan farmadev:instalar` | Prepara una instalación nueva y su primer administrador        |
-| `php artisan farmadev:permisos` | Crea los permisos de módulos nuevos (corre en cada despliegue) |
+| Comando                          | Para qué                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------- |
+| `composer test`                  | Estilo (Pint), tipos (Larastan) y pruebas (Pest)                                      |
+| `composer ci:check`              | Lo mismo que corre el CI, incluido el panel                                           |
+| `composer lint`                  | Corrige el estilo de PHP                                                              |
+| `npm run check:fix`              | Corrige el estilo y lint del panel                                                    |
+| `php artisan farmadev:instalar`  | Prepara una instalación nueva y su primer administrador                               |
+| `php artisan farmadev:permisos`  | Crea los permisos de módulos nuevos (corre en cada despliegue)                        |
+| `php artisan farmadev:catalogos` | Carga los catálogos base, como los estados de pago y envío (corre en cada despliegue) |
 
 ## Seguridad
 
