@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Carrito\Http\VaciarCarritosController;
+use App\Modules\Reportes\Http\ReporteVentasController;
 use App\Modules\Sistema\Acceso\RolController;
 use App\Modules\Sistema\Auditoria\AuditoriaController;
 use App\Modules\Sistema\Configuracion\ConfiguracionController;
@@ -10,6 +12,14 @@ Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth', 'panel'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+
+    Route::delete('carritos', VaciarCarritosController::class)
+        ->middleware(['password.confirm', 'throttle:3,1,vaciar-carritos'])
+        ->name('carritos.vaciar');
+
+    Route::get('reportes/ventas', ReporteVentasController::class)
+        ->middleware(['modulo:reportes', 'throttle:10,1,reporte-ventas'])
+        ->name('reportes.ventas');
 
     Route::prefix('sistema')->name('sistema.')->group(function () {
         Route::resource('roles', RolController::class)

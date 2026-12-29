@@ -5,12 +5,15 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
 use App\Modules\ApiLegado\Http\Middleware\OperarComoCliente;
 use App\Modules\ApiLegado\RespuestasDeError;
+use App\Modules\ApiV2\Problema;
 use App\Modules\Sistema\Http\Middleware\AsegurarAccesoPanel;
+use App\Modules\Sistema\Http\Middleware\ModuloActivo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,9 +22,15 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
+        then: function (): void {
+            Route::middleware('api')->prefix('api/v2')->group(base_path('routes/api_v2.php'));
+        },
     )
     ->withCommands([
         __DIR__.'/../app/Modules/Sistema/Console',
+        __DIR__.'/../app/Modules/Carrito/Comandos',
+        __DIR__.'/../app/Modules/Lealtad/Comandos',
+        __DIR__.'/../app/Modules/Integraciones/Sap',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
@@ -39,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'panel' => AsegurarAccesoPanel::class,
             'legado.operar' => OperarComoCliente::class,
+            'modulo' => ModuloActivo::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -46,5 +56,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
+        Problema::registrar($exceptions);
         RespuestasDeError::registrar($exceptions);
     })->create();

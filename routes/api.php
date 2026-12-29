@@ -2,15 +2,18 @@
 
 use App\Modules\ApiLegado\Http\Controllers\CarritoController;
 use App\Modules\ApiLegado\Http\Controllers\CatalogoController;
+use App\Modules\ApiLegado\Http\Controllers\CompraController;
 use App\Modules\ApiLegado\Http\Controllers\ContenidoController;
 use App\Modules\ApiLegado\Http\Controllers\CuentaController;
 use App\Modules\ApiLegado\Http\Controllers\DireccionesController;
 use App\Modules\ApiLegado\Http\Controllers\FavoritosController;
 use App\Modules\ApiLegado\Http\Controllers\NotificacionesController;
+use App\Modules\ApiLegado\Http\Controllers\PdfController;
 use App\Modules\ApiLegado\Http\Controllers\PedidosController;
-use App\Modules\ApiLegado\Http\Controllers\PendienteController;
 use App\Modules\ApiLegado\Http\Controllers\SucursalesController;
 use App\Modules\ApiLegado\Http\Controllers\VendedorController;
+use App\Modules\Lealtad\Http\LealtadController;
+use App\Modules\Pagos\Http\AvisosDePasarelaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,20 +30,20 @@ use Illuminate\Support\Facades\Route;
 
 // Públicas
 Route::post('/ingresar', [CuentaController::class, 'ingresar']);
-Route::post('/registrar', [CuentaController::class, 'registrar'])->middleware('throttle:10,1');
+Route::post('/registrar', [CuentaController::class, 'registrar'])->middleware('throttle:10,1,registro');
 Route::post('/recuperar-pass', [CuentaController::class, 'recuperarPass']);
-Route::post('/restablecer-pass', [CuentaController::class, 'restablecerPass'])->middleware('throttle:10,1');
-Route::post('/auth-google', [CuentaController::class, 'google'])->middleware('throttle:10,1');
+Route::post('/restablecer-pass', [CuentaController::class, 'restablecerPass'])->middleware('throttle:10,1,restablecer');
+Route::post('/auth-google', [CuentaController::class, 'google'])->middleware('throttle:10,1,google');
 Route::get('/sucursales', [SucursalesController::class, 'index']);
 Route::get('/sucursal/{id}', [SucursalesController::class, 'show']);
 Route::get('/rutas', [SucursalesController::class, 'rutas']);
 Route::get('/configuracion', [ContenidoController::class, 'configuracionDimefa']);
 Route::get('/clear-expired-carts', [CarritoController::class, 'limpiarVencidos']);
 
-// Pagos: llegan con el módulo de pagos (fase 4), con firma en los webhooks.
-Route::post('/callback-paypal', PendienteController::class);
-Route::get('/paypal-process/{orderId}', PendienteController::class);
-Route::post('/webhook/openpay', PendienteController::class);
+// Avisos de las pasarelas (autenticados por firma o usuario y contraseña).
+Route::post('/callback-paypal', [AvisosDePasarelaController::class, 'paypal']);
+Route::post('/webhook/openpay', [AvisosDePasarelaController::class, 'openpay']);
+Route::get('/paypal-process/{orderId}', [AvisosDePasarelaController::class, 'ordenPayPal'])->middleware('throttle:30,1,orden-paypal');
 
 Route::middleware(['auth:sanctum', 'legado.operar'])->group(function () {
     // Cuenta
@@ -78,7 +81,8 @@ Route::middleware(['auth:sanctum', 'legado.operar'])->group(function () {
     // Catálogo
     Route::get('/category-product', [CatalogoController::class, 'categorias']);
     Route::get('/laboratorios', [CatalogoController::class, 'laboratorios']);
-    Route::get('/product/catalogo/{cant?}', PendienteController::class);
+    Route::get('/product/catalogo/{cant?}', [PdfController::class, 'catalogo'])->middleware('throttle:5,1,catalogo-pdf');
+    Route::get('/promociones/catalogo-pdf', [PdfController::class, 'ofertas'])->middleware('throttle:5,1,ofertas-pdf');
     Route::get('/products-latest', [CatalogoController::class, 'recientes12']);
     Route::get('/allproducts/productos-temporada', [CatalogoController::class, 'temporada']);
     Route::get('/allproducts/productos-remate', [CatalogoController::class, 'remate']);
@@ -101,23 +105,35 @@ Route::middleware(['auth:sanctum', 'legado.operar'])->group(function () {
         Route::get("/{$ruta}-default", [DireccionesController::class, 'predeterminada'])->defaults('tipo', $tipo);
     }
 
-    // Pedidos (consulta). Crear, editar, cancelar y PDF: fase 4.
+    // Pedidos
     Route::get('/compra', [PedidosController::class, 'index']);
     Route::get('/compra/{id}', [PedidosController::class, 'show'])->whereNumber('id');
     Route::post('/purchases', [PedidosController::class, 'buscar']);
     Route::get('/purchases/details/{id}', [PedidosController::class, 'show']);
-    Route::post('/compra', PendienteController::class);
-    Route::put('/compra/{id}', PendienteController::class);
-    Route::delete('/compra/{id}', PendienteController::class);
-    Route::get('/compra-pdf/{id}', PendienteController::class);
-    Route::get('/openpay-config', PendienteController::class);
-    Route::post('/compra/payment/openpay', PendienteController::class);
-    Route::post('/compra/payment/transfer', PendienteController::class);
-    Route::get('/compra/payment/verify-3ds/{transactionId}', PendienteController::class);
+    Route::post('/compra', [CompraController::class, 'store'])->middleware('throttle:20,1,compra');
+    Route::put('/compra/{id}', [CompraController::class, 'sinCambios']);
+    Route::delete('/compra/{id}', [CompraController::class, 'sinCambios']);
+    Route::get('/compra-pdf/{id}', [PdfController::class, 'pedido'])->middleware('throttle:30,1,compra-pdf');
+    Route::get('/openpay-config', [CompraController::class, 'configuracionOpenPay']);
+    Route::post('/compra/payment/openpay', [CompraController::class, 'pagarConTarjeta'])->middleware('throttle:10,1,pago-tarjeta');
+    Route::post('/compra/payment/transfer', [CompraController::class, 'pagarConTransferencia'])->middleware('throttle:20,1,pago-transferencia');
+    Route::get('/compra/payment/verify-3ds/{transactionId}', [CompraController::class, 'verificar3ds']);
 
     // Favoritos y carrito
     Route::apiResource('/fav-user', FavoritosController::class)->parameters(['fav-user' => 'id']);
     Route::delete('/fav-user-delete-all', [FavoritosController::class, 'destroyAll']);
     Route::apiResource('/cart-user', CarritoController::class)->parameters(['cart-user' => 'id']);
     Route::delete('/cart-user-delete-all', [CarritoController::class, 'destroyAll']);
+
+    // Lealtad (rutas de Luin)
+    Route::prefix('lealtad')->middleware('modulo:lealtad')->group(function () {
+        Route::get('/bolsas', [LealtadController::class, 'bolsas']);
+        Route::get('/premios', [LealtadController::class, 'premios']);
+        Route::get('/movimientos', [LealtadController::class, 'movimientos']);
+        Route::get('/canjes', [LealtadController::class, 'canjes']);
+        Route::post('/canjes', [LealtadController::class, 'canjear'])->middleware('throttle:10,1,canjes');
+        Route::post('/canjes/{id}/cancelar', [LealtadController::class, 'cancelar'])->whereNumber('id');
+        Route::get('/simular', [LealtadController::class, 'simular']);
+        Route::get('/pedido/{id}', [LealtadController::class, 'pedido'])->whereNumber('id');
+    });
 });

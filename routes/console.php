@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Integraciones\Sap\ClienteSap;
+use App\Modules\Integraciones\Sap\SincronizarConSap;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -19,3 +21,12 @@ Schedule::command('queue:prune-failed --hours=168')->daily();
 Schedule::command('queue:prune-batches --hours=48')->daily();
 Schedule::command('activitylog:clean --force')->weekly();
 Schedule::command('auth:clear-resets')->everyFifteenMinutes();
+Schedule::command('lealtad:vencer')->dailyAt('00:15')->timezone(config('app.timezone'))->withoutOverlapping();
+
+// SAP Business One: solo si hay credenciales y un intervalo (SAP_CADA_MINUTOS).
+$minutosSap = (int) config('services.sap.cada_minutos');
+
+if (ClienteSap::configurado() && $minutosSap > 0) {
+    $tarea = Schedule::job(new SincronizarConSap)->withoutOverlapping();
+    $minutosSap >= 60 ? $tarea->hourly() : $tarea->cron('*/'.$minutosSap.' * * * *');
+}

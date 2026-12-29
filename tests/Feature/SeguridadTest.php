@@ -29,6 +29,18 @@ it('limita los intentos de la API', function () {
     expect(app('router')->getMiddlewareGroups()['api'])->toContain('throttle:api');
 });
 
+it('da a cada límite por ruta su propio contador', function () {
+    // throttle:N,M sin prefijo comparte el contador con todos los demás de la misma persona.
+    $sinPrefijo = collect(Route::getRoutes()->getRoutes())
+        ->flatMap(fn ($ruta) => collect($ruta->gatherMiddleware())->map(fn ($m) => [$ruta->uri(), $m]))
+        ->filter(fn ($par) => is_string($par[1]) && preg_match('/^throttle:\d+,\d+$/', $par[1]) === 1)
+        ->map(fn ($par) => $par[0])
+        ->reject(fn ($uri) => $uri === 'user/confirm-password') // ruta de Fortify
+        ->values();
+
+    expect($sinPrefijo->all())->toBe([]);
+});
+
 it('no expone tareas de mantenimiento como rutas', function () {
     // api/clear-expired-carts queda por compatibilidad y no borra nada (regla 7).
     $uris = collect(Route::getRoutes()->getRoutes())->map->uri()->reject(fn ($uri) => $uri === 'api/clear-expired-carts');

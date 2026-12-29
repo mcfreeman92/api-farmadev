@@ -3,26 +3,17 @@
 namespace App\Modules\ApiLegado\Notificaciones;
 
 use App\Models\User;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use App\Support\NotificacionConCorreo;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
 /**
  * Aviso a quien aprueba clientes en la sucursal de un registro nuevo (regla 12).
  */
-final class NuevoRegistroCliente extends Notification implements ShouldQueue
+final class NuevoRegistroCliente extends NotificacionConCorreo
 {
-    use Queueable;
-
-    public function __construct(public readonly User $cliente) {}
-
-    /**
-     * @return list<string>
-     */
-    public function via(object $notifiable): array
+    public function __construct(public readonly User $cliente)
     {
-        return ['database', 'mail'];
+        parent::__construct();
     }
 
     public function toMail(object $notifiable): MailMessage

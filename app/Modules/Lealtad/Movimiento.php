@@ -87,6 +87,14 @@ class Movimiento extends Model
     }
 
     /**
+     * @return BelongsTo<Campana, $this>
+     */
+    public function campana(): BelongsTo
+    {
+        return $this->belongsTo(Campana::class);
+    }
+
+    /**
      * @return BelongsTo<Regla, $this>
      */
     public function regla(): BelongsTo

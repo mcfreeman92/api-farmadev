@@ -11,6 +11,7 @@ use App\Modules\ApiLegado\Recursos\UsuarioRecurso;
 use App\Modules\Clientes\Cliente;
 use App\Modules\Clientes\EstadoCliente;
 use App\Modules\Modulo;
+use App\Modules\Sistema\Acceso\Destinatarios;
 use App\Modules\Sistema\Acceso\RolFijo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -359,15 +360,7 @@ final class CuentaController extends Controller
      */
     private function avisarAprobadores(User $cliente): void
     {
-        $aprobadores = User::query()
-            ->where('activo', true)
-            ->where(fn ($q) => $q
-                ->role(RolFijo::Administrador->value)
-                ->orWhereHas('roles.permissions', fn ($p) => $p->where('name', Modulo::Clientes->permiso(Accion::Editar)))
-                ->orWhereHas('permissions', fn ($p) => $p->where('name', Modulo::Clientes->permiso(Accion::Editar))))
-            ->with('roles')
-            ->get()
-            ->filter(fn (User $usuario) => $usuario->alcanzaSucursal($cliente->sucursal_id));
+        $aprobadores = Destinatarios::conPermiso(Modulo::Clientes->permiso(Accion::Editar), $cliente->sucursal_id);
 
         try {
             Notification::send($aprobadores, new NuevoRegistroCliente($cliente));
