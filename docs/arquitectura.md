@@ -1,0 +1,55 @@
+# Arquitectura
+
+Un solo código en Laravel 13 que se instala por separado para cada cliente. Cada instalación tiene su base de datos, su `.env` y sus módulos encendidos.
+
+## Piezas
+
+| Pieza               | Qué es                                                                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API                 | Rutas en `routes/api.php` con Sanctum (tokens con vencimiento) y el limitador `api`. En la fase 3 se publica aquí la API legado con el mismo contrato de hoy y la API v2 en `/api/v2`. |
+| Panel               | React con Inertia dentro del mismo Laravel (kit oficial: TypeScript, Tailwind, shadcn/ui, Fortify con verificación en dos pasos). Rutas en `routes/web.php`.                           |
+| Colas y programador | Cola en base de datos (o Redis) y `routes/console.php` para las tareas periódicas.                                                                                                     |
+| Tiempo real         | Laravel Reverb. El panel solo se conecta si la instalación tiene `VITE_REVERB_APP_KEY`.                                                                                                |
+
+## Módulos
+
+`app/Modules/Modulo.php` declara los módulos y sus permisos (`<modulo>.<accion>`):
+
+- De negocio, encendidos por instalación (`FARMADEV_MODULOS` o la pantalla de Configuraciones): Catálogo, Precios, Carrito, Pedidos, Pagos, Clientes, Contenido, Lealtad, Integraciones y Reportes.
+- De sistema, siempre encendidos: Usuarios, Roles, Sucursales, Configuraciones y Auditoría.
+
+El código de cada módulo vive en `app/Modules/<Nombre>/`, agrupado por tema y no por tipo de archivo: el modelo, el controlador, el Form Request y la política de algo están juntos. Lo de sistema está en `app/Modules/Sistema/` (Acceso, Usuarios, Configuracion, Auditoria).
+
+Un módulo apagado desaparece del menú y del editor de roles; sus permisos siguen existiendo para que nadie los pierda si se vuelve a encender.
+
+## Roles y permisos
+
+Con `spatie/laravel-permission`:
+
+- **Cliente**: fijo, con ese nombre exacto porque los fronts actuales lo buscan así. Solo tiene `acceso.ecommerce`.
+- **Administrador**: fijo, tiene todo. No se le asignan permisos: `Gate::before` le da cualquier permiso `modulo.accion`, y las políticas siguen corriendo para reglas como no borrar un rol fijo.
+- **Los demás** se crean en el panel con permisos por módulo (ver, crear, editar, eliminar, exportar), `acceso.panel` y `acceso.ecommerce`, y un alcance: todas las sucursales o solo la del usuario.
+
+Reglas que se cuidan en el servidor:
+
+- Solo entra al panel un usuario activo con `acceso.panel` (o Administrador). Si pierde el acceso con la sesión abierta, se le saca.
+- Quien tiene alcance por sucursal solo ve y gestiona usuarios de su sucursal.
+- Nadie puede dar un rol con permisos que él no tiene, ni un rol global si su alcance es por sucursal; Administrador solo lo da otro Administrador.
+- Los usuarios no se borran: se desactivan, y al desactivarlos se les cortan los tokens de API.
+
+`php artisan farmadev:permisos` crea permisos y roles fijos; es idempotente y corre en cada despliegue.
+
+## Configuración por instalación
+
+`config/farmadev.php` toma los valores del `.env`. La pantalla de Configuraciones guarda en la tabla `ajustes` los que el cliente puede cambiar (marca, zona horaria, remitente de correos, módulos, pasarelas, si los precios incluyen IVA) y `App\Modules\Sistema\Configuracion\Ajustes` los aplica sobre `config()` al arrancar. Las credenciales nunca se guardan ahí: solo en el `.env` del servidor.
+
+## Auditoría
+
+`spatie/laravel-activitylog` registra quién creó, cambió o borró usuarios, roles, sucursales y ajustes, y los cambios de permisos y roles asignados. Nunca guarda contraseñas ni secretos de 2FA. Se ve en Sistema → Auditoría con el permiso `auditoria.ver`.
+
+## Calidad
+
+- Pest para pruebas (`php artisan test`), Pint para estilo, Larastan nivel 7 para tipos.
+- Vite+ (`npm run check`, con Oxlint y su formateador) y `tsc` para el panel. El kit oficial cambió ESLint y Prettier por Vite+; se conservó.
+- En el CI: todo lo anterior, `composer audit`, `npm audit` y un escaneo de secretos con Gitleaks sobre toda la historia.
+- Fuera de producción, una consulta perezosa (N+1) o un atributo descartado hace fallar la prueba.

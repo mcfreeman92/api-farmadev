@@ -1,1 +1,47 @@
-# api-farmadev
+# API-farmadev
+
+Backend y panel de administración del ecommerce, en Laravel 13. Un solo código que se instala por separado en el servidor de cada cliente, con su propia base de datos y sus módulos encendidos por configuración.
+
+- **API** para los fronts del ecommerce (Sanctum). La API legado, con el mismo contrato que los sistemas actuales, y la API v2 llegan en la fase 3.
+- **Panel** en React con Inertia dentro del mismo Laravel (TypeScript, Tailwind, shadcn/ui).
+- **Roles y permisos** con `spatie/laravel-permission`: Cliente y Administrador fijos, los demás roles se crean en el panel con permisos por módulo y alcance por sucursal.
+
+Más detalle en [docs/arquitectura.md](docs/arquitectura.md) y la guía de servidor en [docs/despliegue.md](docs/despliegue.md).
+
+## Desarrollo local
+
+Requisitos: PHP 8.3+, Composer 2 y Node 22.
+
+```bash
+composer setup          # instala, crea .env, migra y compila el panel
+php artisan db:seed     # datos de ejemplo
+composer dev            # servidor, colas, logs y Vite
+```
+
+El seeder crea estos usuarios de ejemplo, todos con la contraseña `password` (solo existe fuera de producción):
+
+| Correo               | Rol                                       |
+| -------------------- | ----------------------------------------- |
+| admin@example.com    | Administrador                             |
+| gerente@example.com  | Gerente de sucursal (solo Sucursal Norte) |
+| vendedor@example.com | Vendedor                                  |
+| cliente@example.com  | Cliente (no entra al panel)               |
+
+## Comandos útiles
+
+| Comando                         | Para qué                                                       |
+| ------------------------------- | -------------------------------------------------------------- |
+| `composer test`                 | Estilo (Pint), tipos (Larastan) y pruebas (Pest)               |
+| `composer ci:check`             | Lo mismo que corre el CI, incluido el panel                    |
+| `composer lint`                 | Corrige el estilo de PHP                                       |
+| `npm run check:fix`             | Corrige el estilo y lint del panel                             |
+| `php artisan farmadev:instalar` | Prepara una instalación nueva y su primer administrador        |
+| `php artisan farmadev:permisos` | Crea los permisos de módulos nuevos (corre en cada despliegue) |
+
+## Seguridad
+
+Ninguna credencial va en el código ni en el repositorio: todo se carga por variables de entorno en el `.env` de cada servidor, que está fuera de git. El CI escanea la historia completa en busca de secretos y falla si encuentra alguno.
+
+## Licencia
+
+Apache 2.0. Ver [LICENSE](LICENSE).
