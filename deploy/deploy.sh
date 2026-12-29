@@ -79,4 +79,7 @@ ls -1d "$RELEASES"/*/ | sed 's#/$##' | head -n "-$CONSERVAR" | while read -r vie
     [[ "$vieja" != "$(readlink -f "$APP_DIR/current")" ]] && rm -rf "$vieja"
 done
 
+echo "→ Revisión de producción"
+php "$APP_DIR/current/artisan" farmadev:verificar || echo "⚠ La revisión encontró algo que corregir (ver arriba)."
+
 echo "✓ Desplegado $REF en $(basename "$RELEASE")"
