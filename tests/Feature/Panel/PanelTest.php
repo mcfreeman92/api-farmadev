@@ -6,6 +6,7 @@ use App\Modules\Catalogo\Producto;
 use App\Modules\Clientes\Cliente;
 use App\Modules\Clientes\EstadoCliente;
 use App\Modules\Clientes\Notificaciones\CuentaRevisada;
+use App\Modules\Clientes\Ruta;
 use App\Modules\Lealtad\Bolsa;
 use App\Modules\Lealtad\EstadoCanje;
 use App\Modules\Lealtad\Premio;
@@ -327,8 +328,8 @@ it('sube archivos y solo borra los que nadie usa', function () {
 });
 
 it('un gerente no cambia rutas globales ni otras sucursales', function () {
-    $global = App\Modules\Clientes\Ruta::create(['nombre' => 'Todas']);
-    $propia = App\Modules\Clientes\Ruta::create(['nombre' => 'Norte', 'sucursal_id' => $this->norte->id]);
+    $global = Ruta::create(['nombre' => 'Todas']);
+    $propia = Ruta::create(['nombre' => 'Norte', 'sucursal_id' => $this->norte->id]);
     $gerente = usuarioPanel(['clientes.ver', 'clientes.editar', 'sucursales.ver', 'sucursales.editar', 'sucursales.crear', 'sucursales.eliminar'], $this->norte);
 
     $this->actingAs($gerente)->post(route('recursos.update', ['rutas', $global->id]), ['nombre' => 'Mía', 'activa' => '1'])->assertForbidden();

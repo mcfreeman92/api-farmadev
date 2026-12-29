@@ -7,6 +7,7 @@ use App\Modules\Carrito\Disponibilidad;
 use App\Modules\Catalogo\Producto;
 use App\Modules\Precios\MotorPrecios;
 use App\Modules\Precios\Precio;
+use App\Modules\Precios\Promocion;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
@@ -38,7 +39,7 @@ final class ProponerPedido implements Tool
         $avisos = [];
 
         foreach ($pedidos as $renglon) {
-            $producto = Producto::query()->activos()->with('promociones')->find((int) ($renglon['producto_id'] ?? 0));
+            $producto = Producto::query()->activos()->with(['promociones' => fn ($p) => Promocion::limitarAVigentes($p, (int) $this->cliente->sucursal_id)])->find((int) ($renglon['producto_id'] ?? 0));
             $precio = $producto ? Precio::query()->where('producto_id', $producto->id)->where('sucursal_id', $this->cliente->sucursal_id)->first() : null;
 
             if (! $producto || ! $precio || $precio->precio === null) {
