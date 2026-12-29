@@ -119,4 +119,5 @@ jobs:
           GITLEAKS_VERSION: 8.28.0
         run: |
           curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz gitleaks
-          ./gitleaks git . --redact --no-banner --exit-code 1
+          # Solo la historia de esta rama: las demás ramas tienen su propio PR.
+          ./gitleaks git . --log-opts="HEAD" --redact --no-banner --exit-code 1
