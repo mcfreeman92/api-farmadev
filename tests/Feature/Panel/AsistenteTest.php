@@ -21,22 +21,22 @@ beforeEach(function () {
 
 function encenderAsistente(array $datos = []): void
 {
-    Configuracion::actual()->fill(['proveedor' => 'anthropic', 'api_key' => 'sk-prueba-123', 'en_panel' => true, 'en_tienda' => true, ...$datos])->save();
+    Configuracion::actual()->fill(['proveedor' => 'anthropic', 'api_key' => 'llave-falsa-de-prueba', 'en_panel' => true, 'en_tienda' => true, ...$datos])->save();
 }
 
 it('guarda la llave cifrada y nunca la manda al navegador', function () {
     $this->actingAs($this->admin)->withSession(['auth.password_confirmed_at' => time()])
-        ->put(route('asistente.configurar'), ['proveedor' => 'openai', 'modelo' => 'mi-modelo', 'api_key' => 'sk-secreta-999', 'en_panel' => true, 'en_tienda' => false])
+        ->put(route('asistente.configurar'), ['proveedor' => 'openai', 'modelo' => 'mi-modelo', 'api_key' => 'llave-falsa-guardada', 'en_panel' => true, 'en_tienda' => false])
         ->assertRedirect();
 
-    expect(Configuracion::actual()->api_key)->toBe('sk-secreta-999')
-        ->and(DB::table('asistente_configuracion')->value('api_key'))->not->toContain('sk-secreta-999');
+    expect(Configuracion::actual()->api_key)->toBe('llave-falsa-guardada')
+        ->and(DB::table('asistente_configuracion')->value('api_key'))->not->toContain('llave-falsa-guardada');
 
     $this->actingAs($this->admin)->get(route('asistente.index'))
         ->assertInertia(fn ($page) => $page->where('configuracion.tiene_llave', true)->where('disponible', true)->missing('configuracion.api_key'))
-        ->assertDontSee('sk-secreta-999');
+        ->assertDontSee('llave-falsa-guardada');
 
-    expect(json_encode(DB::table('activity_log')->where('log_name', 'asistente')->get()))->not->toContain('sk-secreta-999');
+    expect(json_encode(DB::table('activity_log')->where('log_name', 'asistente')->get()))->not->toContain('llave-falsa-guardada');
 });
 
 it('pide confirmar la contraseña para cambiar la configuración', function () {
@@ -53,7 +53,7 @@ it('contesta en el panel con el proveedor configurado', function () {
     ])->assertOk()->assertJsonPath('respuesta', 'Esta semana vendieron $400.');
 
     AgentePanel::assertPrompted('¿Cuánto vendimos?');
-    expect(config('ai.providers.anthropic.key'))->toBe('sk-prueba-123');
+    expect(config('ai.providers.anthropic.key'))->toBe('llave-falsa-de-prueba');
 });
 
 it('no contesta si está apagado o sin permiso', function () {
