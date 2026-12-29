@@ -7,6 +7,7 @@ use App\Modules\Sistema\Acceso\Alcance;
 use App\Modules\Sistema\Acceso\Rol;
 use App\Modules\Sucursales\Sucursal;
 use Laravel\Sanctum\Sanctum;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     $this->sucursal = Sucursal::factory()->create();
@@ -35,6 +36,11 @@ it('compra a nombre de un cliente de su sucursal', function () {
         ->assertOk();
 
     expect(CarritoItem::sole()->user_id)->toBe($this->cliente->id);
+
+    $registro = Activity::query()->where('log_name', 'operar_como_cliente')->sole();
+    expect($registro->causer_id)->toBe($this->vendedor->id)
+        ->and($registro->subject_id)->toBe($this->cliente->id)
+        ->and($registro->properties['ruta'])->toBe('/api/cart-user');
 });
 
 it('no deja operar con clientes ajenos ni tocar su cuenta', function () {
