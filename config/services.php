@@ -64,17 +64,16 @@ return [
         'url_retorno' => null,
     ],
 
-    // SAP Business One (Service Layer). Opcional: solo corre si hay URL.
+    // SAP Business One (Service Layer). Opcional: se llena en Integraciones > SAP
+    // del panel y se guarda cifrado en la base, no en el .env.
     'sap' => [
-        'url' => env('SAP_URL'),
-        'base_datos' => env('SAP_BASE_DATOS'),
-        'usuario' => env('SAP_USUARIO'),
-        'contrasena' => env('SAP_CONTRASENA'),
-        // Certificado de la CA del servidor si no es de una CA pública. Nunca se apaga la verificación TLS.
-        'ca' => env('SAP_CA'),
-        'lista_precios' => (int) env('SAP_LISTA_PRECIOS', 1),
-        // Cada cuántos minutos se sincroniza (0 = solo a mano con php artisan sap:sincronizar).
-        'cada_minutos' => (int) env('SAP_CADA_MINUTOS', 0),
+        'url' => null,
+        'base_datos' => null,
+        'usuario' => null,
+        'contrasena' => null,
+        // Certificado (PEM) de la CA del servidor si no es de una CA pública. Nunca se apaga la verificación TLS.
+        'ca' => null,
+        'cada_minutos' => 0,
     ],
 
 ];

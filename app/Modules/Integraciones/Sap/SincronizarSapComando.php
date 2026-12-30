@@ -11,7 +11,7 @@ final class SincronizarSapComando extends Command
 
     protected $description = 'Trae de SAP Business One artículos, precios y existencias';
 
-    public function handle(SincronizarCatalogo $sincronizar): int
+    public function handle(ImportarDeSap $importar): int
     {
         if (! Modulo::Integraciones->activo() || ! ClienteSap::configurado()) {
             $this->warn('SAP no está configurado o el módulo de integraciones está apagado.');
@@ -26,8 +26,23 @@ final class SincronizarSapComando extends Command
             return self::SUCCESS;
         }
 
-        $cuenta = $sincronizar();
-        $this->info("Artículos: {$cuenta['articulos']} (nuevos: {$cuenta['nuevos']}), precios por sucursal: {$cuenta['precios']}.");
+        try {
+            $importacion = $importar();
+        } catch (ErrorDeSap $error) {
+            $this->error($error->getMessage());
+
+            return self::FAILURE;
+        }
+
+        $cuenta = $importacion->cuenta ?? [];
+        $this->info(sprintf(
+            'Artículos: %d (nuevos: %d), precios por sucursal: %d.',
+            $cuenta['articulos'] ?? 0, $cuenta['nuevos'] ?? 0, $cuenta['precios'] ?? 0,
+        ));
+
+        if ($importacion->mensaje !== null) {
+            $this->warn($importacion->mensaje);
+        }
 
         return self::SUCCESS;
     }

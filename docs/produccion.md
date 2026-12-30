@@ -10,7 +10,7 @@ Antes de tocar producción, cada cliente tiene una instalación de pruebas en su
 - Pasarelas en modo Pruebas (panel, Pagos) con las llaves de prueba de cada una. Nunca las llaves reales en pruebas.
 - Los webhooks de prueba de PayPal y OpenPay apuntan a la URL de pruebas.
 - `MAIL_MAILER` hacia un buzón de pruebas (Mailpit o similar) para que ningún correo llegue a clientes reales.
-- SAP apagado (`SAP_URL` vacío) o apuntando a la base de pruebas de SAP, nunca a la productiva.
+- SAP apagado (sin conexión guardada en el panel) o apuntando a la base de pruebas de SAP, nunca a la productiva.
 - Una copia reciente de los datos del cliente (la migración de datos la hace el equipo del cliente). Si la copia tiene datos personales, el servidor de pruebas se trata igual que el de producción.
 
 Con eso, un front actual del cliente se puede apuntar a la URL de pruebas (cambiando solo su URL base) para probar flujos completos: registro y aprobación, catálogo, promociones, carrito, pedido, pago de prueba, notificaciones, lealtad y panel.

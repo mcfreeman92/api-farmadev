@@ -27,10 +27,13 @@ Schedule::command('activitylog:clean --force')->weekly();
 Schedule::command('auth:clear-resets')->everyFifteenMinutes();
 Schedule::command('lealtad:vencer')->dailyAt('00:15')->timezone(config('app.timezone'))->withoutOverlapping();
 
-// SAP Business One: solo si hay credenciales y un intervalo (SAP_CADA_MINUTOS).
+// SAP Business One: solo si hay conexión y un intervalo guardados en Integraciones > SAP.
 $minutosSap = (int) config('services.sap.cada_minutos');
 
 if (ClienteSap::configurado() && $minutosSap > 0) {
-    $tarea = Schedule::job(new SincronizarConSap)->withoutOverlapping();
-    $minutosSap >= 60 ? $tarea->hourly() : $tarea->cron('*/'.$minutosSap.' * * * *');
+    Schedule::job(new SincronizarConSap)->name('sap')->withoutOverlapping()->cron(match (true) {
+        $minutosSap < 60 => "*/{$minutosSap} * * * *",
+        $minutosSap < 1440 => '0 */'.intdiv($minutosSap, 60).' * * *',
+        default => '0 3 * * *',
+    });
 }

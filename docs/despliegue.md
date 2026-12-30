@@ -35,7 +35,7 @@ Cada cliente tiene su propia instalación: su servidor (o su sitio), su base de 
     - `FARMADEV_URL_RESTABLECER`: la página del front donde el cliente elige su contraseña nueva.
     - `GOOGLE_CLIENT_ID` solo si el front tiene inicio de sesión con Google.
     - Front nuevo (API v2): `FARMADEV_V2_URL_PAGO_TERMINADO` y `FARMADEV_V2_URL_PAGO_CANCELADO`, las páginas a las que vuelve el cliente después de PayPal o 3D Secure.
-    - SAP Business One, si aplica: `SAP_URL` (termina en `/b1s/v1`), `SAP_BASE_DATOS`, `SAP_USUARIO`, `SAP_CONTRASENA`, `SAP_LISTA_PRECIOS` y `SAP_CADA_MINUTOS`. La verificación TLS nunca se apaga; si el servidor de SAP usa un certificado propio, pon la ruta de su CA en `SAP_CA`. Liga cada sucursal con su almacén en el campo "código de almacén".
+    - SAP Business One no va en el `.env`: se configura en el panel, en **Importar de SAP** (ver [`importar-sap.md`](importar-sap.md)). Las variables `SAP_*` ya no se leen.
     - Estas llaves van solo aquí, nunca en el repositorio. Las de pago no van en el `.env` (paso 7).
 3. Corre el primer despliegue: `deploy/deploy.sh main` (el script vive en el repo; la primera vez cópialo al servidor o clona el repo aparte).
 4. Prepara la instalación y el primer administrador:
@@ -79,16 +79,16 @@ Regresa `current` a la versión anterior. Las migraciones no se revierten solas:
 
 ## Qué queda programado
 
-| Tarea                                                 | Frecuencia         |
-| ----------------------------------------------------- | ------------------ |
-| Borrar tokens de API vencidos                         | diario             |
-| Limpiar trabajos fallidos de más de 7 días            | diario             |
-| Limpiar lotes de colas viejos                         | diario             |
-| Borrar enlaces de restablecer contraseña vencidos     | cada 15 minutos    |
-| Borrar auditoría más vieja que `ACTIVITY_LOGGER_DAYS` | semanal            |
-| Vencer puntos de lealtad                              | diario, 00:15      |
-| Latido para `farmadev:verificar`                      | cada minuto        |
-| Sincronizar con SAP (si está configurado)             | `SAP_CADA_MINUTOS` |
+| Tarea                                                 | Frecuencia             |
+| ----------------------------------------------------- | ---------------------- |
+| Borrar tokens de API vencidos                         | diario                 |
+| Limpiar trabajos fallidos de más de 7 días            | diario                 |
+| Limpiar lotes de colas viejos                         | diario                 |
+| Borrar enlaces de restablecer contraseña vencidos     | cada 15 minutos        |
+| Borrar auditoría más vieja que `ACTIVITY_LOGGER_DAYS` | semanal                |
+| Vencer puntos de lealtad                              | diario, 00:15          |
+| Latido para `farmadev:verificar`                      | cada minuto            |
+| Sincronizar con SAP (si está configurado)             | la elegida en el panel |
 
 Los correos, avisos y la sincronización con SAP corren en la cola: el proceso `queue:work` de [`deploy/supervisor.conf`](../deploy/supervisor.conf) debe estar activo. Si los correos a una dirección fallan tres veces seguidas, se dejan de mandar a esa dirección hasta que alguien la reactive.
 

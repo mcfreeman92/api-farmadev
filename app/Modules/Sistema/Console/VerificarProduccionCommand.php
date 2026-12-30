@@ -2,6 +2,7 @@
 
 namespace App\Modules\Sistema\Console;
 
+use App\Modules\Integraciones\Sap\ConfiguracionSap;
 use App\Modules\Pagos\Configuracion\CredencialesDePasarelas;
 use App\Modules\Pagos\Pasarela;
 use App\Modules\Pagos\PasarelasActivas;
@@ -51,6 +52,10 @@ final class VerificarProduccionCommand extends Command
             if ($this->ilegible($pasarela)) {
                 $this->revisar("Credenciales de {$pasarela->value}", false, 'se guardaron con otra APP_KEY; vuelve a cargarlas en Pagos');
             }
+        }
+
+        if ($this->sapIlegible()) {
+            $this->revisar('Conexión con SAP', false, 'se guardó con otra APP_KEY; vuelve a cargarla en Importar de SAP');
         }
 
         $this->table(['Revisión', 'Estado', 'Qué hacer'], $this->filas);
@@ -115,6 +120,15 @@ final class VerificarProduccionCommand extends Command
     {
         try {
             return app(CredencialesDePasarelas::class)->ilegible($pasarela);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    private function sapIlegible(): bool
+    {
+        try {
+            return app(ConfiguracionSap::class)->ilegible();
         } catch (Throwable) {
             return false;
         }

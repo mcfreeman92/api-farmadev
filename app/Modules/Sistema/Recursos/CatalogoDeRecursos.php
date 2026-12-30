@@ -62,6 +62,7 @@ final class CatalogoDeRecursos
                 Campo::area('descripcion', 'Descripción', 1000),
                 Campo::imagen('imagen', 'Imagen'),
                 Campo::entero('orden', 'Orden')->ayuda('Menor número sale primero.')->enListado(),
+                Campo::texto('codigo_externo', 'Código del grupo (SAP)', 60)->reglas(['unique:categorias,codigo_externo,{id}'])->ayuda('Liga la categoría con su grupo de artículos en SAP u otro sistema.'),
                 Campo::casilla('activa', 'Activa')->enListado(),
             ]))->ordenarPor('orden'),
 

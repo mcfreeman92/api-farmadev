@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property string|null $codigo_externo
  * @property string $nombre
  * @property string|null $descripcion
  * @property string|null $imagen
@@ -24,7 +25,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  */
 #[Table('categorias')]
-#[Fillable(['nombre', 'descripcion', 'imagen', 'orden', 'activa'])]
+#[Fillable(['codigo_externo', 'nombre', 'descripcion', 'imagen', 'orden', 'activa'])]
 #[UseFactory(CategoriaFactory::class)]
 class Categoria extends Model
 {
