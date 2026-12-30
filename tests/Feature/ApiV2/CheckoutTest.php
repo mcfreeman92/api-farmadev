@@ -4,6 +4,7 @@ use App\Modules\Carrito\CarritoItem;
 use App\Modules\Clientes\DatosFacturacion;
 use App\Modules\Clientes\DireccionEnvio;
 use App\Modules\Pedidos\Pedido;
+use App\Modules\Pedidos\Reglas\ReglaCompra;
 use App\Modules\Precios\Precio;
 use App\Modules\Precios\Promocion;
 use App\Modules\Sucursales\Sucursal;
@@ -45,7 +46,7 @@ it('fija cantidades en el carrito y ajusta a lo que se puede llevar', function (
 });
 
 it('cotiza mostrando todos los problemas a la vez', function () {
-    config(['farmadev.pedidos.monto_minimo' => 5000]);
+    ReglaCompra::create(['nombre' => 'Compra mínima', 'tipo' => 'min_monto', 'valor' => 5000]);
     $bien = productoEn($this->sucursal, precio: 116);
     $pocos = productoEn($this->sucursal, precio: 50, existencia: 1);
     $sinPrecio = productoEn($this->sucursal);

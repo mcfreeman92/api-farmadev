@@ -36,7 +36,6 @@ final class Ajustes
         'correo_remitente_nombre' => 'mail.from.name',
         'modulos' => 'farmadev.modulos',
         'precios_incluyen_iva' => 'farmadev.precios.incluyen_iva',
-        'pedido_monto_minimo' => 'farmadev.pedidos.monto_minimo',
         'api_legado_variante' => 'farmadev.api_legado.variante',
     ];
 

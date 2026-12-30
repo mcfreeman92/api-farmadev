@@ -51,7 +51,7 @@ final class ProponerPedido implements Tool
             $cantidad = min(max(1, (int) ($renglon['cantidad'] ?? 1)), $this->disponibilidad->maximo($this->cliente, $producto, false));
 
             if ($cantidad <= 0) {
-                $avisos[] = $producto->nombre.' no tiene existencia disponible.';
+                $avisos[] = $producto->nombre.' no se puede agregar: no hay existencia o ya llegaste al límite permitido.';
 
                 continue;
             }

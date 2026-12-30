@@ -657,6 +657,7 @@ components:
                                 sin-existencia,
                                 limite-diario,
                                 compra-minima,
+                                regla-de-compra,
                                 total-cambio,
                                 cliente-requerido,
                             ],

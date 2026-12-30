@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pedidos\Crear;
 
+use App\Models\User;
 use App\Modules\Clientes\DatosFacturacion;
 use App\Modules\Clientes\DireccionEnvio;
 use App\Modules\Pedidos\EstadoEnvio;
@@ -37,10 +38,12 @@ final class CrearPedido
             }
         }
 
-        $renglones = ($this->revisar)($solicitud);
-
-        $pedido = DB::transaction(function () use ($solicitud, $renglones) {
+        $pedido = DB::transaction(function () use ($solicitud) {
             $cliente = $solicitud->cliente;
+            // Dos pedidos a la vez del mismo cliente se revisan uno tras otro:
+            // si no, cada uno pasaría un límite que juntos rebasan.
+            User::query()->whereKey($cliente->id)->lockForUpdate()->value('id');
+            $renglones = ($this->revisar)($solicitud);
             $direccion = $solicitud->direccionEnvioId === null ? null : DireccionEnvio::query()->find($solicitud->direccionEnvioId);
             $facturacion = $solicitud->datosFacturacionId === null ? null : DatosFacturacion::query()->find($solicitud->datosFacturacionId);
             $suma = fn (string $campo) => round(array_sum(array_map(fn (Renglon $r) => $r->cotizacion->{$campo}, $renglones)), 2);

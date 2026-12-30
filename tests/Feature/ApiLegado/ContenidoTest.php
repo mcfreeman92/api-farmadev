@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Contenido\Slider;
 use App\Modules\Pagos\MetodoPago;
+use App\Modules\Pedidos\Reglas\ReglaCompra;
 use App\Modules\Sucursales\Sucursal;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Str;
@@ -32,7 +33,8 @@ it('da el slider con link codificado o con link1 según el front', function () {
 });
 
 it('da la configuración pública en las dos formas de antes', function () {
-    config(['farmadev.marca.nombre' => 'Farmacia Central', 'farmadev.pedidos.monto_minimo' => 1500]);
+    config(['farmadev.marca.nombre' => 'Farmacia Central']);
+    ReglaCompra::create(['nombre' => 'Compra mínima', 'tipo' => 'min_monto', 'valor' => 1500]);
 
     $nombres = collect($this->getJson('/api/get-configuration-api')->assertOk()->json('data'))->pluck('value', 'name');
     expect($nombres['nombre_empresa'])->toBe('Farmacia Central')

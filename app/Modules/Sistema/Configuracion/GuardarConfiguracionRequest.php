@@ -32,7 +32,6 @@ class GuardarConfiguracionRequest extends FormRequest
             'modulos' => ['present', 'array'],
             'modulos.*' => ['string', 'distinct', Rule::in(array_column(Modulo::deNegocio(), 'value'))],
             'precios_incluyen_iva' => ['required', 'boolean'],
-            'pedido_monto_minimo' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'api_legado_variante' => ['required', Rule::in(['estandar', 'dimefa'])],
         ];
     }
@@ -57,7 +56,6 @@ class GuardarConfiguracionRequest extends FormRequest
             'marca_whatsapp' => $this->texto('marca_whatsapp'),
             'marca_direccion' => $this->texto('marca_direccion'),
             'precios_incluyen_iva' => $this->boolean('precios_incluyen_iva'),
-            'pedido_monto_minimo' => $this->float('pedido_monto_minimo'),
             'api_legado_variante' => $this->string('api_legado_variante')->value(),
         ];
     }

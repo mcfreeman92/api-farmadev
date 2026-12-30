@@ -27,6 +27,9 @@ class EstadoPago extends Model
 
     public const PAGADO = 'pagado';
 
+    /** Estados con los que un pedido ya no cuenta como compra del cliente. */
+    public const SIN_COMPRA = ['cancelado', 'rechazado'];
+
     /**
      * @return array<string, string>
      */

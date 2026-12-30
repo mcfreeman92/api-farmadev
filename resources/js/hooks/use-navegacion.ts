@@ -24,6 +24,7 @@ import {
     Pill,
     Radio,
     Route,
+    Scale,
     ScrollText,
     Settings2,
     Star,
@@ -52,6 +53,7 @@ import { index as pagos } from '@/routes/pagos';
 import { index as pedidos } from '@/routes/pedidos';
 import { index as productos } from '@/routes/productos';
 import { index as promociones } from '@/routes/promociones';
+import { index as reglasCompra } from '@/routes/reglas-compra';
 import { index as recursos } from '@/routes/recursos';
 import { carritos, enLinea, inactivos } from '@/routes/seguimiento';
 import { index as auditoria } from '@/routes/sistema/auditoria';
@@ -107,6 +109,12 @@ export function useNavegacion(): NavGroup[] {
                     title: 'Promociones',
                     href: promociones(),
                     icon: Percent,
+                    permiso: 'precios.ver',
+                },
+                {
+                    title: 'Reglas de compra',
+                    href: reglasCompra(),
+                    icon: Scale,
                     permiso: 'precios.ver',
                 },
                 {

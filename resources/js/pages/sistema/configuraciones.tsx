@@ -29,7 +29,6 @@ type Props = {
         correo_remitente_nombre: string;
         modulos: string[];
         precios_incluyen_iva: boolean;
-        pedido_monto_minimo: number;
         api_legado_variante: string;
     };
     opciones: {
@@ -87,7 +86,7 @@ export default function Configuraciones({
             <form onSubmit={enviar} className="max-w-3xl space-y-6 p-4">
                 <Heading
                     title="Configuraciones"
-                    description="Lo que se cambia aquí aplica solo a esta instalación. Las formas de pago se configuran en Pagos."
+                    description="Lo que se cambia aquí aplica solo a esta instalación. Las formas de pago están en Pagos; la compra mínima y los límites, en Reglas de compra."
                 />
 
                 <fieldset disabled={!puedeEditar} className="space-y-6">
@@ -255,7 +254,7 @@ export default function Configuraciones({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Precios y pedidos</CardTitle>
+                            <CardTitle>Precios</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-4">
                             <label className="flex items-center gap-2 text-sm">
@@ -270,27 +269,6 @@ export default function Configuraciones({
                                 />
                                 Los precios cargados ya incluyen IVA
                             </label>
-                            <div className="grid gap-2 sm:max-w-xs">
-                                <Label htmlFor="pedido_monto_minimo">
-                                    Compra mínima con IVA (0 = sin mínimo)
-                                </Label>
-                                <Input
-                                    id="pedido_monto_minimo"
-                                    type="number"
-                                    min={0}
-                                    step="0.01"
-                                    value={form.data.pedido_monto_minimo}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'pedido_monto_minimo',
-                                            Number(e.target.value),
-                                        )
-                                    }
-                                />
-                                <InputError
-                                    message={form.errors.pedido_monto_minimo}
-                                />
-                            </div>
                         </CardContent>
                     </Card>
 
