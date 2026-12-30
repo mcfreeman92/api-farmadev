@@ -52,11 +52,6 @@ return [
         'incluyen_iva' => (bool) env('FARMADEV_PRECIOS_INCLUYEN_IVA', true),
     ],
 
-    'pedidos' => [
-        // Monto mínimo de compra con IVA. 0 = sin mínimo.
-        'monto_minimo' => (float) env('FARMADEV_MONTO_MINIMO', 0),
-    ],
-
     'api_legado' => [
         // Forma de algunas respuestas según el front que use esta instalación:
         // "estandar" (La Farmacia Central, Luin, FarmadistOTC) o "dimefa".

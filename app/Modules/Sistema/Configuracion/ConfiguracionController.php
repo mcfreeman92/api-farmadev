@@ -24,7 +24,6 @@ class ConfiguracionController extends Controller
                 ...$vigentes,
                 'modulos' => $vigentes['modulos'] ?? array_column(Modulo::deNegocio(), 'value'),
                 'precios_incluyen_iva' => (bool) $vigentes['precios_incluyen_iva'],
-                'pedido_monto_minimo' => (float) $vigentes['pedido_monto_minimo'],
             ],
             'opciones' => [
                 'modulos' => array_map(fn (Modulo $modulo) => [

@@ -7,6 +7,7 @@ use App\Modules\Carrito\Disponibilidad;
 use App\Modules\Catalogo\Producto;
 use App\Modules\Clientes\DatosFacturacion;
 use App\Modules\Clientes\DireccionEnvio;
+use App\Modules\Pedidos\Reglas\ReglasDeCompra;
 use App\Modules\Pedidos\TipoEntrega;
 use App\Modules\Precios\MotorPrecios;
 use App\Modules\Precios\Precio;
@@ -21,13 +22,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * Reglas: 6 (venta máxima diaria), 8 (sin precio en la sucursal se rechaza
  * y se avisa), 9 (no se aparta existencia, solo se revisa), 11 (el cliente
- * compra solo en su sucursal) y la compra mínima de la instalación.
+ * compra solo en su sucursal) y las reglas de compra del panel.
  */
 final class RevisarPedido
 {
     public function __construct(
         private readonly MotorPrecios $motor,
         private readonly Disponibilidad $disponibilidad,
+        private readonly ReglasDeCompra $reglas,
     ) {}
 
     /**
@@ -86,6 +88,9 @@ final class RevisarPedido
             );
         }
 
+        /** @var array<int, string> $nombres */
+        $nombres = $productos->pluck('nombre', 'id')->all();
+        $deReglas = $this->reglas->revisar($cliente, array_intersect_key($cantidades, $nombres), $nombres);
         $renglones = [];
 
         foreach ($productos as $producto) {
@@ -107,7 +112,7 @@ final class RevisarPedido
                 $producto,
                 $cantidad,
                 $this->motor->cotizar($producto, $precio, $cantidad, $producto->promociones),
-                $problema,
+                $problema ?? $this->primeroDe($deReglas, $producto->id),
             );
 
             if ($problema !== null) {
@@ -115,19 +120,29 @@ final class RevisarPedido
             }
         }
 
-        $minimo = (float) config('farmadev.pedidos.monto_minimo', 0);
-        $revision = new Revision($renglones, $problemas, $minimo);
-        $total = $revision->totales()['total'];
+        array_push($problemas, ...$deReglas);
+        $minimo = $this->reglas->compraMinima($cliente);
+        $total = (new Revision($renglones, [], $minimo))->totales()['total'];
 
-        if ($minimo > 0 && $total < $minimo) {
-            $problemas[] = new ErrorDePedido(
-                'compra-minima',
-                'La compra mínima es de $'.number_format($minimo, 2).'.',
-                ['minimo' => $minimo, 'total' => $total],
-            );
+        if ($bajoMinimo = $this->reglas->problemaDeMinimo($cliente, $total)) {
+            $problemas[] = $bajoMinimo;
         }
 
         return new Revision($renglones, $problemas, $minimo);
+    }
+
+    /**
+     * @param  list<ErrorDePedido>  $problemas
+     */
+    private function primeroDe(array $problemas, int $producto): ?ErrorDePedido
+    {
+        foreach ($problemas as $problema) {
+            if (in_array($producto, (array) ($problema->detalles['productos'] ?? []), true)) {
+                return $problema;
+            }
+        }
+
+        return null;
     }
 
     private function revisarDisponibilidad(User $cliente, Producto $producto, int $cantidad): ?ErrorDePedido
@@ -142,7 +157,7 @@ final class RevisarPedido
             );
         }
 
-        $maximo = $this->disponibilidad->maximo($cliente, $producto, contarCarrito: false);
+        $maximo = $this->disponibilidad->maximoDelProducto($cliente, $producto, contarCarrito: false);
 
         if ($cantidad > $maximo) {
             return new ErrorDePedido(

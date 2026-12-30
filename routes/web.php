@@ -13,6 +13,7 @@ use App\Modules\Pagos\Http\ConfiguracionDePagosController;
 use App\Modules\Pedidos\Http\CalificacionesController;
 use App\Modules\Pedidos\Http\FacturacionController;
 use App\Modules\Pedidos\Http\PedidosController;
+use App\Modules\Pedidos\Reglas\ReglasCompraController;
 use App\Modules\Precios\Http\ListasPreciosController;
 use App\Modules\Precios\Http\PromocionesController;
 use App\Modules\Reportes\Http\ReporteVentasController;
@@ -58,6 +59,8 @@ Route::middleware(['auth', 'panel'])->group(function () {
     });
 
     Route::middleware('modulo:precios')->group(function () {
+        Route::get('reglas-compra/clientes', [ReglasCompraController::class, 'clientes'])->name('reglas-compra.clientes');
+        Route::resource('reglas-compra', ReglasCompraController::class)->except('show')->parameters(['reglas-compra' => 'regla']);
         Route::resource('promociones', PromocionesController::class)->except('show')->parameters(['promociones' => 'promocion']);
     });
 

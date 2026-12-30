@@ -70,7 +70,7 @@ final class CarritoController extends Controller
             return Problema::respuesta(422, $precio->existencia <= 0 ? 'sin-existencia' : 'limite-diario',
                 $precio->existencia <= 0
                     ? 'No hay existencia de '.$producto->nombre.'.'
-                    : 'Ya alcanzaste el límite de hoy para '.$producto->nombre.'.',
+                    : 'Ya alcanzaste el límite permitido para '.$producto->nombre.'.',
                 extra: ['detalles' => ['producto' => $producto->id, 'disponible' => 0]],
             );
         }

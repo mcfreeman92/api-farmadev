@@ -10,6 +10,7 @@ use App\Modules\Contenido\BarraPromocion;
 use App\Modules\Contenido\NotificacionCompra;
 use App\Modules\Contenido\Slider;
 use App\Modules\Pagos\MetodoPago;
+use App\Modules\Pedidos\Reglas\ReglasDeCompra;
 use App\Support\Archivos;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -113,11 +114,11 @@ final class ContenidoController extends Controller
      * Lista nombre/valor de antes (get-configuration-api). Solo datos
      * públicos del negocio; nada de llaves ni ajustes internos.
      */
-    public function configuracion(): JsonResponse
+    public function configuracion(ReglasDeCompra $reglas): JsonResponse
     {
         $valores = [];
 
-        foreach ($this->configuracionPublica() as $nombre => $valor) {
+        foreach ([...$this->configuracionPublica(), 'monto_minimo' => (string) $reglas->compraMinimaGeneral()] as $nombre => $valor) {
             $valores[] = ['id' => count($valores) + 1, 'name' => $nombre, 'value' => $valor];
         }
 
@@ -127,9 +128,9 @@ final class ContenidoController extends Controller
     /**
      * Forma de Dimefa (/configuracion): objeto nombre => valor.
      */
-    public function configuracionDimefa(): JsonResponse
+    public function configuracionDimefa(ReglasDeCompra $reglas): JsonResponse
     {
-        return response()->json(['monto_minimo' => (string) config('farmadev.pedidos.monto_minimo')]);
+        return response()->json(['monto_minimo' => (string) $reglas->compraMinimaGeneral()]);
     }
 
     /**
@@ -146,7 +147,6 @@ final class ContenidoController extends Controller
             'whatsapp_empresa' => $texto('farmadev.marca.whatsapp'),
             'dir_empresa' => $texto('farmadev.marca.direccion'),
             'logo' => Archivos::url($texto('farmadev.marca.logo')),
-            'monto_minimo' => $texto('farmadev.pedidos.monto_minimo'),
         ];
     }
 }

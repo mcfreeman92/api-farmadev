@@ -141,7 +141,7 @@ Cambios a propósito, por seguridad o por las reglas de negocio confirmadas:
   del servidor, no de lo que manda el front; `status_pago` y `status_envio`
   del front se ignoran (el pedido nace Pendiente). Se rechaza con `422` y un
   `code` estable: `sin-precio` (con la lista en `productos`), `sin-existencia`,
-  `limite-diario`, `compra-minima`, `direccion-invalida`,
+  `limite-diario`, `compra-minima`, `regla-de-compra`, `direccion-invalida`,
   `facturacion-invalida`, `producto-no-existe`. Las direcciones deben ser del
   cliente. El texto de `tipo_pago`, `tipo_envio` y `tipo_comprobante` se
   guarda tal cual y se devuelve igual.

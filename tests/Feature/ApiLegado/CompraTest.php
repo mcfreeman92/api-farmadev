@@ -6,6 +6,7 @@ use App\Modules\Pagos\Pago;
 use App\Modules\Pedidos\Notificaciones\NuevoPedido;
 use App\Modules\Pedidos\Notificaciones\PedidoRegistrado;
 use App\Modules\Pedidos\Pedido;
+use App\Modules\Pedidos\Reglas\ReglaCompra;
 use App\Modules\Precios\Precio;
 use App\Modules\Precios\Promocion;
 use App\Modules\Sucursales\Sucursal;
@@ -65,13 +66,13 @@ it('rechaza productos sin precio en la sucursal y avisa cuáles', function () {
 });
 
 it('respeta la compra mínima, la existencia y la venta máxima diaria', function () {
-    config(['farmadev.pedidos.monto_minimo' => 1000]);
+    ReglaCompra::create(['nombre' => 'Compra mínima', 'tipo' => 'min_monto', 'valor' => 1000]);
     $producto = productoEn($this->sucursal, precio: 116, existencia: 5, producto: ['venta_maxima_diaria' => 3]);
 
     $this->postJson('/api/compra', ['products' => [['id' => $producto->id, 'cant' => 1]]])
         ->assertStatus(422)->assertJsonPath('code', 'compra-minima');
 
-    config(['farmadev.pedidos.monto_minimo' => 0]);
+    ReglaCompra::query()->delete();
 
     $this->postJson('/api/compra', ['products' => [['id' => $producto->id, 'cant' => 6]]])
         ->assertStatus(422)->assertJsonPath('code', 'sin-existencia');

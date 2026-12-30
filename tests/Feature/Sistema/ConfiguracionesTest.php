@@ -20,7 +20,6 @@ function datosConfiguracion(array $cambios = []): array
         'marca_telefono' => '5555555555',
         'marca_whatsapp' => null,
         'marca_direccion' => 'Av. Siempre Viva 1',
-        'pedido_monto_minimo' => 1500,
         'api_legado_variante' => 'dimefa',
         ...$cambios,
     ];
@@ -38,7 +37,6 @@ it('guarda la configuración y la aplica sin tocar el .env', function () {
         ->and(config('farmadev.precios.incluyen_iva'))->toBeFalse()
         ->and(config('farmadev.marca.telefono'))->toBe('5555555555')
         ->and(config('farmadev.marca.direccion'))->toBe('Av. Siempre Viva 1')
-        ->and(config('farmadev.pedidos.monto_minimo'))->toEqual(1500)
         ->and(config('farmadev.api_legado.variante'))->toBe('dimefa')
         ->and(Ajuste::where('clave', 'marca_nombre')->sole()->valor)->toBe('Farmacia Central');
 
