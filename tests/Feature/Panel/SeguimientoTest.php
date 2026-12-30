@@ -73,7 +73,7 @@ it('muestra clientes que dejaron de comprar con su sugerencia', function () {
         ->assertInertia(fn ($page) => $page->has('clientes.data', 1)->where('clientes.data.0.id', $dormido->id));
 });
 
-it('muestra la cartera y la meta de cada vendedor', function () {
+it('muestra la cartera y la meta de quien atiende clientes con un rol editable', function () {
     $rol = Rol::create(['name' => 'Vendedor', 'guard_name' => 'web', 'alcance' => 'sucursal']);
     $rol->givePermissionTo([Acceso::PANEL, Acceso::OPERAR_COMO_CLIENTE]);
     $vendedor = User::factory()->conRol($rol)->enSucursal($this->sucursal)->create(['name' => 'Vero Vendedora']);
@@ -82,14 +82,15 @@ it('muestra la cartera y la meta de cada vendedor', function () {
     Pedido::factory()->create(['user_id' => $cliente->id, 'sucursal_id' => $this->sucursal->id, 'vendedor_id' => $vendedor->id, 'estado_pago_id' => $this->pagado, 'total' => 500]);
     $periodo = now()->format('Y-m');
 
-    $this->actingAs($this->admin)->put(route('vendedores.meta', $vendedor), ['periodo' => $periodo, 'monto' => 1000])->assertRedirect();
+    $this->actingAs($this->admin)->put(route('asistentes-compra.meta', $vendedor), ['periodo' => $periodo, 'monto' => 1000])->assertRedirect();
 
-    $this->actingAs($this->admin)->get(route('vendedores.index'))
-        ->assertInertia(fn ($page) => $page->has('vendedores', 1)
-            ->where('vendedores.0.clientes', 1)
-            ->where('vendedores.0.ventas', 500)
-            ->where('vendedores.0.avance', 50));
+    $this->actingAs($this->admin)->get(route('asistentes-compra.index'))
+        ->assertInertia(fn ($page) => $page->has('asistentes', 1)
+            ->where('asistentes.0.clientes', 1)
+            ->where('asistentes.0.gestionable', false)
+            ->where('asistentes.0.ventas', 500)
+            ->where('asistentes.0.avance', 50));
 
-    $this->actingAs($this->admin)->get(route('vendedores.show', $vendedor))
-        ->assertInertia(fn ($page) => $page->where('clientes.0.ventas', 500)->where('vendedor.meta', '1000.00'));
+    $this->actingAs($this->admin)->get(route('asistentes-compra.show', $vendedor))
+        ->assertInertia(fn ($page) => $page->where('clientes.0.ventas', 500)->where('asistente.meta', '1000.00'));
 });

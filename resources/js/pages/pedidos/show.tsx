@@ -428,7 +428,7 @@ export default function MostrarPedido({
                                     />
                                     {pedido.vendedor && (
                                         <Dato
-                                            titulo="Vendedor"
+                                            titulo="Asistente de compra"
                                             valor={pedido.vendedor}
                                         />
                                     )}

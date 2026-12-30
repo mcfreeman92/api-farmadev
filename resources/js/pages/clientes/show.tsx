@@ -250,8 +250,8 @@ export default function MostrarCliente({
                                         {...campo('ruta_id')}
                                     />
                                     <CampoSelect
-                                        etiqueta="Vendedor"
-                                        ninguno="Sin vendedor"
+                                        etiqueta="Asistente de compra"
+                                        ninguno="Sin asistente"
                                         opciones={opciones(vendedores)}
                                         {...campo('vendedor_id')}
                                     />

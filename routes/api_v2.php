@@ -2,6 +2,7 @@
 
 use App\Modules\ApiV2\Http\Controllers\CarritoController;
 use App\Modules\ApiV2\Http\Controllers\CheckoutController;
+use App\Modules\ApiV2\Http\Controllers\ClientesAsignadosController;
 use App\Modules\ApiV2\Http\Controllers\PagosController;
 use App\Modules\ApiV2\Http\Controllers\PedidosController;
 use App\Modules\ApiV2\Http\Controllers\ProductosController;
@@ -27,6 +28,7 @@ Route::get('/banners-acceso', [BannersPublicosController::class, 'v2'])->middlew
 Route::middleware(['auth:sanctum', 'legado.operar', 'throttle:api'])->group(function () {
     Route::delete('/sesiones', [SesionesController::class, 'cerrar']);
     Route::get('/yo', [SesionesController::class, 'yo']);
+    Route::get('/clientes-asignados', ClientesAsignadosController::class);
     Route::post('/asistente', AsistenteTiendaController::class)->middleware(['modulo:asistente', 'throttle:15,1,v2-asistente']);
     Route::post('/actividad', ActividadController::class)->middleware('throttle:30,1,v2-actividad');
 

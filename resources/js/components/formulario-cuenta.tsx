@@ -66,7 +66,7 @@ export function FormularioCuenta({
                     etiqueta="Correo"
                     tipo="email"
                     requerido
-                    ayuda="Con él entra a la tienda."
+                    ayuda="Con él inicia sesión."
                     {...campo('email')}
                 />
                 <CampoTexto
@@ -88,7 +88,7 @@ export function FormularioCuenta({
                 />
                 <CampoSelect
                     etiqueta="Sucursal"
-                    ayuda="Ve los productos y precios de esta sucursal."
+                    ayuda="Trabaja con los productos, precios y clientes de esta sucursal."
                     opciones={sucursales.map((s) => ({
                         valor: String(s.id),
                         nombre: s.nombre,

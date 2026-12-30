@@ -57,7 +57,7 @@ final class Metricas
      */
     private function pedidos(User $usuario, ?int $sucursal, CarbonInterface $desde, CarbonInterface $hasta): Builder
     {
-        return $usuario->limitarASucursales(Pedido::query())
+        return $usuario->limitarPedidos(Pedido::query(), 'pedidos.sucursal_id')
             ->when($sucursal !== null, fn (Builder $q) => $q->where('pedidos.sucursal_id', $sucursal))
             ->whereBetween('pedidos.created_at', [$desde->copy()->startOfDay(), $hasta->copy()->endOfDay()])
             ->whereHas('estadoPago', fn (Builder $e) => $e->whereNotIn('clave', self::NO_CUENTAN));
@@ -84,7 +84,7 @@ final class Metricas
     {
         return Cliente::query()
             ->whereBetween('created_at', [$desde->copy()->startOfDay(), $hasta->copy()->endOfDay()])
-            ->whereHas('user', fn (Builder $u) => $usuario->limitarASucursales($u)->when($sucursal !== null, fn (Builder $w) => $w->where('sucursal_id', $sucursal)))
+            ->whereHas('user', fn (Builder $u) => $usuario->limitarClientes($u)->when($sucursal !== null, fn (Builder $w) => $w->where('sucursal_id', $sucursal)))
             ->count();
     }
 

@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Números de las insignias del menú: pedidos por surtir, registros por
- * aprobar, productos sin existencia y facturas por emitir. Se guardan un minuto por sucursal.
+ * aprobar, productos sin existencia y facturas por emitir. Se guardan un minuto
+ * por sucursal, o por persona si solo ve a sus clientes.
  */
 final class Contadores
 {
@@ -23,16 +24,18 @@ final class Contadores
      */
     public function de(User $usuario, ?int $sucursal): array
     {
+        $clave = $usuario->soloSuCartera() ? 'cartera.'.$usuario->id : ($sucursal ?? 'todas');
+
         /** @var array<string, int> */
-        return Cache::remember('panel.contadores.'.($sucursal ?? 'todas'), 60, fn () => [
-            'pedidos' => Pedido::query()
+        return Cache::remember('panel.contadores.'.$clave, 60, fn () => [
+            'pedidos' => $usuario->limitarPedidos(Pedido::query())
                 ->when($sucursal !== null, fn (Builder $q) => $q->where('sucursal_id', $sucursal))
                 ->whereHas('estadoEnvio', fn (Builder $q) => $q->where('clave', EstadoEnvio::PENDIENTE))
                 ->whereHas('estadoPago', fn (Builder $q) => $q->whereNotIn('clave', ['cancelado', 'rechazado', 'reembolsado']))
                 ->count(),
             'solicitudes_acceso' => Cliente::query()
                 ->where('estado', EstadoCliente::Pendiente)
-                ->when($sucursal !== null, fn (Builder $q) => $q->whereHas('user', fn (Builder $u) => $u->where('sucursal_id', $sucursal)))
+                ->whereHas('user', fn (Builder $u) => $usuario->limitarClientes($u)->when($sucursal !== null, fn (Builder $w) => $w->where('sucursal_id', $sucursal)))
                 ->count(),
             'sin_stock' => Producto::query()
                 ->where('activo', true)

@@ -1,6 +1,8 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import Heading from '@/components/heading';
+import { SelectorMultiple } from '@/components/selector-multiple';
+import type { Elegido } from '@/components/selector-multiple';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -13,7 +15,14 @@ import {
 } from '@/components/ui/table';
 import { entero, fecha, pesos } from '@/lib/formato';
 import { show as verCliente } from '@/routes/clientes';
-import { index, meta as rutaMeta, show } from '@/routes/vendedores';
+import {
+    asignar,
+    clientes as buscarClientes,
+    index,
+    meta as rutaMeta,
+    quitar,
+    show,
+} from '@/routes/asistentes-compra';
 
 type ClienteCartera = {
     id: number;
@@ -22,38 +31,40 @@ type ClienteCartera = {
     ventas: number;
     pedidos: number;
     ultima_compra: string | null;
+    atendible: boolean;
 };
 
-export default function Vendedor({
+export default function AsistenteCompra({
     periodo,
-    vendedor,
+    asistente,
     clientes,
     fuera_de_cartera,
     puedeEditar,
 }: {
     periodo: string;
-    vendedor: { id: number; nombre: string; meta: string | null };
+    asistente: { id: number; nombre: string; meta: string | null };
     clientes: ClienteCartera[];
     fuera_de_cartera: number;
     puedeEditar: boolean;
 }) {
-    const form = useForm({ periodo, monto: vendedor.meta ?? '' });
+    const form = useForm({ periodo, monto: asistente.meta ?? '' });
+    const nuevos = useForm<{ clientes: Elegido[] }>({ clientes: [] });
     const total = clientes.reduce((s, c) => s + c.ventas, 0) + fuera_de_cartera;
 
     return (
         <>
-            <Head title={vendedor.nombre} />
+            <Head title={asistente.nombre} />
             <div className="space-y-6 p-4">
                 <div>
                     <Link
                         href={index({ query: { periodo } })}
                         className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"
                     >
-                        <ArrowLeft className="size-4" /> Vendedores
+                        <ArrowLeft className="size-4" /> Asistentes de compra
                     </Link>
                     <div className="flex flex-wrap items-end justify-between gap-4">
                         <Heading
-                            title={vendedor.nombre}
+                            title={asistente.nombre}
                             description={`Vendió ${pesos(total)} en el mes${fuera_de_cartera > 0 ? `, ${pesos(fuera_de_cartera)} de clientes fuera de su cartera` : ''}.`}
                         />
                         <Input
@@ -63,7 +74,7 @@ export default function Vendedor({
                             className="w-44"
                             onChange={(e) =>
                                 e.target.value &&
-                                router.get(show(vendedor.id).url, {
+                                router.get(show(asistente.id).url, {
                                     periodo: e.target.value,
                                 })
                             }
@@ -75,7 +86,7 @@ export default function Vendedor({
                         className="flex items-end gap-2"
                         onSubmit={(e) => {
                             e.preventDefault();
-                            form.put(rutaMeta(vendedor.id).url, {
+                            form.put(rutaMeta(asistente.id).url, {
                                 preserveScroll: true,
                             });
                         }}
@@ -110,6 +121,53 @@ export default function Vendedor({
                         )}
                     </form>
                 )}
+                {puedeEditar && (
+                    <form
+                        className="max-w-xl space-y-2"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            nuevos.transform((d) => ({
+                                clientes: d.clientes.map((c) => c.id),
+                            }));
+                            nuevos.post(asignar(asistente.id).url, {
+                                preserveScroll: true,
+                                onSuccess: () => nuevos.reset(),
+                            });
+                        }}
+                    >
+                        <label
+                            htmlFor="clientes"
+                            className="text-sm font-medium"
+                        >
+                            Asignar clientes
+                        </label>
+                        <SelectorMultiple
+                            id="clientes"
+                            url={buscarClientes(asistente.id).url}
+                            valor={nuevos.data.clientes}
+                            onCambio={(c) => nuevos.setData('clientes', c)}
+                            placeholder="Busca por nombre, correo, farmacia o número"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                            Clientes aprobados de su sucursal. Si otro asistente
+                            ya atiende a uno, deja de verlo.
+                        </p>
+                        {nuevos.errors.clientes && (
+                            <p className="text-sm text-red-600">
+                                {nuevos.errors.clientes}
+                            </p>
+                        )}
+                        <Button
+                            variant="outline"
+                            disabled={
+                                nuevos.processing ||
+                                nuevos.data.clientes.length === 0
+                            }
+                        >
+                            Asignar
+                        </Button>
+                    </form>
+                )}
                 <div className="rounded-lg border">
                     <Table>
                         <TableHeader>
@@ -122,13 +180,18 @@ export default function Vendedor({
                                     Ventas del mes
                                 </TableHead>
                                 <TableHead>Última compra</TableHead>
+                                {puedeEditar && (
+                                    <TableHead className="text-right">
+                                        Acciones
+                                    </TableHead>
+                                )}
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {clientes.length === 0 && (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={4}
+                                        colSpan={puedeEditar ? 5 : 4}
                                         className="py-8 text-center text-muted-foreground"
                                     >
                                         No tiene clientes asignados.
@@ -149,6 +212,13 @@ export default function Vendedor({
                                                 {c.farmacia}
                                             </span>
                                         )}
+                                        {!c.atendible && (
+                                            <span className="block text-xs text-amber-600">
+                                                No lo puede atender: está
+                                                inactivo, sin aprobar o en otra
+                                                sucursal.
+                                            </span>
+                                        )}
                                     </TableCell>
                                     <TableCell className="text-right tabular-nums">
                                         {entero(c.pedidos)}
@@ -159,6 +229,31 @@ export default function Vendedor({
                                     <TableCell>
                                         {fecha(c.ultima_compra)}
                                     </TableCell>
+                                    {puedeEditar && (
+                                        <TableCell className="text-right">
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() =>
+                                                    window.confirm(
+                                                        `¿Quitar a ${c.nombre} de su cartera?`,
+                                                    ) &&
+                                                    router.delete(
+                                                        quitar({
+                                                            asistente:
+                                                                asistente.id,
+                                                            cliente: c.id,
+                                                        }).url,
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    )
+                                                }
+                                            >
+                                                Quitar
+                                            </Button>
+                                        </TableCell>
+                                    )}
                                 </TableRow>
                             ))}
                         </TableBody>

@@ -34,7 +34,7 @@ final class CatalogoDePermisos
             'acceso' => [
                 ['permiso' => Acceso::PANEL, 'etiqueta' => 'Entrar al panel'],
                 ['permiso' => Acceso::ECOMMERCE, 'etiqueta' => 'Entrar al ecommerce'],
-                ['permiso' => Acceso::OPERAR_COMO_CLIENTE, 'etiqueta' => 'Comprar a nombre de clientes de su sucursal'],
+                ['permiso' => Acceso::OPERAR_COMO_CLIENTE, 'etiqueta' => 'Comprar a nombre de clientes de su sucursal (suyos o sin asistente)'],
             ],
             'modulos' => array_map(fn (Modulo $modulo) => [
                 'clave' => $modulo->value,

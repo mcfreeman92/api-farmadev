@@ -28,6 +28,7 @@ enum Modulo: string
 
     // Cuentas de roles fijos y sistema: siempre encendidos.
     case Consultores = 'consultores';
+    case AsistentesCompra = 'asistentes_compra';
     case Usuarios = 'usuarios';
     case Roles = 'roles';
     case Sucursales = 'sucursales';
@@ -51,6 +52,7 @@ enum Modulo: string
             self::Facturacion => 'Facturación',
             self::Asistente => 'Asistente de IA',
             self::Consultores => 'Consultores',
+            self::AsistentesCompra => 'Asistentes de compra',
             self::Usuarios => 'Usuarios internos',
             self::Roles => 'Roles y permisos',
             self::Sucursales => 'Sucursales',
@@ -62,7 +64,7 @@ enum Modulo: string
     public function esDeSistema(): bool
     {
         return in_array($this, [
-            self::Consultores, self::Usuarios, self::Roles, self::Sucursales, self::Configuraciones, self::Auditoria,
+            self::Consultores, self::AsistentesCompra, self::Usuarios, self::Roles, self::Sucursales, self::Configuraciones, self::Auditoria,
         ], true);
     }
 
@@ -74,7 +76,7 @@ enum Modulo: string
         return match ($this) {
             self::Auditoria => [Accion::Ver, Accion::Exportar],
             self::Configuraciones, self::Asistente => [Accion::Ver, Accion::Editar],
-            self::Consultores => [Accion::Ver, Accion::Crear, Accion::Editar, Accion::Eliminar],
+            self::Consultores, self::AsistentesCompra => [Accion::Ver, Accion::Crear, Accion::Editar, Accion::Eliminar],
             self::Facturacion => [Accion::Ver, Accion::Editar, Accion::Exportar],
             default => Accion::cases(),
         };

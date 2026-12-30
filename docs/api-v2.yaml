@@ -15,7 +15,7 @@ info:
         - Listados paginados con `pagina` y `por_pagina` (máximo 100) y la
           respuesta `{ datos, paginacion }`.
         - Las operaciones que crean pedidos o cobran piden `Idempotency-Key`.
-        - Un vendedor opera a nombre de un cliente con `X-Operar-Como`, como en
+        - Un asistente de compra opera a nombre de un cliente con `X-Operar-Como`, como en
           la API legado (regla 13).
 servers:
     - url: /api/v2
@@ -111,6 +111,35 @@ paths:
                     content:
                         application/json:
                             schema: { $ref: '#/components/schemas/Usuario' }
+
+    /clientes-asignados:
+        get:
+            tags: [Cuenta]
+            summary: Clientes con los que un asistente de compra puede operar
+            description: 'No pide `X-Operar-Como`; el `id` elegido se manda después en esa cabecera.'
+            responses:
+                '200':
+                    description: Clientes activos y aprobados que atiende
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    datos:
+                                        type: array
+                                        items:
+                                            type: object
+                                            properties:
+                                                id: { type: integer }
+                                                nombre: { type: string }
+                                                nombre_farmacia:
+                                                    { type: [string, 'null'] }
+                                                numero:
+                                                    { type: [string, 'null'] }
+                                                correo: { type: string }
+                                                celular:
+                                                    { type: [string, 'null'] }
+                '403': { description: La cuenta no atiende clientes }
 
     /productos:
         get:

@@ -161,7 +161,7 @@ export default function Clientes({
                             <TableRow>
                                 <TableHead>Cliente</TableHead>
                                 <TableHead>Sucursal</TableHead>
-                                <TableHead>Ruta y vendedor</TableHead>
+                                <TableHead>Ruta y asistente</TableHead>
                                 <TableHead className="text-right">
                                     Pedidos
                                 </TableHead>
@@ -201,7 +201,7 @@ export default function Clientes({
                                     <TableCell className="text-sm">
                                         {c.ruta ?? '—'}
                                         <div className="text-xs text-muted-foreground">
-                                            {c.vendedor ?? 'Sin vendedor'}
+                                            {c.vendedor ?? 'Sin asistente'}
                                         </div>
                                     </TableCell>
                                     <TableCell className="text-right tabular-nums">

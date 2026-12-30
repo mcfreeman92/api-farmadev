@@ -229,7 +229,7 @@ export default function Pedidos({
                                         {pedido.sucursal ?? '—'}
                                         {pedido.vendedor && (
                                             <div className="text-xs text-muted-foreground">
-                                                Vendedor: {pedido.vendedor}
+                                                Asistente: {pedido.vendedor}
                                             </div>
                                         )}
                                     </TableCell>

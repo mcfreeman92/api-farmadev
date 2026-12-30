@@ -50,6 +50,7 @@ import {
 import { usePuede } from '@/hooks/use-puede';
 import { dashboard } from '@/routes';
 import { edit as miCuenta } from '@/routes/profile';
+import { index as asistentesCompra } from '@/routes/asistentes-compra';
 import { index as archivos } from '@/routes/archivos';
 import { index as asistente } from '@/routes/asistente';
 import { index as bannersLogin } from '@/routes/banners-login';
@@ -74,7 +75,6 @@ import { edit as configuraciones } from '@/routes/sistema/configuraciones';
 import { edit as marca } from '@/routes/sistema/marca';
 import { index as roles } from '@/routes/sistema/roles';
 import { index as usuarios } from '@/routes/sistema/usuarios';
-import { index as vendedores } from '@/routes/vendedores';
 import type { NavGroup } from '@/types';
 
 /**
@@ -180,10 +180,10 @@ export function useNavegacion(): NavGroup[] {
                     permiso: 'clientes.ver',
                 },
                 {
-                    title: 'Vendedores',
-                    href: vendedores(),
+                    title: 'Asistentes de compra',
+                    href: asistentesCompra(),
                     icon: BriefcaseBusiness,
-                    permiso: 'clientes.ver',
+                    permiso: 'asistentes_compra.ver',
                 },
                 {
                     title: 'Inventario',

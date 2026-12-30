@@ -67,7 +67,7 @@ final class ReporteVentas
             ->whereBetween('created_at', [$desde->copy()->startOfDay(), $hasta->copy()->endOfDay()])
             ->when($sucursalId !== null, fn (Builder $q) => $q->where('sucursal_id', $sucursalId));
 
-        return $usuario->limitarASucursales($consulta);
+        return $usuario->limitarPedidos($consulta);
     }
 
     /**

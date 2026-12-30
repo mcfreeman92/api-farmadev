@@ -13,6 +13,8 @@ enum RolFijo: string
     case Administrador = 'Administrador';
     /** Solo entra a la tienda, y nunca hace un pedido. */
     case Consultor = 'Consultor';
+    /** Entra a un panel limitado y a la tienda a nombre de sus clientes. Los fronts lo conocen como "Vendedor". */
+    case AsistenteDeCompra = 'Asistente de compra';
 
     public static function esFijo(string $nombre): bool
     {
@@ -27,6 +29,6 @@ enum RolFijo: string
      */
     public static function conModuloPropio(): array
     {
-        return [self::Cliente->value, self::Consultor->value];
+        return [self::Cliente->value, self::Consultor->value, self::AsistenteDeCompra->value];
     }
 }
