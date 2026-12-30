@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import {
+    AppWindow,
     Award,
     Bot,
     CircleUser,
@@ -8,6 +9,7 @@ import {
     Boxes,
     Building2,
     ClipboardList,
+    Coins,
     CreditCard,
     DatabaseZap,
     FileText,
@@ -18,6 +20,7 @@ import {
     Image,
     KeyRound,
     LayoutGrid,
+    LogIn,
     Megaphone,
     Package,
     PackageX,
@@ -25,6 +28,7 @@ import {
     Percent,
     Pill,
     Radio,
+    RectangleHorizontal,
     Route,
     Scale,
     ScrollText,
@@ -207,9 +211,27 @@ export function useNavegacion(): NavGroup[] {
                     permiso: 'pagos.ver',
                 },
                 {
-                    title: 'Banners y avisos',
+                    title: 'Banners de inicio',
                     href: recursos('sliders'),
                     icon: Image,
+                    permiso: 'contenido.ver',
+                },
+                {
+                    title: 'Banners de acceso',
+                    href: recursos('banners-login'),
+                    icon: LogIn,
+                    permiso: 'contenido.ver',
+                },
+                {
+                    title: 'Barra de promoción',
+                    href: recursos('barras-promocion'),
+                    icon: RectangleHorizontal,
+                    permiso: 'contenido.ver',
+                },
+                {
+                    title: 'Aviso emergente',
+                    href: recursos('avisos'),
+                    icon: AppWindow,
                     permiso: 'contenido.ver',
                 },
                 {
@@ -228,6 +250,12 @@ export function useNavegacion(): NavGroup[] {
                     title: 'Premios',
                     href: recursos('premios'),
                     icon: Award,
+                    permiso: 'lealtad.ver',
+                },
+                {
+                    title: 'Bolsas de puntos',
+                    href: recursos('bolsas'),
+                    icon: Coins,
                     permiso: 'lealtad.ver',
                 },
                 {
