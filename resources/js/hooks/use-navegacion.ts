@@ -51,6 +51,7 @@ import { dashboard } from '@/routes';
 import { edit as miCuenta } from '@/routes/profile';
 import { index as archivos } from '@/routes/archivos';
 import { index as asistente } from '@/routes/asistente';
+import { index as bannersLogin } from '@/routes/banners-login';
 import { index as calificaciones } from '@/routes/calificaciones';
 import { index as clientes } from '@/routes/clientes';
 import { index as facturacion } from '@/routes/facturacion';
@@ -220,7 +221,7 @@ export function useNavegacion(): NavGroup[] {
                 },
                 {
                     title: 'Banners de acceso',
-                    href: recursos('banners-login'),
+                    href: bannersLogin(),
                     icon: LogIn,
                     permiso: 'contenido.ver',
                 },

@@ -4,6 +4,7 @@ namespace App\Modules\Contenido;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -20,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $boton_texto
  * @property string|null $boton_enlace
  * @property string $posicion_texto
+ * @property string $punto_focal
  * @property string $opacidad
  * @property int $prioridad
  * @property int $orden
@@ -31,9 +33,55 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Table('banners_login')]
-#[Fillable(['nombre_interno', 'titulo', 'descripcion', 'etiqueta', 'imagen_escritorio', 'imagen_movil', 'boton_texto', 'boton_enlace', 'posicion_texto', 'opacidad', 'prioridad', 'orden', 'predeterminado', 'activo', 'inicia_en', 'termina_en'])]
+#[Fillable(['nombre_interno', 'titulo', 'descripcion', 'etiqueta', 'imagen_escritorio', 'imagen_movil', 'boton_texto', 'boton_enlace', 'posicion_texto', 'punto_focal', 'opacidad', 'prioridad', 'orden', 'predeterminado', 'activo', 'inicia_en', 'termina_en'])]
 class BannerLogin extends Model
 {
+    /** Valores que ya leen los fronts. */
+    public const POSICIONES = [
+        'bottom-left' => 'Inferior izquierda',
+        'center-left' => 'Centro izquierda',
+        'top-left' => 'Superior izquierda',
+    ];
+
+    /**
+     * Mayor prioridad primero; si empatan, el orden en que se acomodaron.
+     *
+     * @param  Builder<BannerLogin>  $query
+     */
+    public function scopeEnOrden(Builder $query): void
+    {
+        $query->orderByDesc('prioridad')->orderBy('orden')->orderBy('id');
+    }
+
+    /**
+     * Los que puede necesitar un front: el predeterminado, los vigentes y
+     * los programados. El front elige cuál mostrar a cada hora.
+     *
+     * @param  Builder<BannerLogin>  $query
+     */
+    public function scopePublicables(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->where('predeterminado', true)
+            ->orWhere(fn (Builder $c) => $c
+                ->where('activo', true)
+                ->where(fn (Builder $f) => $f->whereNull('termina_en')->orWhere('termina_en', '>', now()))));
+    }
+
+    /**
+     * @return 'predeterminado'|'inactivo'|'programado'|'vencido'|'vigente'
+     */
+    public function estado(): string
+    {
+        return match (true) {
+            $this->predeterminado => 'predeterminado',
+            ! $this->activo => 'inactivo',
+            $this->inicia_en !== null && $this->inicia_en->isFuture() => 'programado',
+            $this->termina_en !== null && $this->termina_en->isPast() => 'vencido',
+            default => 'vigente',
+        };
+    }
+
     /**
      * @return array<string, string>
      */

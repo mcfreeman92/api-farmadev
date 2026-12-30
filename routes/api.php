@@ -13,6 +13,7 @@ use App\Modules\ApiLegado\Http\Controllers\PedidosController;
 use App\Modules\ApiLegado\Http\Controllers\SucursalesController;
 use App\Modules\ApiLegado\Http\Controllers\VendedorController;
 use App\Modules\Clientes\Http\ActividadController;
+use App\Modules\Contenido\Http\BannersPublicosController;
 use App\Modules\Lealtad\Http\LealtadController;
 use App\Modules\Pagos\Http\AvisosDePasarelaController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,7 @@ Route::post('/auth-google', [CuentaController::class, 'google'])->middleware('th
 Route::get('/sucursales', [SucursalesController::class, 'index']);
 Route::get('/sucursal/{id}', [SucursalesController::class, 'show']);
 Route::get('/rutas', [SucursalesController::class, 'rutas']);
+Route::get('/login-banners', BannersPublicosController::class);
 Route::get('/configuracion', [ContenidoController::class, 'configuracionDimefa']);
 Route::get('/clear-expired-carts', [CarritoController::class, 'limpiarVencidos']);
 

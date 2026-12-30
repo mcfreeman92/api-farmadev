@@ -7,6 +7,7 @@ use App\Modules\Clientes\Http\ClientesController;
 use App\Modules\Clientes\Http\HorariosRutaController;
 use App\Modules\Clientes\Http\SeguimientoController;
 use App\Modules\Clientes\Http\VendedoresController;
+use App\Modules\Contenido\Http\BannersLoginController;
 use App\Modules\Integraciones\Http\LlavesController;
 use App\Modules\Integraciones\Http\SapController;
 use App\Modules\Inventario\Http\InventarioController;
@@ -135,6 +136,19 @@ Route::middleware(['auth', 'panel'])->group(function () {
         Route::get('vendedores/{vendedor}', [VendedoresController::class, 'show'])->name('vendedores.show');
         Route::put('vendedores/{vendedor}/meta', [VendedoresController::class, 'meta'])->name('vendedores.meta');
         Route::put('rutas/{ruta}/horarios', [HorariosRutaController::class, 'update'])->name('rutas.horarios.guardar');
+    });
+
+    Route::middleware('modulo:contenido')->prefix('banners-login')->name('banners-login.')->controller(BannersLoginController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('nuevo', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{banner}', 'edit')->name('edit');
+        Route::post('{banner}', 'update')->name('update');
+        Route::delete('{banner}', 'destroy')->name('destroy');
+        Route::patch('{banner}/activo', 'alternar')->name('alternar');
+        Route::patch('{banner}/predeterminado', 'predeterminar')->name('predeterminar');
+        Route::post('{banner}/mover', 'mover')->name('mover');
+        Route::post('{banner}/duplicar', 'duplicar')->name('duplicar');
     });
 
     Route::middleware('modulo:lealtad')->prefix('lealtad')->name('lealtad.')->group(function () {
