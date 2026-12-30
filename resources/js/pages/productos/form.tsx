@@ -207,7 +207,7 @@ export default function FormularioProducto({
                     />
                 </div>
 
-                <div className="grid gap-4 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
                     <Card className="xl:col-span-2">
                         <CardHeader>
                             <CardTitle className="text-base">
@@ -410,8 +410,11 @@ export default function FormularioProducto({
                                     }}
                                     className="space-y-3"
                                 >
-                                    <fieldset disabled={!puede.precios}>
-                                        <Table>
+                                    <fieldset
+                                        disabled={!puede.precios}
+                                        className="min-w-0"
+                                    >
+                                        <Table className="[&_td]:px-1.5 [&_th]:px-1.5">
                                             <TableHeader>
                                                 <TableRow>
                                                     <TableHead>
@@ -436,7 +439,7 @@ export default function FormularioProducto({
                                                                 fila.sucursal_id
                                                             }
                                                         >
-                                                            <TableCell className="text-sm">
+                                                            <TableCell className="text-sm whitespace-normal">
                                                                 {fila.sucursal}
                                                             </TableCell>
                                                             <TableCell>
@@ -460,7 +463,7 @@ export default function FormularioProducto({
                                                                         )
                                                                     }
                                                                     aria-label={`Precio en ${fila.sucursal}`}
-                                                                    className="w-28"
+                                                                    className="w-full min-w-28 md:min-w-24"
                                                                 />
                                                             </TableCell>
                                                             <TableCell>
@@ -482,7 +485,7 @@ export default function FormularioProducto({
                                                                         )
                                                                     }
                                                                     aria-label={`Existencia en ${fila.sucursal}`}
-                                                                    className="w-24"
+                                                                    className="w-full min-w-24 md:min-w-22"
                                                                 />
                                                             </TableCell>
                                                             <TableCell>
@@ -504,7 +507,7 @@ export default function FormularioProducto({
                                                                         )
                                                                     }
                                                                     aria-label={`Existencia mínima en ${fila.sucursal}`}
-                                                                    className="w-20"
+                                                                    className="w-full min-w-20"
                                                                 />
                                                             </TableCell>
                                                         </TableRow>
