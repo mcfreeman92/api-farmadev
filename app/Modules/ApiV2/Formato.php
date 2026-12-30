@@ -48,6 +48,7 @@ final class Formato
                 'estado' => $cliente->estado->value,
             ],
             'roles' => $usuario->roles->pluck('name')->values()->all(),
+            'puede_comprar' => $usuario->puedeComprar(),
             'permisos' => $usuario->getAllPermissions()->pluck('name')->sort()->values()->all(),
         ];
     }

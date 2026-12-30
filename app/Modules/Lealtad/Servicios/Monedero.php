@@ -95,6 +95,10 @@ final class Monedero
      */
     public function canjear(User $cliente, Premio $premio): Canje
     {
+        if (! $cliente->puedeComprar()) {
+            throw new ErrorDeLealtad('Tu cuenta es de consulta y no puede canjear premios.');
+        }
+
         $canje = DB::transaction(function () use ($cliente, $premio) {
             $premio = Premio::query()->with('bolsa')->lockForUpdate()->findOrFail($premio->id);
             $bolsa = $premio->bolsa;

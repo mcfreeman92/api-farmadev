@@ -50,6 +50,8 @@ class UsuarioRecurso extends JsonResource
             'restriccion' => $cliente !== null && $cliente->restringido ? 1 : 0,
             'roles' => $roles,
             'role' => $roles->first(),
+            // Nuevo: falso en cuentas de consulta, para que el front esconda carrito y compra.
+            'puede_comprar' => $usuario->puedeComprar(),
             'permissions' => $usuario->getAllPermissions()->pluck('name')->values(),
         ];
     }

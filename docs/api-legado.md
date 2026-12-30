@@ -97,6 +97,10 @@ También se agregó `POST /api/actividad` (con sesión): `plataforma` (`web`,
 pantalla aparece en "Clientes en tiempo real" del panel; el que no la
 llame sigue funcionando igual.
 
+El usuario (`perfil`, `user`, `ingresar`) trae además `puede_comprar`. Es
+falso para el rol Consultor, que solo ve la tienda: con él, armar el carrito,
+comprar, pagar o canjear responde 403 `{"msg": "...", "code": "solo-consulta"}`.
+
 ## Diferencias con los backends anteriores
 
 Cambios a propósito, por seguridad o por las reglas de negocio confirmadas:

@@ -35,10 +35,10 @@ Route::middleware(['auth:sanctum', 'legado.operar', 'throttle:api'])->group(func
 
     Route::get('/carrito', [CarritoController::class, 'show']);
     Route::delete('/carrito', [CarritoController::class, 'vaciar']);
-    Route::put('/carrito/renglones', [CarritoController::class, 'fijar']);
+    Route::put('/carrito/renglones', [CarritoController::class, 'fijar'])->middleware('puede.comprar');
 
-    Route::post('/checkout/cotizacion', [CheckoutController::class, 'cotizar']);
-    Route::post('/checkout/pedidos', [CheckoutController::class, 'crear'])->middleware('throttle:20,1,v2-pedido');
+    Route::post('/checkout/cotizacion', [CheckoutController::class, 'cotizar'])->middleware('puede.comprar');
+    Route::post('/checkout/pedidos', [CheckoutController::class, 'crear'])->middleware(['puede.comprar', 'throttle:20,1,v2-pedido']);
 
     Route::get('/pedidos', [PedidosController::class, 'index']);
     Route::get('/pedidos/{folio}', [PedidosController::class, 'show']);
@@ -46,6 +46,6 @@ Route::middleware(['auth:sanctum', 'legado.operar', 'throttle:api'])->group(func
     Route::put('/pedidos/{folio}/calificacion', [PedidosController::class, 'calificar'])->middleware('throttle:20,1,v2-calificar');
     Route::post('/pedidos/{folio}/factura', [PedidosController::class, 'solicitarFactura'])->middleware('throttle:10,1,v2-factura');
     Route::get('/pedidos/{folio}/factura/{tipo}', [PedidosController::class, 'factura'])->whereIn('tipo', ['pdf', 'xml'])->middleware('throttle:30,1,v2-factura-archivo');
-    Route::post('/pedidos/{folio}/pagos', [PagosController::class, 'iniciar'])->middleware('throttle:10,1,v2-pago');
-    Route::post('/pedidos/{folio}/pagos/{id}/confirmar', [PagosController::class, 'confirmar'])->whereNumber('id')->middleware('throttle:30,1,v2-confirmar-pago');
+    Route::post('/pedidos/{folio}/pagos', [PagosController::class, 'iniciar'])->middleware(['puede.comprar', 'throttle:10,1,v2-pago']);
+    Route::post('/pedidos/{folio}/pagos/{id}/confirmar', [PagosController::class, 'confirmar'])->whereNumber('id')->middleware(['puede.comprar', 'throttle:30,1,v2-confirmar-pago']);
 });

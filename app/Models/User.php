@@ -146,12 +146,39 @@ class User extends Authenticatable
 
     public function puedeEntrarAlPanel(): bool
     {
-        return $this->activo && ($this->esAdministrador() || $this->checkPermissionTo(Acceso::PANEL));
+        return $this->activo && ($this->esAdministrador() || (! $this->esConsultor() && $this->checkPermissionTo(Acceso::PANEL)));
     }
 
     public function esCliente(): bool
     {
         return $this->hasRole(RolFijo::Cliente->value);
+    }
+
+    /**
+     * Consultor: solo entra a la tienda. El rol manda aunque la cuenta tenga
+     * otros que sí permitan más.
+     */
+    public function esConsultor(): bool
+    {
+        return $this->hasRole(RolFijo::Consultor->value);
+    }
+
+    /**
+     * Puede armar, crear o pagar pedidos y canjear puntos, para sí mismo o a
+     * nombre de un cliente.
+     */
+    public function puedeComprar(): bool
+    {
+        return ! $this->esConsultor();
+    }
+
+    /**
+     * Usuario interno: el que se gestiona en Usuarios y no en el módulo de
+     * su rol (Clientes, Consultores).
+     */
+    public function esInterno(): bool
+    {
+        return $this->roles->isEmpty() || $this->getRoleNames()->diff(RolFijo::conModuloPropio())->isNotEmpty();
     }
 
     /**
@@ -172,7 +199,7 @@ class User extends Authenticatable
      */
     public function puedeOperarComoClientes(): bool
     {
-        return $this->activo && ($this->esAdministrador() || $this->checkPermissionTo(Acceso::OPERAR_COMO_CLIENTE));
+        return $this->activo && $this->puedeComprar() && ($this->esAdministrador() || $this->checkPermissionTo(Acceso::OPERAR_COMO_CLIENTE));
     }
 
     /**
@@ -181,7 +208,7 @@ class User extends Authenticatable
      */
     public function puedeOperarComo(User $cliente): bool
     {
-        if (! $this->puedeOperarComoClientes() || ! $cliente->esCliente() || ! $cliente->puedeEntrarAlEcommerce()) {
+        if (! $this->puedeOperarComoClientes() || ! $cliente->esCliente() || ! $cliente->puedeComprar() || ! $cliente->puedeEntrarAlEcommerce()) {
             return false;
         }
 
@@ -232,13 +259,13 @@ class User extends Authenticatable
     }
 
     /**
-     * Usuarios internos: los que tienen algún rol distinto de Cliente.
+     * Usuarios internos: los que tienen algún rol sin módulo propio.
      *
      * @param  Builder<User>  $query
      */
     public function scopeInternos(Builder $query): void
     {
-        $query->whereHas('roles', fn (Builder $roles) => $roles->where('name', '!=', RolFijo::Cliente->value));
+        $query->whereHas('roles', fn (Builder $roles) => $roles->whereNotIn('name', RolFijo::conModuloPropio()));
     }
 
     public function getActivitylogOptions(): LogOptions

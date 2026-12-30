@@ -41,7 +41,7 @@ it('da al Administrador todos los permisos sin asignarlos uno por uno', function
 });
 
 it('no da a un rol creado en el panel nada que no tenga marcado', function () {
-    $rol = Rol::create(['name' => 'Consultor', 'guard_name' => 'web']);
+    $rol = Rol::create(['name' => 'Revisor', 'guard_name' => 'web']);
     $rol->givePermissionTo(['pedidos.ver']);
     $usuario = User::factory()->conRol($rol)->create();
 

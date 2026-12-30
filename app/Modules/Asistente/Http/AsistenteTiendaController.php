@@ -31,7 +31,7 @@ final class AsistenteTiendaController extends Controller
             'historial.*.texto' => ['required', 'string', 'max:4000'],
         ]);
 
-        if (! $cliente->esCliente() || ! $asistente->disponible('tienda')) {
+        if (! $cliente->esCliente() || ! $cliente->puedeComprar() || ! $asistente->disponible('tienda')) {
             return Problema::respuesta(404, 'asistente-apagado', 'El asistente no está disponible.');
         }
 

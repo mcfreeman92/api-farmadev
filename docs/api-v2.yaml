@@ -729,6 +729,11 @@ components:
                                 enum: [pendiente, aprobado, rechazado],
                             }
                 roles: { type: array, items: { type: string } }
+                puede_comprar:
+                    {
+                        type: boolean,
+                        description: 'Falso para consultores: carrito, checkout, pagos y canjes responden 403 solo-consulta',
+                    }
                 permisos: { type: array, items: { type: string } }
 
         Promocion:

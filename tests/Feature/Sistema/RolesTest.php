@@ -14,7 +14,7 @@ it('lista los roles', function () {
     $this->actingAs($this->admin)->get(route('sistema.roles.index'))
         ->assertInertia(fn ($page) => $page
             ->component('sistema/roles/index')
-            ->has('roles', 2));
+            ->has('roles', count(RolFijo::cases())));
 });
 
 it('crea un rol con permisos por módulo y alcance por sucursal', function () {

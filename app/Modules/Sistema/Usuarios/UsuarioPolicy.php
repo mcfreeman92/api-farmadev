@@ -42,6 +42,10 @@ class UsuarioPolicy
 
     private function loAlcanza(User $actor, User $usuario): bool
     {
+        if (! $usuario->esInterno()) {
+            return false;
+        }
+
         if ($usuario->esAdministrador() && ! $actor->esAdministrador()) {
             return false;
         }

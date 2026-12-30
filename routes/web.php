@@ -4,6 +4,7 @@ use App\Modules\Asistente\Http\AsistenteController;
 use App\Modules\Carrito\Http\VaciarCarritosController;
 use App\Modules\Catalogo\Http\ProductosController;
 use App\Modules\Clientes\Http\ClientesController;
+use App\Modules\Clientes\Http\ConsultoresController;
 use App\Modules\Clientes\Http\HorariosRutaController;
 use App\Modules\Clientes\Http\SeguimientoController;
 use App\Modules\Clientes\Http\VendedoresController;
@@ -137,6 +138,9 @@ Route::middleware(['auth', 'panel'])->group(function () {
         Route::put('vendedores/{vendedor}/meta', [VendedoresController::class, 'meta'])->name('vendedores.meta');
         Route::put('rutas/{ruta}/horarios', [HorariosRutaController::class, 'update'])->name('rutas.horarios.guardar');
     });
+
+    Route::resource('consultores', ConsultoresController::class)->except(['show', 'destroy'])->parameters(['consultores' => 'consultor']);
+    Route::patch('consultores/{consultor}/estado', [ConsultoresController::class, 'cambiarEstado'])->name('consultores.estado');
 
     Route::middleware('modulo:contenido')->prefix('banners-login')->name('banners-login.')->controller(BannersLoginController::class)->group(function () {
         Route::get('/', 'index')->name('index');

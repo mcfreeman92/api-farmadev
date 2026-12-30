@@ -28,6 +28,7 @@ Con `spatie/laravel-permission`:
 
 - **Cliente**: fijo, con ese nombre exacto porque los fronts actuales lo buscan así. Solo tiene `acceso.ecommerce`.
 - **Administrador**: fijo, tiene todo. No se le asignan permisos: `Gate::before` le da cualquier permiso `modulo.accion`, y las políticas siguen corriendo para reglas como no borrar un rol fijo.
+- **Consultor**: fijo. Solo entra a la tienda y nunca hace un pedido: no arma carrito, no compra, no paga, no canjea puntos y no opera como un cliente. El rol manda aunque la cuenta tenga otros. Lo cuidan el filtro de rutas `puede.comprar` (carrito, compra, checkout, pagos y canjes en las dos APIs; responde 403 con código `solo-consulta`), `RevisarPedido` y `Monedero`. Sus cuentas se gestionan en el módulo Consultores del panel, no en Usuarios.
 - **Los demás** se crean en el panel con permisos por módulo (ver, crear, editar, eliminar, exportar), `acceso.panel` y `acceso.ecommerce`, y un alcance: todas las sucursales o solo la del usuario.
 
 Reglas que se cuidan en el servidor:
