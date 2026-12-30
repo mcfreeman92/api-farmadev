@@ -248,7 +248,7 @@ export default function Dashboard({
                                 <Input
                                     type="date"
                                     aria-label="Desde"
-                                    className="w-36"
+                                    className="w-40 md:w-36"
                                     value={rango.desde}
                                     onChange={(e) =>
                                         setRango({
@@ -260,7 +260,7 @@ export default function Dashboard({
                                 <Input
                                     type="date"
                                     aria-label="Hasta"
-                                    className="w-36"
+                                    className="w-40 md:w-36"
                                     value={rango.hasta}
                                     onChange={(e) =>
                                         setRango({

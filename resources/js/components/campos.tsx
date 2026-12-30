@@ -30,7 +30,7 @@ export function Campo({
     children: ReactNode;
 }) {
     return (
-        <div className={cn('grid gap-1.5', className)}>
+        <div className={cn('grid content-start gap-1.5', className)}>
             <Label htmlFor={id}>{etiqueta}</Label>
             {children}
             {ayuda && <p className="text-xs text-muted-foreground">{ayuda}</p>}
@@ -151,7 +151,7 @@ export function CampoSelect({
                 value={valor === '' ? (ninguno ? NINGUNO : undefined) : valor}
                 onValueChange={(v) => onCambio(v === NINGUNO ? '' : v)}
             >
-                <SelectTrigger id={id}>
+                <SelectTrigger id={id} className="w-full">
                     <SelectValue placeholder="Elige una opción" />
                 </SelectTrigger>
                 <SelectContent>
