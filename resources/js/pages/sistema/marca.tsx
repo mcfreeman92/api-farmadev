@@ -189,7 +189,14 @@ export default function Marca({
     );
     const visible = local ?? (form.data.quitar_logo ? null : logo);
 
-    useEffect(() => () => void (local && URL.revokeObjectURL(local)), [local]);
+    useEffect(
+        () => () => {
+            if (local) {
+                URL.revokeObjectURL(local);
+            }
+        },
+        [local],
+    );
 
     useEffect(() => {
         if (!visible) {
