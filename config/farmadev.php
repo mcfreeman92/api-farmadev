@@ -27,6 +27,8 @@ return [
         'direccion' => env('FARMADEV_DIRECCION'),
         // Ruta en el disco public o URL completa.
         'logo' => env('FARMADEV_LOGO'),
+        // De uno a ocho colores en hexadecimal; null = paleta de inicio (ver Sistema\Marca\Tema).
+        'colores' => null,
     ],
 
     // Módulos de negocio encendidos. Vacío o "todos" = todos.

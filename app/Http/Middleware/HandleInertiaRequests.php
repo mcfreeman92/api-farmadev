@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Modules\Modulo;
+use App\Modules\Sistema\Marca\MarcaController;
 use App\Modules\Sistema\Panel\Contadores;
 use App\Modules\Sistema\Panel\SucursalDelPanel;
 use Illuminate\Http\Request;
@@ -42,6 +43,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'logo' => MarcaController::logo(),
             'auth' => [
                 'user' => fn () => $request->user()?->only(['id', 'name', 'email', 'email_verified_at', 'created_at', 'updated_at']),
                 'permisos' => fn () => $this->permisos($request->user()),

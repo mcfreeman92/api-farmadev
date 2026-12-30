@@ -1,4 +1,6 @@
 import { Head, router } from '@inertiajs/react';
+import { ClipboardList, PiggyBank, Receipt, Users, Wallet } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -56,20 +58,34 @@ function Indicador({
     titulo,
     valor,
     pie,
+    icono: Icono,
+    tono,
 }: {
     titulo: string;
     valor: string;
     pie?: React.ReactNode;
+    icono: LucideIcon;
+    /** Color de la marca, del 1 al 5. */
+    tono: number;
 }) {
     return (
-        <Card className="gap-2 py-4">
-            <CardHeader className="px-4">
-                <CardTitle className="text-sm font-normal text-muted-foreground">
+        <Card className="gap-2 py-5">
+            <CardHeader className="flex-row items-center justify-between px-5">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
                     {titulo}
                 </CardTitle>
+                <span
+                    className="flex size-10 items-center justify-center rounded-xl"
+                    style={{
+                        backgroundColor: `var(--chart-${tono}-suave)`,
+                        color: `var(--chart-${tono}-texto)`,
+                    }}
+                >
+                    <Icono className="size-5" />
+                </span>
             </CardHeader>
-            <CardContent className="px-4">
-                <div className="text-2xl font-semibold tabular-nums">
+            <CardContent className="px-5">
+                <div className="text-3xl font-semibold tracking-tight tabular-nums">
                     {valor}
                 </div>
                 {pie && <div className="mt-1 text-xs">{pie}</div>}
@@ -111,8 +127,8 @@ function GraficaVentas({ datos }: { datos: Metricas['por_dia'] }) {
                             rx={0.4}
                             className={
                                 activo === i
-                                    ? 'fill-primary'
-                                    : 'fill-primary/60'
+                                    ? 'fill-chart-1'
+                                    : 'fill-chart-1/70'
                             }
                             onMouseEnter={() => setActivo(i)}
                             onMouseLeave={() => setActivo(null)}
@@ -132,8 +148,10 @@ function GraficaVentas({ datos }: { datos: Metricas['por_dia'] }) {
 
 function Barras({
     filas,
+    tono,
 }: {
     filas: { nombre: string; valor: number; detalle: string }[];
+    tono: number;
 }) {
     const maximo = Math.max(1, ...filas.map((f) => f.valor));
 
@@ -157,8 +175,11 @@ function Barras({
                     </div>
                     <div className="h-2 rounded-full bg-muted">
                         <div
-                            className="h-2 rounded-full bg-primary"
-                            style={{ width: `${(f.valor / maximo) * 100}%` }}
+                            className="h-2 rounded-full"
+                            style={{
+                                width: `${(f.valor / maximo) * 100}%`,
+                                backgroundColor: `var(--chart-${tono})`,
+                            }}
                         />
                     </div>
                 </li>
@@ -261,21 +282,29 @@ export default function Dashboard({
                         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                             <Indicador
                                 titulo="Ventas"
+                                icono={Wallet}
+                                tono={1}
                                 valor={pesos(metricas.resumen.ventas)}
                                 pie={<Cambio valor={metricas.cambio.ventas} />}
                             />
                             <Indicador
                                 titulo="Pedidos"
+                                icono={ClipboardList}
+                                tono={2}
                                 valor={entero(metricas.resumen.pedidos)}
                                 pie={<Cambio valor={metricas.cambio.pedidos} />}
                             />
                             <Indicador
                                 titulo="Ticket promedio"
+                                icono={Receipt}
+                                tono={3}
                                 valor={pesos(metricas.resumen.ticket)}
                             />
                             {metricas.resumen.ganancia !== null ? (
                                 <Indicador
                                     titulo="Ganancia estimada"
+                                    icono={PiggyBank}
+                                    tono={4}
                                     valor={pesos(metricas.resumen.ganancia)}
                                     pie={
                                         <span className="text-muted-foreground">
@@ -287,6 +316,8 @@ export default function Dashboard({
                             ) : (
                                 <Indicador
                                     titulo="Clientes"
+                                    icono={Users}
+                                    tono={4}
                                     valor={entero(
                                         metricas.resumen.clientes_compraron,
                                     )}
@@ -323,6 +354,7 @@ export default function Dashboard({
                                 </CardHeader>
                                 <CardContent>
                                     <Barras
+                                        tono={2}
                                         filas={metricas.top_productos.map(
                                             (p) => ({
                                                 nombre: p.producto,
@@ -343,6 +375,7 @@ export default function Dashboard({
                                         </CardHeader>
                                         <CardContent>
                                             <Barras
+                                                tono={3}
                                                 filas={metricas.por_sucursal.map(
                                                     (s) => ({
                                                         nombre: s.sucursal,
@@ -362,6 +395,7 @@ export default function Dashboard({
                                     </CardHeader>
                                     <CardContent>
                                         <Barras
+                                            tono={4}
                                             filas={metricas.estados_envio.map(
                                                 (e) => ({
                                                     nombre: e.nombre,

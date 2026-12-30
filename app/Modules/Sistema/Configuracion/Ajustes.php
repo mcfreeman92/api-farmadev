@@ -29,6 +29,8 @@ final class Ajustes
         'marca_telefono' => 'farmadev.marca.telefono',
         'marca_whatsapp' => 'farmadev.marca.whatsapp',
         'marca_direccion' => 'farmadev.marca.direccion',
+        'marca_logo' => 'farmadev.marca.logo',
+        'marca_colores' => 'farmadev.marca.colores',
         'zona_horaria' => 'app.timezone',
         'correo_remitente_direccion' => 'mail.from.address',
         'correo_remitente_nombre' => 'mail.from.name',

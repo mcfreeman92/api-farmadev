@@ -77,7 +77,7 @@ export function CampanaNotificaciones() {
                     {sinLeer > 0 && (
                         <button
                             type="button"
-                            className="text-xs font-normal text-primary hover:underline"
+                            className="text-xs font-normal text-enlace hover:underline"
                             onClick={() =>
                                 router.post(
                                     leerTodas().url,
