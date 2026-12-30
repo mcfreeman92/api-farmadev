@@ -44,7 +44,7 @@ El seeder crea un catálogo de ejemplo (productos, precios por sucursal, promoci
 
 ## Seguridad
 
-Ninguna credencial va en el código ni en el repositorio: todo se carga por variables de entorno en el `.env` de cada servidor, que está fuera de git. El CI escanea la historia completa en busca de secretos y falla si encuentra alguno.
+Ninguna credencial va en el código ni en el repositorio: las del servidor van en el `.env`, que está fuera de git, y las de pago se cargan en el panel y se guardan cifradas. El CI escanea la historia completa en busca de secretos y falla si encuentra alguno.
 
 ## Licencia
 

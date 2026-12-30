@@ -12,8 +12,9 @@ use Throwable;
  *
  * Cada clave apunta a una entrada de config(): si el administrador la cambió
  * en el panel, ese valor gana; si no, queda el del .env. Las credenciales
- * (llaves de pasarelas, bases de datos, correo) no están aquí a propósito:
- * solo se cargan por variables de entorno.
+ * (bases de datos, correo) no están aquí a propósito: se cargan por variables
+ * de entorno. Las de pago tienen su pantalla y se guardan cifradas (ver
+ * App\Modules\Pagos\Configuracion\CredencialesDePasarelas).
  */
 final class Ajustes
 {
@@ -32,7 +33,6 @@ final class Ajustes
         'correo_remitente_direccion' => 'mail.from.address',
         'correo_remitente_nombre' => 'mail.from.name',
         'modulos' => 'farmadev.modulos',
-        'pasarelas' => 'farmadev.pasarelas',
         'precios_incluyen_iva' => 'farmadev.precios.incluyen_iva',
         'pedido_monto_minimo' => 'farmadev.pedidos.monto_minimo',
         'api_legado_variante' => 'farmadev.api_legado.variante',

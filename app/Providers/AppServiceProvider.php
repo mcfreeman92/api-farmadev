@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\ApiLegado\ContextoCliente;
+use App\Modules\Pagos\Configuracion\CredencialesDePasarelas;
 use App\Modules\Pedidos\Eventos\AlCambiarPedido;
 use App\Modules\Precios\ListasDePrecios;
 use App\Modules\Sistema\Configuracion\Ajustes;
@@ -16,10 +17,12 @@ use Illuminate\Http\Request;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -40,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(Ajustes::class);
+        $this->app->singleton(CredencialesDePasarelas::class);
         $this->app->scoped(ListasDePrecios::class);
     }
 
@@ -54,7 +58,20 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePasswordReset();
         $this->configureEvents();
 
+        $this->aplicarConfiguracionDelPanel();
+
+        // Los procesos de la cola viven horas: leen lo guardado antes de cada trabajo.
+        Queue::before(function (JobProcessing $evento) {
+            if ($evento->connectionName !== 'sync') {
+                $this->aplicarConfiguracionDelPanel();
+            }
+        });
+    }
+
+    private function aplicarConfiguracionDelPanel(): void
+    {
         $this->app->make(Ajustes::class)->aplicar();
+        $this->app->make(CredencialesDePasarelas::class)->aplicar();
     }
 
     /**

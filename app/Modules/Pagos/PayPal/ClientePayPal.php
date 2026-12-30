@@ -3,6 +3,7 @@
 namespace App\Modules\Pagos\PayPal;
 
 use App\Modules\Pagos\ErrorDePasarela;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -172,10 +173,39 @@ final class ClientePayPal
             ->withToken($this->token());
     }
 
+    /**
+     * Pide un token nuevo con las credenciales guardadas, sin usar la caché.
+     */
+    public function probar(): void
+    {
+        if (! $this->configurado()) {
+            throw new ErrorDePasarela('Primero guarda el Client ID y el Secret de PayPal.', 'paypal-sin-configurar');
+        }
+
+        try {
+            Cache::forget($this->claveDelToken());
+            $this->token();
+        } catch (ConnectionException) {
+            throw new ErrorDePasarela('No hubo conexión con PayPal. Intenta de nuevo.', 'paypal-no-responde');
+        } catch (ErrorDePasarela) {
+            throw new ErrorDePasarela('PayPal no aceptó las credenciales. Revisa las llaves y el modo.', 'paypal-credenciales');
+        }
+    }
+
+    /**
+     * Cambia con las credenciales, para no usar el token de una cuenta anterior.
+     */
+    private function claveDelToken(): string
+    {
+        return 'pagos.paypal.token.'.hash_hmac('sha256', implode('|', [
+            (string) config('services.paypal.modo'), (string) config('services.paypal.client_id'), (string) config('services.paypal.secret'),
+        ]), (string) config('app.key'));
+    }
+
     private function token(): string
     {
         /** @var string */
-        return Cache::remember('pagos.paypal.token', now()->addMinutes(30), function () {
+        return Cache::remember($this->claveDelToken(), now()->addMinutes(30), function () {
             $respuesta = Http::baseUrl($this->base())
                 ->timeout(20)
                 ->asForm()

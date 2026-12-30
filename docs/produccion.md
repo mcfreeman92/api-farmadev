@@ -7,7 +7,7 @@ Cómo llevar a un cliente del backend actual a FarmaDev sin cortarle la tienda. 
 Antes de tocar producción, cada cliente tiene una instalación de pruebas en su propio subdominio (por ejemplo `pruebas-api.cliente.com`), con su propia base de datos y su propio `.env`.
 
 - `APP_ENV=staging` y `APP_DEBUG=false`: los errores se ven en los logs, no en la respuesta.
-- Pasarelas en modo de prueba: `PAYPAL_MODO=sandbox`, `OPENPAY_SANDBOX=true` y las llaves de prueba de cada una. Nunca las llaves reales en pruebas.
+- Pasarelas en modo Pruebas (panel, Pagos) con las llaves de prueba de cada una. Nunca las llaves reales en pruebas.
 - Los webhooks de prueba de PayPal y OpenPay apuntan a la URL de pruebas.
 - `MAIL_MAILER` hacia un buzón de pruebas (Mailpit o similar) para que ningún correo llegue a clientes reales.
 - SAP apagado (`SAP_URL` vacío) o apuntando a la base de pruebas de SAP, nunca a la productiva.

@@ -46,7 +46,7 @@ it('revisa la instalación sin mostrar secretos', function () {
 
     $this->artisan('farmadev:verificar')
         ->expectsOutputToContain('APP_DEBUG debe ser false')
-        ->expectsOutputToContain('PAYPAL_CLIENT_ID')
+        ->expectsOutputToContain('Client ID')
         ->doesntExpectOutputToContain('secreto-de-prueba')
         ->assertFailed();
 });
@@ -57,6 +57,7 @@ it('pasa con una instalación lista', function () {
     config([
         'app.debug' => false, 'app.url' => 'https://tienda.test', 'app.timezone' => 'America/Mexico_City',
         'queue.default' => 'database', 'mail.default' => 'smtp', 'farmadev.pasarelas' => ['transferencia'],
+        'farmadev.transferencia' => ['banco' => 'Banco X', 'beneficiario' => 'Farmacia', 'clabe' => '000000000000000000'],
     ]);
 
     $this->artisan('farmadev:verificar')->expectsOutputToContain('lista')->assertSuccessful();
