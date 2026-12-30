@@ -21,6 +21,7 @@ use App\Modules\Sistema\Acceso\RolController;
 use App\Modules\Sistema\Archivos\ArchivosController;
 use App\Modules\Sistema\Auditoria\AuditoriaController;
 use App\Modules\Sistema\Configuracion\ConfiguracionController;
+use App\Modules\Sistema\Marca\MarcaController;
 use App\Modules\Sistema\Panel\PanelController;
 use App\Modules\Sistema\Recursos\RecursosController;
 use App\Modules\Sistema\Usuarios\UsuarioController;
@@ -157,6 +158,10 @@ Route::middleware(['auth', 'panel'])->group(function () {
 
         Route::get('configuraciones', [ConfiguracionController::class, 'edit'])->name('configuraciones.edit');
         Route::put('configuraciones', [ConfiguracionController::class, 'update'])->name('configuraciones.update');
+
+        Route::get('marca', [MarcaController::class, 'edit'])->name('marca.edit');
+        Route::get('marca/vista', [MarcaController::class, 'vista'])->middleware('throttle:120,1,vista-marca')->name('marca.vista');
+        Route::post('marca', [MarcaController::class, 'update'])->name('marca.update');
 
         Route::get('auditoria', [AuditoriaController::class, 'index'])->name('auditoria.index');
     });

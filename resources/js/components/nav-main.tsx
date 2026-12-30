@@ -33,8 +33,10 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
     return (
         <>
             {groups.map((group) => (
-                <SidebarGroup key={group.title} className="px-2 py-0">
-                    <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+                <SidebarGroup key={group.title} className="px-2 py-1">
+                    <SidebarGroupLabel className="text-[11px] font-semibold tracking-wider text-sidebar-foreground/60 uppercase">
+                        {group.title}
+                    </SidebarGroupLabel>
                     <SidebarMenu>
                         {group.items.map((item) => (
                             <SidebarMenuItem key={item.title}>
@@ -42,6 +44,7 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
                                     asChild
                                     isActive={activa(item)}
                                     tooltip={{ children: item.title }}
+                                    className="text-sidebar-foreground/85 data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:shadow-sm"
                                 >
                                     <Link href={item.href} prefetch>
                                         {item.icon && <item.icon />}

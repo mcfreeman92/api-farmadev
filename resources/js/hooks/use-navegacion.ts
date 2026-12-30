@@ -19,6 +19,7 @@ import {
     Megaphone,
     Package,
     PackageX,
+    Palette,
     Percent,
     Pill,
     Radio,
@@ -55,6 +56,7 @@ import { index as recursos } from '@/routes/recursos';
 import { carritos, enLinea, inactivos } from '@/routes/seguimiento';
 import { index as auditoria } from '@/routes/sistema/auditoria';
 import { edit as configuraciones } from '@/routes/sistema/configuraciones';
+import { edit as marca } from '@/routes/sistema/marca';
 import { index as roles } from '@/routes/sistema/roles';
 import { index as usuarios } from '@/routes/sistema/usuarios';
 import { index as vendedores } from '@/routes/vendedores';
@@ -286,6 +288,12 @@ export function useNavegacion(): NavGroup[] {
                     href: auditoria(),
                     icon: ScrollText,
                     permiso: 'auditoria.ver',
+                },
+                {
+                    title: 'Marca y colores',
+                    href: marca(),
+                    icon: Palette,
+                    permiso: 'configuraciones.ver',
                 },
                 {
                     title: 'Configuraciones',

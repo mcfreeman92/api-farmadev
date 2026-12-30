@@ -107,7 +107,8 @@ final class ArchivosController extends Controller
             }
         }
 
-        $usadas = [];
+        $logo = config('farmadev.marca.logo');
+        $usadas = is_string($logo) ? [$logo => true] : [];
 
         foreach (array_unique($columnas, SORT_REGULAR) as [$tabla, $columna]) {
             if (! Schema::hasColumn($tabla, $columna)) {
