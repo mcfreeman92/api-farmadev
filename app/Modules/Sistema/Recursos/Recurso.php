@@ -28,6 +28,15 @@ final class Recurso
     /** @var (Closure(Model): string)|null */
     public ?Closure $titulo = null;
 
+    /** Cambiarlo es solo de quien ve todas las sucursales. */
+    public bool $soloAlcanceGlobal = false;
+
+    /** @var (Closure(Model, array<string, list<int>>): array<string, list<int>>)|null Ajusta la fila y sus relaciones antes de guardar. */
+    public ?Closure $antesDeGuardar = null;
+
+    /** @var (Closure(Model): ?string)|null Si devuelve un texto, la fila no se borra y ese es el aviso. */
+    public ?Closure $enLugarDeEliminar = null;
+
     /**
      * @param  class-string<Model>  $modelo
      * @param  list<Campo>  $campos
@@ -70,6 +79,33 @@ final class Recurso
     {
         $this->porSucursal = true;
         $this->columnaSucursal = $columna;
+
+        return $this;
+    }
+
+    public function soloAlcanceGlobal(): self
+    {
+        $this->soloAlcanceGlobal = true;
+
+        return $this;
+    }
+
+    /**
+     * @param  Closure(Model, array<string, list<int>>): array<string, list<int>>  $ajuste
+     */
+    public function antesDeGuardar(Closure $ajuste): self
+    {
+        $this->antesDeGuardar = $ajuste;
+
+        return $this;
+    }
+
+    /**
+     * @param  Closure(Model): ?string  $alternativa
+     */
+    public function enLugarDeEliminar(Closure $alternativa): self
+    {
+        $this->enLugarDeEliminar = $alternativa;
 
         return $this;
     }

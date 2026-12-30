@@ -8,6 +8,7 @@ import {
     Bell,
     Boxes,
     Building2,
+    CalendarRange,
     ClipboardList,
     Coins,
     CreditCard,
@@ -33,6 +34,7 @@ import {
     Scale,
     ScrollText,
     Settings2,
+    Sparkles,
     Star,
     Tags,
     ShieldCheck,
@@ -55,7 +57,7 @@ import { index as facturacion } from '@/routes/facturacion';
 import { index as llaves } from '@/routes/integraciones/llaves';
 import { index as sap } from '@/routes/integraciones/sap';
 import { index as inventario } from '@/routes/inventario';
-import { canjes } from '@/routes/lealtad';
+import { canjes, resumen as resumenLealtad } from '@/routes/lealtad';
 import { index as notificaciones } from '@/routes/notificaciones';
 import { index as pagos } from '@/routes/pagos';
 import { index as pedidos } from '@/routes/pedidos';
@@ -241,6 +243,13 @@ export function useNavegacion(): NavGroup[] {
                     permiso: 'contenido.ver',
                 },
                 {
+                    title: 'Resumen de lealtad',
+                    href: resumenLealtad(),
+                    icon: Sparkles,
+                    permiso: 'lealtad.ver',
+                    soloGlobal: true,
+                },
+                {
                     title: 'Canjes de puntos',
                     href: canjes(),
                     icon: Gift,
@@ -262,6 +271,12 @@ export function useNavegacion(): NavGroup[] {
                     title: 'Reglas de puntos',
                     href: recursos('reglas-lealtad'),
                     icon: Boxes,
+                    permiso: 'lealtad.ver',
+                },
+                {
+                    title: 'Campañas de puntos',
+                    href: recursos('campanas-lealtad'),
+                    icon: CalendarRange,
                     permiso: 'lealtad.ver',
                 },
             ],
@@ -361,6 +376,10 @@ export function useNavegacion(): NavGroup[] {
         .map((grupo) => ({
             ...grupo,
             items: grupo.items.filter((item) => {
+                if (item.soloGlobal && !panel?.puedeElegirSucursal) {
+                    return false;
+                }
+
                 if (!item.permiso) {
                     return true;
                 }

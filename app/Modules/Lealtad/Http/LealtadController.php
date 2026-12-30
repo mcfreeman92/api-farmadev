@@ -11,15 +11,14 @@ use App\Modules\Catalogo\Producto;
 use App\Modules\Lealtad\Bolsa;
 use App\Modules\Lealtad\Canje;
 use App\Modules\Lealtad\EstadoCanje;
-use App\Modules\Lealtad\EstadoMovimiento;
 use App\Modules\Lealtad\Movimiento;
+use App\Modules\Lealtad\PedidoRevisado;
 use App\Modules\Lealtad\Premio;
 use App\Modules\Lealtad\PremioExistencia;
 use App\Modules\Lealtad\Servicios\Acumulacion;
 use App\Modules\Lealtad\Servicios\ErrorDeLealtad;
 use App\Modules\Lealtad\Servicios\Monedero;
 use App\Modules\Lealtad\TipoBolsa;
-use App\Modules\Lealtad\TipoMovimiento;
 use App\Modules\Pedidos\Pedido;
 use App\Support\Archivos;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,7 +34,7 @@ final class LealtadController extends Controller
 {
     private const SALDO_VACIO = ['available' => 0, 'pending' => 0, 'expiring' => 0, 'expiring_date' => null, 'used' => 0];
 
-    private const TIPOS = [
+    public const TIPOS = [
         'acumulacion' => 'Acumulación',
         'canje' => 'Canje',
         'reserva' => 'Reserva',
@@ -46,7 +45,7 @@ final class LealtadController extends Controller
         'reverso_devolucion' => 'Reverso por devolución',
     ];
 
-    private const ESTADOS = [
+    public const ESTADOS = [
         'pendiente' => 'Pendiente',
         'acreditado' => 'Acreditado',
         'aplicado' => 'Aplicado',
@@ -74,7 +73,8 @@ final class LealtadController extends Controller
             ->sortBy(fn (Bolsa $b) => ($b->tipo === TipoBolsa::General ? '0' : '1').$b->nombre)
             ->map(fn (Bolsa $b) => [
                 'id' => $b->id,
-                'type' => $b->tipo->value,
+                // Luin la llama "lab" y así la distinguen los fronts.
+                'type' => $b->tipo === TipoBolsa::General ? 'general' : 'lab',
                 'name' => $b->nombre,
                 'laboratorio_id' => $b->laboratorio_id,
                 'description' => $b->descripcion,
@@ -277,7 +277,7 @@ final class LealtadController extends Controller
                 'campaign' => $m->campana->nombre ?? null,
                 'expires_at' => $m->vence_el?->toDateString(),
             ])->values(),
-            'processed' => $filas->contains(fn (Movimiento $m) => $m->tipo === TipoMovimiento::Acumulacion && $m->estado !== EstadoMovimiento::Cancelado),
+            'processed' => PedidoRevisado::query()->where('pedido_id', $pedido->id)->exists(),
         ]);
     }
 
@@ -287,10 +287,6 @@ final class LealtadController extends Controller
     private function canje(Canje $canje): array
     {
         $canje->loadMissing(['premio', 'bolsa']);
-        $estados = [
-            'solicitado' => 'Solicitado', 'aprobado' => 'Aprobado', 'en_preparacion' => 'En preparación',
-            'entregado' => 'Entregado', 'cancelado' => 'Cancelado', 'rechazado' => 'Rechazado',
-        ];
 
         return [
             'id' => $canje->id,
@@ -301,7 +297,7 @@ final class LealtadController extends Controller
             'wallet_id' => $canje->bolsa_id,
             'wallet' => $canje->bolsa->nombre ?? null,
             'points' => $canje->puntos,
-            'status' => $estados[$canje->estado->value],
+            'status' => $canje->estado->nombre(),
             'delivery' => $canje->premio->entrega ?? null,
         ];
     }

@@ -30,6 +30,8 @@ final class Monedero
         'rechazado' => [],
     ];
 
+    public function __construct(private readonly AvisosDeCanje $avisos) {}
+
     /**
      * @return array<int, array{available: int, pending: int, expiring: int, expiring_date: ?string, used: int}> por bolsa
      */
@@ -68,13 +70,32 @@ final class Monedero
     }
 
     /**
+     * Puntos disponibles de varios clientes, sumando todas sus bolsas. Es un
+     * dato informativo: cada premio se paga solo con los de su bolsa.
+     *
+     * @param  array<int, int>  $usuarios
+     * @return array<int, int> por usuario
+     */
+    public function disponiblesDe(array $usuarios): array
+    {
+        return Movimiento::query()
+            ->whereIn('user_id', $usuarios)
+            ->whereIn('estado', [EstadoMovimiento::Acreditado, EstadoMovimiento::Aplicado])
+            ->groupBy('user_id')
+            ->select('user_id', DB::raw('SUM(puntos) as total'))
+            ->pluck('total', 'user_id')
+            ->map(fn ($total) => (int) $total)
+            ->all();
+    }
+
+    /**
      * Pide un canje: aparta los puntos y una pieza de la sucursal del cliente.
      *
      * @throws ErrorDeLealtad
      */
     public function canjear(User $cliente, Premio $premio): Canje
     {
-        return DB::transaction(function () use ($cliente, $premio) {
+        $canje = DB::transaction(function () use ($cliente, $premio) {
             $premio = Premio::query()->with('bolsa')->lockForUpdate()->findOrFail($premio->id);
             $bolsa = $premio->bolsa;
             $hoy = now()->toDateString();
@@ -151,6 +172,10 @@ final class Monedero
 
             return $canje->fresh(['premio', 'bolsa']) ?? $canje;
         });
+
+        $this->avisos->pedido($canje);
+
+        return $canje;
     }
 
     /**
@@ -158,12 +183,12 @@ final class Monedero
      */
     public function cambiarEstado(Canje $canje, EstadoCanje $nuevo, ?User $quien = null, ?string $notas = null): Canje
     {
-        return DB::transaction(function () use ($canje, $nuevo, $quien, $notas) {
+        $canje = DB::transaction(function () use ($canje, $nuevo, $quien, $notas) {
             $canje = Canje::query()->lockForUpdate()->findOrFail($canje->id);
             $anterior = $canje->estado;
 
             if (! in_array($nuevo->value, self::FLUJO[$anterior->value], true)) {
-                throw new ErrorDeLealtad("No se puede pasar de {$anterior->value} a {$nuevo->value}.");
+                throw new ErrorDeLealtad("No se puede pasar de {$anterior->nombre()} a {$nuevo->nombre()}.");
             }
 
             $existencia = PremioExistencia::query()
@@ -190,7 +215,7 @@ final class Monedero
                         'puntos' => $canje->puntos,
                         'canje_id' => $canje->id,
                         'movimiento_origen_id' => $reserva->id,
-                        'notas' => "Canje {$canje->folio} {$nuevo->value}",
+                        'notas' => "Canje {$canje->folio} {$nuevo->nombre()}",
                     ]);
                 }
 
@@ -208,9 +233,16 @@ final class Monedero
 
             return $canje->fresh(['premio', 'bolsa']) ?? $canje;
         });
+
+        $this->avisos->cambio($canje, $quien, $notas);
+
+        return $canje;
     }
 
     /**
+     * Suma o quita puntos a mano. Quitar más de los que hay deja el saldo en
+     * negativo (como en Luin): sirve para corregir puntos ya gastados.
+     *
      * @throws ErrorDeLealtad
      */
     public function ajustar(User $cliente, Bolsa $bolsa, int $puntos, string $motivo, ?User $quien = null, ?int $diasVigencia = null): Movimiento
@@ -236,10 +268,6 @@ final class Monedero
                     'vence_el' => $diasVigencia === null ? null : now()->addDays($diasVigencia)->toDateString(),
                 ];
             } else {
-                if ($this->disponible($cliente->id, $bolsa->id) < -$puntos) {
-                    throw new ErrorDeLealtad('El cliente no tiene esos puntos disponibles.');
-                }
-
                 $datos += ['estado' => EstadoMovimiento::Aplicado, 'asignaciones' => $this->consumir($cliente->id, $bolsa->id, -$puntos)];
             }
 

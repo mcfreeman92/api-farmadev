@@ -29,18 +29,19 @@ El seeder crea un catálogo de ejemplo (productos, precios por sucursal, promoci
 
 ## Comandos útiles
 
-| Comando                          | Para qué                                                                              |
-| -------------------------------- | ------------------------------------------------------------------------------------- |
-| `composer test`                  | Estilo (Pint), tipos (Larastan) y pruebas (Pest)                                      |
-| `composer ci:check`              | Lo mismo que corre el CI, incluido el panel                                           |
-| `composer lint`                  | Corrige el estilo de PHP                                                              |
-| `npm run check:fix`              | Corrige el estilo y lint del panel                                                    |
-| `php artisan farmadev:instalar`  | Prepara una instalación nueva y su primer administrador                               |
-| `php artisan farmadev:permisos`  | Crea los permisos de módulos nuevos (corre en cada despliegue)                        |
-| `php artisan farmadev:catalogos` | Carga los catálogos base, como los estados de pago y envío (corre en cada despliegue) |
-| `php artisan carritos:vaciar`    | Vacía los carritos de todos los clientes                                              |
-| `php artisan lealtad:vencer`     | Vence los puntos con fecha pasada (corre solo cada noche)                             |
-| `php artisan sap:sincronizar`    | Importa de SAP con las equivalencias del panel (`--ahora` para no usar la cola)       |
+| Comando                                            | Para qué                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `composer test`                                    | Estilo (Pint), tipos (Larastan) y pruebas (Pest)                                      |
+| `composer ci:check`                                | Lo mismo que corre el CI, incluido el panel                                           |
+| `composer lint`                                    | Corrige el estilo de PHP                                                              |
+| `npm run check:fix`                                | Corrige el estilo y lint del panel                                                    |
+| `php artisan farmadev:instalar`                    | Prepara una instalación nueva y su primer administrador                               |
+| `php artisan farmadev:permisos`                    | Crea los permisos de módulos nuevos (corre en cada despliegue)                        |
+| `php artisan farmadev:catalogos`                   | Carga los catálogos base, como los estados de pago y envío (corre en cada despliegue) |
+| `php artisan carritos:vaciar`                      | Vacía los carritos de todos los clientes                                              |
+| `php artisan lealtad:historico --desde=AAAA-MM-DD` | Da puntos a pedidos anteriores a encender lealtad (`--simular` solo los cuenta)       |
+| `php artisan lealtad:vencer`                       | Vence los puntos con fecha pasada (corre solo cada noche)                             |
+| `php artisan sap:sincronizar`                      | Importa de SAP con las equivalencias del panel (`--ahora` para no usar la cola)       |
 
 ## Seguridad
 

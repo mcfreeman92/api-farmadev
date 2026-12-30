@@ -46,7 +46,7 @@ final class RecursosController extends Controller
 
         if ($request->boolean('exportar')) {
             Gate::authorize($definicion->permiso('exportar'));
-            $todas = array_values(array_filter($definicion->campos, fn (Campo $c) => ! in_array($c->tipo, ['imagen', 'varios'], true)));
+            $todas = array_values(array_filter($definicion->campos, fn (Campo $c) => ! in_array($c->tipo, ['imagen', 'varios', 'buscador'], true)));
 
             return ExportarExcel::descargar($definicion->clave, ['Id', ...array_map(fn (Campo $c) => $c->etiqueta, $todas)], $consulta, fn (Model $fila) => [
                 (int) $fila->getKey(), ...array_map(fn (Campo $c) => $this->mostrar($c, $fila), $todas),
@@ -70,9 +70,9 @@ final class RecursosController extends Controller
             'filas' => $pagina,
             'filtros' => ['q' => $q],
             'puede' => [
-                'crear' => $usuario->can($definicion->permiso('crear')),
-                'editar' => $usuario->can($definicion->permiso('editar')),
-                'eliminar' => $usuario->can($definicion->permiso('eliminar')),
+                'crear' => $this->puedeCambiar($definicion, $usuario, 'crear'),
+                'editar' => $this->puedeCambiar($definicion, $usuario, 'editar'),
+                'eliminar' => $this->puedeCambiar($definicion, $usuario, 'eliminar'),
                 'exportar' => $usuario->can($definicion->permiso('exportar')),
             ],
         ]);
@@ -101,7 +101,7 @@ final class RecursosController extends Controller
     {
         $definicion = $this->recurso($recurso, 'ver');
 
-        return $this->formulario($definicion, $this->buscarFila($definicion, $this->usuario($request), $id), $this->usuario($request)->can($definicion->permiso('editar')));
+        return $this->formulario($definicion, $this->buscarFila($definicion, $this->usuario($request), $id), $this->puedeCambiar($definicion, $this->usuario($request), 'editar'));
     }
 
     public function update(Request $request, string $recurso, string $id): RedirectResponse
@@ -122,6 +122,14 @@ final class RecursosController extends Controller
         $fila = $this->buscarFila($definicion, $this->usuario($request), $id);
         abort_if($definicion->porSucursal && $definicion->columnaSucursal === 'id' && ! $this->usuario($request)->tieneAlcanceGlobal(), 403);
         $this->asegurarPropia($definicion, $this->usuario($request), $fila);
+
+        $alternativa = $definicion->enLugarDeEliminar === null ? null : ($definicion->enLugarDeEliminar)($fila);
+
+        if ($alternativa !== null) {
+            $this->aviso($alternativa, 'warning');
+
+            return back();
+        }
 
         try {
             $fila->delete();
@@ -151,8 +159,14 @@ final class RecursosController extends Controller
         $definicion = $this->catalogo->buscar($clave);
         abort_if($definicion === null || ! $definicion->modulo->activo(), 404);
         Gate::authorize($definicion->permiso($accion));
+        abort_if($accion !== 'ver' && $definicion->soloAlcanceGlobal && request()->user()?->tieneAlcanceGlobal() !== true, 403);
 
         return $definicion;
+    }
+
+    private function puedeCambiar(Recurso $definicion, User $usuario, string $accion): bool
+    {
+        return $usuario->can($definicion->permiso($accion)) && (! $definicion->soloAlcanceGlobal || $usuario->tieneAlcanceGlobal());
     }
 
     /**
@@ -215,7 +229,7 @@ final class RecursosController extends Controller
 
             match ($campo->tipo) {
                 'imagen' => $valor instanceof UploadedFile ? $archivos[$campo->nombre] = $valor : null,
-                'varios' => $relaciones[$campo->nombre] = array_map('intval', (array) $valor),
+                'varios', 'buscador' => $relaciones[$campo->nombre] = array_values(array_map('intval', (array) $valor)),
                 'casilla' => $fila->setAttribute($campo->nombre, (bool) $valor),
                 default => $fila->setAttribute($campo->nombre, $valor === null || $valor === '' ? $campo->porDefecto : $valor),
             };
@@ -223,6 +237,10 @@ final class RecursosController extends Controller
 
         if ($definicion->porSucursal && $definicion->columnaSucursal !== 'id' && ! $usuario->tieneAlcanceGlobal()) {
             $fila->setAttribute($definicion->columnaSucursal, $usuario->sucursal_id);
+        }
+
+        if ($definicion->antesDeGuardar !== null) {
+            $relaciones = ($definicion->antesDeGuardar)($fila, $relaciones);
         }
 
         foreach ($archivos as $nombre => $archivo) {
@@ -270,6 +288,11 @@ final class RecursosController extends Controller
             if ($campo->tipo === 'varios') {
                 $reglas[$campo->nombre.'.*'] = ['integer', 'in:'.implode(',', array_column($campo->listaDeOpciones(), 'valor'))];
             }
+
+            if ($campo->tipo === 'buscador') {
+                $reglas[$campo->nombre][] = 'max:2000';
+                $reglas[$campo->nombre.'.*'] = ['integer', 'exists:'.$campo->tabla.',id'];
+            }
         }
 
         return $reglas;
@@ -279,7 +302,7 @@ final class RecursosController extends Controller
     {
         return match ($campo->tipo) {
             'casilla' => (bool) $campo->porDefecto,
-            'varios' => [],
+            'varios', 'buscador' => [],
             'imagen' => null,
             default => $campo->porDefecto === null ? '' : (string) $campo->porDefecto,
         };
@@ -287,12 +310,13 @@ final class RecursosController extends Controller
 
     private function valorDeFormulario(Campo $campo, Model $fila): mixed
     {
-        $valor = $campo->tipo === 'varios' ? null : $fila->getAttribute($campo->nombre);
+        $valor = in_array($campo->tipo, ['varios', 'buscador'], true) ? null : $fila->getAttribute($campo->nombre);
 
         return match ($campo->tipo) {
             'casilla' => (bool) $valor,
             'imagen' => Archivos::url(is_string($valor) ? $valor : null),
             'varios' => $fila->{$campo->nombre}()->pluck($fila->{$campo->nombre}()->getRelated()->getTable().'.id')->map(fn ($id) => (string) $id)->values()->all(),
+            'buscador' => $fila->{$campo->nombre}()->get()->map(fn (Model $m) => ['id' => $m->getKey(), 'nombre' => $m->getAttribute('nombre'), 'detalle' => $m->getAttribute('sku')])->values()->all(),
             'fecha' => $valor instanceof Carbon ? $valor->toDateString() : (string) ($valor ?? ''),
             'fechahora' => $valor instanceof Carbon ? $valor->format('Y-m-d\TH:i') : (string) ($valor ?? ''),
             default => $valor instanceof \BackedEnum ? (string) $valor->value : (string) ($valor ?? ''),

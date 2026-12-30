@@ -6,10 +6,14 @@ use App\Modules\Lealtad\AlcanceRegla;
 use App\Modules\Lealtad\Bolsa;
 use App\Modules\Lealtad\EstadoMovimiento;
 use App\Modules\Lealtad\Movimiento;
+use App\Modules\Lealtad\PedidoRevisado;
 use App\Modules\Lealtad\Regla;
 use App\Modules\Lealtad\TipoBolsa;
 use App\Modules\Lealtad\TipoMovimiento;
 use App\Modules\Modulo;
+use App\Modules\Pagos\EstadoTransaccion;
+use App\Modules\Pagos\Pago;
+use App\Modules\Pedidos\EstadoPago;
 use App\Modules\Pedidos\Pedido;
 use App\Modules\Pedidos\PedidoLinea;
 use Illuminate\Support\Collection;
@@ -92,6 +96,10 @@ final class Acumulacion
      */
     public function registrarPedido(Pedido $pedido): void
     {
+        if (! Modulo::Lealtad->activo()) {
+            return;
+        }
+
         DB::transaction(function () use ($pedido) {
             $existentes = Movimiento::query()
                 ->where('pedido_id', $pedido->id)
@@ -105,6 +113,11 @@ final class Acumulacion
                     ->filter(fn (Movimiento $m) => $m->estado === EstadoMovimiento::Cancelado)
                     ->each(fn (Movimiento $m) => $m->forceFill(['estado' => EstadoMovimiento::Pendiente, 'restantes' => 0])->save());
 
+                return;
+            }
+
+            // Ya se revisó y no dio puntos: no se recalcula con las reglas de hoy.
+            if (! PedidoRevisado::query()->firstOrCreate(['pedido_id' => $pedido->id], ['registrado_en' => now()])->wasRecentlyCreated) {
                 return;
             }
 
@@ -150,8 +163,43 @@ final class Acumulacion
                 ]);
             }
 
+            PedidoRevisado::query()->where('pedido_id', $pedido->id)->update(['requiere_revision' => false]);
+
             return $pendientes->count();
         });
+    }
+
+    /**
+     * Pedido anterior a lealtad: lo registra y aplica su estado de pago de
+     * hoy. Uno pagado sin un cobro aprobado queda por revisar, salvo que se
+     * pida confiar en él.
+     *
+     * @return 'pendiente'|'acreditado'|'cancelado'|'revision'
+     */
+    public function registrarHistorico(Pedido $pedido, bool $confiar = false): string
+    {
+        $this->registrarPedido($pedido);
+        $estado = $pedido->estadoPago->clave ?? EstadoPago::PENDIENTE;
+
+        if (in_array($estado, ['rechazado', 'cancelado', 'reembolsado'], true)) {
+            $this->cancelarPedido($pedido);
+
+            return 'cancelado';
+        }
+
+        if ($estado !== EstadoPago::PAGADO) {
+            return 'pendiente';
+        }
+
+        if ($confiar || Pago::query()->where('pedido_id', $pedido->id)->where('estado', EstadoTransaccion::Aprobado)->exists()) {
+            $this->acreditarPedido($pedido);
+
+            return 'acreditado';
+        }
+
+        PedidoRevisado::query()->where('pedido_id', $pedido->id)->update(['requiere_revision' => true]);
+
+        return 'revision';
     }
 
     /**
@@ -188,6 +236,8 @@ final class Acumulacion
                     $cuenta++;
                 }
             }
+
+            PedidoRevisado::query()->where('pedido_id', $pedido->id)->update(['requiere_revision' => false]);
 
             return $cuenta;
         });

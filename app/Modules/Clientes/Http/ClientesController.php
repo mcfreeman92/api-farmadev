@@ -9,6 +9,8 @@ use App\Modules\Clientes\EstadoCliente;
 use App\Modules\Clientes\Notificaciones\CuentaRevisada;
 use App\Modules\Clientes\Ruta;
 use App\Modules\Lealtad\Bolsa;
+use App\Modules\Lealtad\Http\LealtadController;
+use App\Modules\Lealtad\Movimiento;
 use App\Modules\Lealtad\Servicios\Monedero;
 use App\Modules\Modulo;
 use App\Modules\Pedidos\Pedido;
@@ -88,8 +90,13 @@ final class ClientesController extends Controller
             ]);
         }
 
+        $pagina = $consulta->paginate(25)->withQueryString();
+        $conPuntos = Modulo::Lealtad->activo() && $usuario->can('lealtad.ver');
+        $puntos = $conPuntos ? app(Monedero::class)->disponiblesDe(array_map(fn (User $u) => $u->id, $pagina->items())) : [];
+
         return Inertia::render('clientes/index', [
-            'clientes' => $consulta->paginate(25)->withQueryString()->through(fn (User $u) => [
+            'clientes' => $pagina->through(fn (User $u) => [
+                'puntos' => $conPuntos ? $puntos[$u->id] ?? 0 : null,
                 'id' => $u->id,
                 'nombre' => trim($u->name.' '.($u->cliente->apellidos ?? '')),
                 'correo' => $u->email,
@@ -166,7 +173,7 @@ final class ClientesController extends Controller
     }
 
     /**
-     * @return array{bolsas: list<array{id: int, nombre: string, disponibles: int, pendientes: int}>, puedeAjustar: bool}|null
+     * @return array{bolsas: list<array{id: int, nombre: string, disponibles: int, pendientes: int}>, movimientos: list<array<string, mixed>>, puedeAjustar: bool}|null
      */
     private function lealtad(User $cliente, User $usuario): ?array
     {
@@ -184,7 +191,20 @@ final class ClientesController extends Controller
                     'disponibles' => (int) ($saldos[$b->id]['available'] ?? 0),
                     'pendientes' => (int) ($saldos[$b->id]['pending'] ?? 0),
                 ])->all()),
-            'puedeAjustar' => $usuario->can('lealtad.editar'),
+            'movimientos' => array_values(Movimiento::query()->where('user_id', $cliente->id)->with(['bolsa:id,nombre', 'campana:id,nombre'])->latest('id')->limit(30)->get()
+                ->map(fn (Movimiento $m) => [
+                    'id' => $m->id,
+                    'fecha' => $m->created_at?->toIso8601String(),
+                    'bolsa' => $m->bolsa->nombre,
+                    'tipo' => LealtadController::TIPOS[$m->tipo->value],
+                    'estado' => LealtadController::ESTADOS[$m->estado->value],
+                    'puntos' => $m->puntos,
+                    'pedido_id' => $m->pedido_id,
+                    'campana' => $m->campana?->nombre,
+                    'notas' => $m->notas,
+                    'vence' => $m->vence_el?->toDateString(),
+                ])->all()),
+            'puedeAjustar' => $usuario->can('lealtad.editar') && $usuario->tieneAlcanceGlobal(),
         ];
     }
 

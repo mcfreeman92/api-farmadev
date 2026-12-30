@@ -58,6 +58,8 @@ final class RolesSugeridos
                 Acceso::PANEL,
                 ...$todo(Modulo::Clientes, Modulo::Pedidos, Modulo::Facturacion, Modulo::Inventario),
                 ...$ver(Modulo::Catalogo, Modulo::Precios, Modulo::Lealtad, Modulo::Reportes, Modulo::Usuarios),
+                // Con alcance de sucursal solo prepara y entrega los canjes de la suya.
+                Modulo::Lealtad->permiso(Accion::Editar),
             ]],
             'Vendedor' => [Alcance::Sucursal, [Acceso::PANEL, Acceso::OPERAR_COMO_CLIENTE, ...$ver(Modulo::Clientes, Modulo::Pedidos, Modulo::Catalogo)]],
         ];

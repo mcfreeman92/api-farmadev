@@ -32,6 +32,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['bolsa_id', 'nombre', 'categoria', 'descripcion', 'imagen', 'puntos', 'sku', 'limite_por_cliente', 'costo_unitario', 'vigente_hasta', 'entrega', 'activo'])]
 class Premio extends Model
 {
+    public const CATEGORIAS = ['Descuento', 'Equipo médico', 'Promocional'];
+
     /**
      * @return array<string, string>
      */

@@ -267,7 +267,7 @@ class DemoSeeder extends Seeder
 
     private function lealtad(Laboratorio $laboratorio): void
     {
-        $general = Bolsa::firstOrCreate(['nombre' => 'Puntos Farmadev'], ['tipo' => 'general']);
+        $general = Bolsa::firstOrCreate(['tipo' => 'general'], ['nombre' => 'Puntos Farmadev']);
         Bolsa::firstOrCreate(['nombre' => "Puntos {$laboratorio->nombre}"], ['tipo' => 'laboratorio', 'laboratorio_id' => $laboratorio->id]);
 
         Regla::firstOrCreate(['nombre' => '1 punto por cada $100'], [

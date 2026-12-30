@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -51,7 +52,7 @@ export default function ExistenciasPremio({
                     </Link>
                     <Heading
                         title={`Existencias de ${premio.nombre}`}
-                        description="Sin existencia en su sucursal, el cliente ve el premio pero no lo puede canjear. Apartados son los de canjes en curso."
+                        description="Con 0, el cliente ve el premio pero no lo puede canjear. Vacío, su sucursal no participa y no lo ve. Apartados son los de canjes en curso."
                     />
                 </div>
                 <fieldset disabled={!puedeEditar}>
@@ -92,6 +93,16 @@ export default function ExistenciasPremio({
                                                                 : f,
                                                     ),
                                                 )
+                                            }
+                                        />
+                                        <InputError
+                                            message={
+                                                (
+                                                    form.errors as Record<
+                                                        string,
+                                                        string
+                                                    >
+                                                )[`filas.${i}.existencia`]
                                             }
                                         />
                                     </TableCell>
