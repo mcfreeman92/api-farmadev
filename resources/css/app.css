@@ -7,7 +7,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
+/* inline: cada utilidad lee la variable donde se usa, así la vista previa de Marca puede cambiarla en su pedazo de página. */
+@theme inline {
     --font-sans:
         'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
@@ -85,4 +86,14 @@
     body {
         @apply bg-background text-foreground;
     }
+}
+
+[data-slot='sidebar-content'] {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(
+            in oklab,
+            var(--sidebar-foreground) 30%,
+            transparent
+        )
+        transparent;
 }
