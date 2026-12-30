@@ -154,8 +154,8 @@ Cambios a propósito, por seguridad o por las reglas de negocio confirmadas:
   Pendiente (no se da por rechazado).
 - **Editar o cancelar pedidos** (`PUT`/`DELETE compra/{id}`): responden 403;
   los cambios de estado los hace la pasarela o el panel.
-- **Webhooks**: OpenPay con usuario y contraseña (`OPENPAY_WEBHOOK_*`) y
-  PayPal con su firma (`PAYPAL_WEBHOOK_ID`). En los dos casos se vuelve a
+- **Webhooks**: OpenPay con usuario y contraseña (panel, Pagos) y
+  PayPal con su firma (ID del webhook en Pagos). En los dos casos se vuelve a
   consultar el cargo con la pasarela antes de cambiar el pedido, y cada aviso
   se procesa una sola vez.
 - **PDF**: `compra-pdf/{id}` solo da los pedidos del propio cliente. El

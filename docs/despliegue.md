@@ -30,15 +30,13 @@ Cada cliente tiene su propia instalación: su servidor (o su sitio), su base de 
     - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...`
     - `APP_KEY`: genera uno con `php artisan key:generate --show` y pégalo.
     - `DB_*`, `MAIL_*`, `SESSION_SECURE_COOKIE=true`.
-    - `FARMADEV_MARCA`, `FARMADEV_MODULOS` y `FARMADEV_PASARELAS` según el cliente.
+    - `FARMADEV_MARCA` y `FARMADEV_MODULOS` según el cliente.
     - `FARMADEV_API_LEGADO_VARIANTE`: `estandar` o `dimefa`, según el front que ya usa el cliente.
     - `FARMADEV_URL_RESTABLECER`: la página del front donde el cliente elige su contraseña nueva.
     - `GOOGLE_CLIENT_ID` solo si el front tiene inicio de sesión con Google.
-    - Pasarelas, solo las que use el cliente: `PAYPAL_*` y `OPENPAY_*` (llaves de producción, `PAYPAL_MODO=live`, `OPENPAY_SANDBOX=false`), y para transferencia `FARMADEV_TRANSFERENCIA_*`.
-    - Webhooks: en PayPal da de alta `https://<dominio>/api/callback-paypal` con los eventos `CHECKOUT.ORDER.APPROVED` y `PAYMENT.CAPTURE.*` y copia su ID en `PAYPAL_WEBHOOK_ID`. En OpenPay da de alta `https://<dominio>/api/webhook/openpay` con un usuario y contraseña largos y ponlos en `OPENPAY_WEBHOOK_USUARIO` y `OPENPAY_WEBHOOK_CONTRASENA`.
     - Front nuevo (API v2): `FARMADEV_V2_URL_PAGO_TERMINADO` y `FARMADEV_V2_URL_PAGO_CANCELADO`, las páginas a las que vuelve el cliente después de PayPal o 3D Secure.
     - SAP Business One, si aplica: `SAP_URL` (termina en `/b1s/v1`), `SAP_BASE_DATOS`, `SAP_USUARIO`, `SAP_CONTRASENA`, `SAP_LISTA_PRECIOS` y `SAP_CADA_MINUTOS`. La verificación TLS nunca se apaga; si el servidor de SAP usa un certificado propio, pon la ruta de su CA en `SAP_CA`. Liga cada sucursal con su almacén en el campo "código de almacén".
-    - Todas las llaves van solo aquí, nunca en el repositorio.
+    - Estas llaves van solo aquí, nunca en el repositorio. Las de pago no van en el `.env` (paso 7).
 3. Corre el primer despliegue: `deploy/deploy.sh main` (el script vive en el repo; la primera vez cópialo al servidor o clona el repo aparte).
 4. Prepara la instalación y el primer administrador:
     ```bash
@@ -52,8 +50,12 @@ Cada cliente tiene su propia instalación: su servidor (o su sitio), su base de 
     ```
 6. Si la instalación usa tiempo real, llena `REVERB_*` con valores propios (`php artisan reverb:install` los genera) y pon `BROADCAST_CONNECTION=reverb`. Como `VITE_REVERB_*` se leen al compilar, despliega de nuevo después de cambiarlos.
 
-7. Asistente de IA (opcional): en el panel, Asistente IA, el administrador elige proveedor, modelo y carga su propia llave. Se guarda cifrada con la `APP_KEY`: si algún día cambias la `APP_KEY`, vuelve a cargar la llave. Cada pregunta se cobra en la cuenta del proveedor del cliente.
-8. Respaldos: además de la base de datos, respalda `shared/storage/app` (las facturas subidas en la bandeja de facturación van en el disco privado y las imágenes de la tienda en `public`).
+7. Formas de pago: en el panel, Pagos, el administrador carga las credenciales de PayPal, OpenPay y la cuenta para transferencias, elige pruebas o producción, prueba la conexión y enciende las que ofrece la tienda. Se guardan cifradas con la `APP_KEY`; si algún día la cambias, pon la anterior en `APP_PREVIOUS_KEYS` o vuelve a cargarlas. Webhooks:
+    - PayPal: da de alta la dirección que muestra la pantalla con los eventos `CHECKOUT.ORDER.APPROVED` y `PAYMENT.CAPTURE.*` y copia su ID en Pagos.
+    - OpenPay: da de alta la dirección que muestra la pantalla con un usuario y contraseña largos, y escribe los mismos en Pagos.
+    - Si la instalación ya tenía `PAYPAL_*`, `OPENPAY_*` o `FARMADEV_TRANSFERENCIA_*` en el `.env`, esos valores ya no se leen: cárgalos en Pagos y bórralos del `.env`.
+8. Asistente de IA (opcional): en el panel, Asistente IA, el administrador elige proveedor, modelo y carga su propia llave. Se guarda cifrada con la `APP_KEY`: si algún día cambias la `APP_KEY`, vuelve a cargar la llave. Cada pregunta se cobra en la cuenta del proveedor del cliente.
+9. Respaldos: además de la base de datos, respalda `shared/storage/app` (las facturas subidas en la bandeja de facturación van en el disco privado y las imágenes de la tienda en `public`).
 
 ## Actualizar
 

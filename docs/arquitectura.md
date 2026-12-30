@@ -47,6 +47,7 @@ Reglas que se cuidan en el servidor:
 
 - **Crear un pedido** pasa siempre por `Pedidos\Crear\RevisarPedido` (precio en la sucursal, existencia, venta máxima diaria, compra mínima, direcciones del cliente) y `CrearPedido` (una transacción, totales guardados por línea, idempotencia por clave). La API legado, la v2 y el panel usan las mismas dos clases.
 - **El estado de pago** nace en Pendiente y solo lo cambia `Pagos\RegistrarPago`, que llaman las pasarelas (al volver el cliente, por su webhook verificado) o el panel. Un pago aprobado marca Pagado solo si cubre el total; un aviso viejo no regresa un pago aprobado.
+- **Credenciales de pago**: se cargan en el panel (Pagos) y `Pagos\Configuracion\CredencialesDePasarelas` las guarda cifradas y las pone en `config()` al arrancar y antes de cada trabajo de la cola. Los campos de cada forma de pago se declaran en `Pagos\Pasarela`: para sumar otra se agrega ahí y se escribe su cliente.
 - **Eventos**: `PedidoCreado`, `PedidoPagado` y `PagoRevertido` disparan los puntos de lealtad (pendientes al crear, acreditados al pagar, cancelados si se rechaza) y los avisos por campana y correo.
 - **Correos**: van por la cola. `Sistema\Correos\ControlDeCorreos` registra cada envío y suspende un tipo de correo tras tres fallos seguidos.
 - **SAP Business One** (opcional): `Integraciones\Sap` trae artículos, precio de una lista y existencia por almacén en un trabajo de cola. Las credenciales van en el `.env` y la verificación TLS nunca se apaga.

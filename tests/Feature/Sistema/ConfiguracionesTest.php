@@ -16,7 +16,6 @@ function datosConfiguracion(array $cambios = []): array
         'correo_remitente_direccion' => 'avisos@example.com',
         'correo_remitente_nombre' => 'Farmacia Central',
         'modulos' => ['catalogo', 'pedidos', 'pagos'],
-        'pasarelas' => ['paypal'],
         'precios_incluyen_iva' => false,
         'marca_telefono' => '5555555555',
         'marca_whatsapp' => null,
@@ -37,6 +36,10 @@ it('guarda la configuración y la aplica sin tocar el .env', function () {
         ->and(config('mail.from.address'))->toBe('avisos@example.com')
         ->and(config('farmadev.modulos'))->toBe(['catalogo', 'pedidos', 'pagos'])
         ->and(config('farmadev.precios.incluyen_iva'))->toBeFalse()
+        ->and(config('farmadev.marca.telefono'))->toBe('5555555555')
+        ->and(config('farmadev.marca.direccion'))->toBe('Av. Siempre Viva 1')
+        ->and(config('farmadev.pedidos.monto_minimo'))->toEqual(1500)
+        ->and(config('farmadev.api_legado.variante'))->toBe('dimefa')
         ->and(Ajuste::where('clave', 'marca_nombre')->sole()->valor)->toBe('Farmacia Central');
 
     // Un arranque nuevo lee lo guardado.
@@ -54,14 +57,13 @@ it('guarda todos los módulos encendidos como "todos"', function () {
     expect(config('farmadev.modulos'))->toBeNull();
 });
 
-it('valida zona horaria, correos y pasarelas', function () {
+it('valida zona horaria y correos', function () {
     $admin = User::factory()->administrador()->create();
 
     $this->actingAs($admin)->put(route('sistema.configuraciones.update'), datosConfiguracion([
         'zona_horaria' => 'Marte/Olympus',
         'correo_remitente_direccion' => 'no-es-correo',
-        'pasarelas' => ['bitcoin'],
-    ]))->assertSessionHasErrors(['zona_horaria', 'correo_remitente_direccion', 'pasarelas.0']);
+    ]))->assertSessionHasErrors(['zona_horaria', 'correo_remitente_direccion']);
 });
 
 it('deja ver sin editar a quien solo tiene configuraciones.ver', function () {

@@ -8,7 +8,7 @@
 | Cada cliente tiene su propia instalación. Estos valores salen del .env y
 | la pantalla de Configuraciones del panel puede sobrescribir los que se
 | marcan como editables (ver App\Modules\Sistema\Configuracion\Ajustes).
-| Las credenciales nunca se guardan aquí: solo en variables de entorno.
+| Las credenciales de pago se cargan en el panel y se guardan cifradas.
 |
 */
 
@@ -34,15 +34,10 @@ return [
         ? null
         : $lista(env('FARMADEV_MODULOS')),
 
-    // Pasarelas de pago ofrecidas en esta instalación (paypal, openpay, transferencia).
-    'pasarelas' => $lista(env('FARMADEV_PASARELAS', '')),
-
-    // Datos que ve el cliente para pagar por transferencia.
-    'transferencia' => [
-        'banco' => env('FARMADEV_TRANSFERENCIA_BANCO'),
-        'beneficiario' => env('FARMADEV_TRANSFERENCIA_BENEFICIARIO'),
-        'clabe' => env('FARMADEV_TRANSFERENCIA_CLABE'),
-    ],
+    // Formas de pago encendidas y datos para transferencia. Se cargan en el
+    // panel (Pagos); CredencialesDePasarelas los pone aquí al arrancar.
+    'pasarelas' => [],
+    'transferencia' => ['banco' => null, 'beneficiario' => null, 'clabe' => null],
 
     // URLs del front nuevo a las que vuelve el cliente después de pagar (API v2).
     'api_v2' => [

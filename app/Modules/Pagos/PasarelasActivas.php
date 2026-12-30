@@ -3,7 +3,7 @@
 namespace App\Modules\Pagos;
 
 /**
- * Qué pasarelas ofrece esta instalación (Configuraciones o FARMADEV_PASARELAS).
+ * Qué pasarelas ofrece esta instalación (se encienden en el panel, en Pagos).
  */
 final class PasarelasActivas
 {

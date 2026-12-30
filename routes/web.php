@@ -9,6 +9,7 @@ use App\Modules\Clientes\Http\SeguimientoController;
 use App\Modules\Clientes\Http\VendedoresController;
 use App\Modules\Inventario\Http\InventarioController;
 use App\Modules\Lealtad\Http\LealtadPanelController;
+use App\Modules\Pagos\Http\ConfiguracionDePagosController;
 use App\Modules\Pedidos\Http\CalificacionesController;
 use App\Modules\Pedidos\Http\FacturacionController;
 use App\Modules\Pedidos\Http\PedidosController;
@@ -67,6 +68,13 @@ Route::middleware(['auth', 'panel'])->group(function () {
         Route::get('asistente', [AsistenteController::class, 'index'])->name('asistente.index');
         Route::put('asistente/configuracion', [AsistenteController::class, 'configurar'])->middleware('password.confirm')->name('asistente.configurar');
         Route::post('asistente/preguntas', [AsistenteController::class, 'preguntar'])->middleware('throttle:20,1,asistente-panel')->name('asistente.preguntar');
+    });
+
+    Route::middleware(['modulo:pagos', 'password.confirm'])->prefix('pagos')->name('pagos.')->group(function () {
+        Route::get('/', [ConfiguracionDePagosController::class, 'index'])->name('index');
+        Route::put('{pasarela}', [ConfiguracionDePagosController::class, 'update'])->name('update');
+        Route::delete('{pasarela}', [ConfiguracionDePagosController::class, 'destroy'])->name('destroy');
+        Route::post('{pasarela}/prueba', [ConfiguracionDePagosController::class, 'probar'])->middleware('throttle:10,1,probar-pago')->name('probar');
     });
 
     Route::middleware('modulo:inventario')->group(function () {

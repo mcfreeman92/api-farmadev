@@ -30,7 +30,7 @@ final class ClienteOpenPay
         return [
             'merchant_id' => config('services.openpay.merchant_id'),
             'public_key' => config('services.openpay.llave_publica'),
-            'sandbox_mode' => (bool) config('services.openpay.sandbox'),
+            'sandbox_mode' => $this->enPruebas(),
             'country' => 'MX',
             'currency' => 'MXN',
         ];
@@ -132,16 +132,40 @@ final class ClienteOpenPay
         };
     }
 
+    /**
+     * Lee un cargo cualquiera del comercio para saber si la llave es válida.
+     */
+    public function probar(): void
+    {
+        try {
+            $respuesta = $this->peticion()->get($this->ruta('charges'), ['limit' => 1]);
+        } catch (ConnectionException) {
+            throw new ErrorDePasarela('No hubo conexión con OpenPay. Intenta de nuevo.', 'openpay-no-responde');
+        }
+
+        if (! $respuesta->successful()) {
+            throw new ErrorDePasarela('OpenPay no aceptó las credenciales. Revisa el comercio, la llave privada y el modo.', 'openpay-credenciales');
+        }
+    }
+
     private function peticion(): PendingRequest
     {
         if (! $this->configurado()) {
             throw new ErrorDePasarela('OpenPay no está configurado en esta instalación.', 'openpay-sin-configurar');
         }
 
-        return Http::baseUrl(config('services.openpay.sandbox') ? 'https://sandbox-api.openpay.mx/v1' : 'https://api.openpay.mx/v1')
+        return Http::baseUrl($this->enPruebas() ? 'https://sandbox-api.openpay.mx/v1' : 'https://api.openpay.mx/v1')
             ->timeout(30)
             ->acceptJson()
             ->withBasicAuth((string) config('services.openpay.llave_privada'), '');
+    }
+
+    /**
+     * Pruebas salvo que se elija producción: un modo vacío nunca cobra de verdad.
+     */
+    private function enPruebas(): bool
+    {
+        return config('services.openpay.modo') !== 'live';
     }
 
     private function ruta(string $recurso): string

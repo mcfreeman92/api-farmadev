@@ -2,6 +2,7 @@
 
 namespace App\Modules\Sistema\Console;
 
+use App\Modules\Pagos\Configuracion\CredencialesDePasarelas;
 use App\Modules\Pagos\Pasarela;
 use App\Modules\Pagos\PasarelasActivas;
 use Illuminate\Console\Command;
@@ -43,7 +44,13 @@ final class VerificarProduccionCommand extends Command
 
         foreach (PasarelasActivas::todas() as $pasarela) {
             $faltan = $this->faltanLlaves($pasarela);
-            $this->revisar("Pasarela {$pasarela->value}", $faltan === [], 'faltan '.implode(', ', $faltan));
+            $this->revisar("Pasarela {$pasarela->value}", $faltan === [], 'en el panel, Pagos: falta '.implode(', ', $faltan));
+        }
+
+        foreach (Pasarela::cases() as $pasarela) {
+            if ($this->ilegible($pasarela)) {
+                $this->revisar("Credenciales de {$pasarela->value}", false, 'se guardaron con otra APP_KEY; vuelve a cargarlas en Pagos');
+            }
         }
 
         $this->table(['Revisión', 'Estado', 'Qué hacer'], $this->filas);
@@ -104,34 +111,30 @@ final class VerificarProduccionCommand extends Command
         }
     }
 
+    private function ilegible(Pasarela $pasarela): bool
+    {
+        try {
+            return app(CredencialesDePasarelas::class)->ilegible($pasarela);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
     /**
      * @return list<string>
      */
     private function faltanLlaves(Pasarela $pasarela): array
     {
-        $necesarias = match ($pasarela) {
-            Pasarela::PayPal => ['client_id' => 'PAYPAL_CLIENT_ID', 'secret' => 'PAYPAL_SECRET', 'webhook_id' => 'PAYPAL_WEBHOOK_ID'],
-            Pasarela::OpenPay => [
-                'merchant_id' => 'OPENPAY_MERCHANT_ID', 'llave_privada' => 'OPENPAY_PRIVATE_KEY',
-                'webhook_usuario' => 'OPENPAY_WEBHOOK_USUARIO', 'webhook_contrasena' => 'OPENPAY_WEBHOOK_CONTRASENA',
-            ],
-            Pasarela::Transferencia => [],
-        };
-
         $faltan = [];
 
-        foreach ($necesarias as $llave => $variable) {
-            if (blank(config("services.{$pasarela->value}.{$llave}"))) {
-                $faltan[] = $variable;
+        foreach ($pasarela->campos() as $campo) {
+            if (($campo->obligatorio || $campo->paraAvisos) && blank(config($pasarela->entrada().'.'.$campo->clave))) {
+                $faltan[] = $campo->etiqueta;
             }
-        }
 
-        if ($pasarela === Pasarela::PayPal && config('services.paypal.modo') !== 'live') {
-            $faltan[] = 'PAYPAL_MODO=live';
-        }
-
-        if ($pasarela === Pasarela::OpenPay && config('services.openpay.sandbox')) {
-            $faltan[] = 'OPENPAY_SANDBOX=false';
+            if ($campo->clave === 'modo' && config($pasarela->entrada().'.modo') !== 'live') {
+                $faltan[] = 'pasar a modo Producción';
+            }
         }
 
         return $faltan;

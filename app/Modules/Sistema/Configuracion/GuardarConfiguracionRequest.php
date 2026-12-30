@@ -10,8 +10,6 @@ use Illuminate\Validation\Rule;
 
 class GuardarConfiguracionRequest extends FormRequest
 {
-    public const PASARELAS = ['paypal', 'openpay', 'transferencia'];
-
     public function authorize(): bool
     {
         return $this->user()?->can(Modulo::Configuraciones->permiso(Accion::Editar)) ?? false;
@@ -33,8 +31,6 @@ class GuardarConfiguracionRequest extends FormRequest
             'correo_remitente_nombre' => ['required', 'string', 'max:100'],
             'modulos' => ['present', 'array'],
             'modulos.*' => ['string', 'distinct', Rule::in(array_column(Modulo::deNegocio(), 'value'))],
-            'pasarelas' => ['present', 'array'],
-            'pasarelas.*' => ['string', 'distinct', Rule::in(self::PASARELAS)],
             'precios_incluyen_iva' => ['required', 'boolean'],
             'pedido_monto_minimo' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'api_legado_variante' => ['required', Rule::in(['estandar', 'dimefa'])],
@@ -51,16 +47,23 @@ class GuardarConfiguracionRequest extends FormRequest
 
         return [
             'marca_nombre' => $this->string('marca_nombre')->trim()->value(),
-            'marca_correo_contacto' => $this->filled('marca_correo_contacto')
-                ? $this->string('marca_correo_contacto')->value()
-                : null,
+            'marca_correo_contacto' => $this->texto('marca_correo_contacto'),
             'zona_horaria' => $this->string('zona_horaria')->value(),
             'correo_remitente_direccion' => $this->string('correo_remitente_direccion')->value(),
             'correo_remitente_nombre' => $this->string('correo_remitente_nombre')->value(),
             // Todos encendidos se guarda como null, para que un módulo nuevo nazca encendido.
             'modulos' => count($modulos) === count(Modulo::deNegocio()) ? null : $modulos,
-            'pasarelas' => array_values($this->array('pasarelas')),
+            'marca_telefono' => $this->texto('marca_telefono'),
+            'marca_whatsapp' => $this->texto('marca_whatsapp'),
+            'marca_direccion' => $this->texto('marca_direccion'),
             'precios_incluyen_iva' => $this->boolean('precios_incluyen_iva'),
+            'pedido_monto_minimo' => $this->float('pedido_monto_minimo'),
+            'api_legado_variante' => $this->string('api_legado_variante')->value(),
         ];
+    }
+
+    private function texto(string $campo): ?string
+    {
+        return $this->filled($campo) ? $this->string($campo)->trim()->value() : null;
     }
 }

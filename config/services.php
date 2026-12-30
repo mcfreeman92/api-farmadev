@@ -40,26 +40,28 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
     ],
 
-    // Pasarelas de pago. Las llaves solo viven en el .env del servidor.
+    // Pasarelas de pago. Los valores se cargan en el panel (Pagos), se guardan
+    // cifrados y CredencialesDePasarelas los pone aquí al arrancar.
     'paypal' => [
-        'client_id' => env('PAYPAL_CLIENT_ID'),
-        'secret' => env('PAYPAL_SECRET'),
+        'client_id' => null,
+        'secret' => null,
         // sandbox o live
-        'modo' => env('PAYPAL_MODO', 'sandbox'),
+        'modo' => 'sandbox',
         // Id del webhook en PayPal, para validar la firma de cada aviso.
-        'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+        'webhook_id' => null,
     ],
 
     'openpay' => [
-        'merchant_id' => env('OPENPAY_MERCHANT_ID'),
-        'llave_privada' => env('OPENPAY_PRIVATE_KEY'),
-        'llave_publica' => env('OPENPAY_PUBLIC_KEY'),
-        'sandbox' => (bool) env('OPENPAY_SANDBOX', true),
+        'merchant_id' => null,
+        'llave_privada' => null,
+        'llave_publica' => null,
+        // sandbox o live
+        'modo' => 'sandbox',
         // Usuario y contraseña que se dan de alta en OpenPay para el webhook.
-        'webhook_usuario' => env('OPENPAY_WEBHOOK_USUARIO'),
-        'webhook_contrasena' => env('OPENPAY_WEBHOOK_CONTRASENA'),
+        'webhook_usuario' => null,
+        'webhook_contrasena' => null,
         // A dónde regresa el cliente después de 3D Secure (página del front).
-        'url_retorno' => env('OPENPAY_URL_RETORNO'),
+        'url_retorno' => null,
     ],
 
     // SAP Business One (Service Layer). Opcional: solo corre si hay URL.

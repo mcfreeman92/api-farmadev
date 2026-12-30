@@ -28,14 +28,12 @@ type Props = {
         correo_remitente_direccion: string;
         correo_remitente_nombre: string;
         modulos: string[];
-        pasarelas: string[];
         precios_incluyen_iva: boolean;
         pedido_monto_minimo: number;
         api_legado_variante: string;
     };
     opciones: {
         modulos: Opcion[];
-        pasarelas: Opcion[];
         zonasHorarias: string[];
     };
     puedeEditar: boolean;
@@ -69,16 +67,12 @@ export default function Configuraciones({
         </div>
     );
 
-    const alternar = (
-        campo: 'modulos' | 'pasarelas',
-        valor: string,
-        marcado: boolean,
-    ) => {
+    const alternarModulo = (valor: string, marcado: boolean) => {
         form.setData(
-            campo,
+            'modulos',
             marcado
-                ? [...form.data[campo], valor]
-                : form.data[campo].filter((v) => v !== valor),
+                ? [...form.data.modulos, valor]
+                : form.data.modulos.filter((v) => v !== valor),
         );
     };
 
@@ -93,7 +87,7 @@ export default function Configuraciones({
             <form onSubmit={enviar} className="max-w-3xl space-y-6 p-4">
                 <Heading
                     title="Configuraciones"
-                    description="Lo que se cambia aquí aplica solo a esta instalación. Las llaves de pasarelas y servicios se cargan en el servidor, nunca aquí."
+                    description="Lo que se cambia aquí aplica solo a esta instalación. Las formas de pago se configuran en Pagos."
                 />
 
                 <fieldset disabled={!puedeEditar} className="space-y-6">
@@ -246,8 +240,7 @@ export default function Configuraciones({
                                             modulo.valor,
                                         )}
                                         onCheckedChange={(v) =>
-                                            alternar(
-                                                'modulos',
+                                            alternarModulo(
                                                 modulo.valor,
                                                 v === true,
                                             )
@@ -262,32 +255,9 @@ export default function Configuraciones({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Pagos y precios</CardTitle>
+                            <CardTitle>Precios y pedidos</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-4">
-                            <div className="grid gap-3 sm:grid-cols-2">
-                                {opciones.pasarelas.map((pasarela) => (
-                                    <label
-                                        key={pasarela.valor}
-                                        className="flex items-center gap-2 text-sm"
-                                    >
-                                        <Checkbox
-                                            checked={form.data.pasarelas.includes(
-                                                pasarela.valor,
-                                            )}
-                                            onCheckedChange={(v) =>
-                                                alternar(
-                                                    'pasarelas',
-                                                    pasarela.valor,
-                                                    v === true,
-                                                )
-                                            }
-                                        />
-                                        {pasarela.etiqueta}
-                                    </label>
-                                ))}
-                            </div>
-                            <InputError message={form.errors.pasarelas} />
                             <label className="flex items-center gap-2 text-sm">
                                 <Checkbox
                                     checked={form.data.precios_incluyen_iva}

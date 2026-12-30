@@ -23,7 +23,6 @@ class ConfiguracionController extends Controller
             'ajustes' => [
                 ...$vigentes,
                 'modulos' => $vigentes['modulos'] ?? array_column(Modulo::deNegocio(), 'value'),
-                'pasarelas' => $vigentes['pasarelas'] ?? [],
                 'precios_incluyen_iva' => (bool) $vigentes['precios_incluyen_iva'],
                 'pedido_monto_minimo' => (float) $vigentes['pedido_monto_minimo'],
             ],
@@ -32,11 +31,6 @@ class ConfiguracionController extends Controller
                     'valor' => $modulo->value,
                     'etiqueta' => $modulo->etiqueta(),
                 ], Modulo::deNegocio()),
-                'pasarelas' => [
-                    ['valor' => 'paypal', 'etiqueta' => 'PayPal'],
-                    ['valor' => 'openpay', 'etiqueta' => 'OpenPay (tarjeta y transferencia)'],
-                    ['valor' => 'transferencia', 'etiqueta' => 'Transferencia bancaria'],
-                ],
                 'zonasHorarias' => DateTimeZone::listIdentifiers(),
             ],
             'puedeEditar' => Gate::allows(Modulo::Configuraciones->permiso(Accion::Editar)),

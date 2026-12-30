@@ -33,6 +33,7 @@ import {
     UserRound,
     UserX,
     Users,
+    Wallet,
     Warehouse,
 } from 'lucide-react';
 import { usePuede } from '@/hooks/use-puede';
@@ -46,6 +47,7 @@ import { index as facturacion } from '@/routes/facturacion';
 import { index as inventario } from '@/routes/inventario';
 import { canjes } from '@/routes/lealtad';
 import { index as notificaciones } from '@/routes/notificaciones';
+import { index as pagos } from '@/routes/pagos';
 import { index as pedidos } from '@/routes/pedidos';
 import { index as productos } from '@/routes/productos';
 import { index as promociones } from '@/routes/promociones';
@@ -179,7 +181,13 @@ export function useNavegacion(): NavGroup[] {
                     permiso: 'precios.ver',
                 },
                 {
-                    title: 'Métodos de pago',
+                    title: 'Pagos',
+                    href: pagos(),
+                    icon: Wallet,
+                    permiso: 'pagos.ver',
+                },
+                {
+                    title: 'Logos de pago',
                     href: recursos('metodos-pago'),
                     icon: CreditCard,
                     permiso: 'pagos.ver',
