@@ -18,6 +18,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { index } from '@/routes/sistema/auditoria';
+import { fechaHora } from '@/lib/formato';
 import type { Paginado } from '@/types';
 
 type Valores = Record<string, unknown> | null;
@@ -157,11 +158,7 @@ export default function Auditoria({
                         {registros.data.map((registro) => (
                             <TableRow key={registro.id}>
                                 <TableCell>
-                                    {registro.fecha
-                                        ? new Date(
-                                              registro.fecha,
-                                          ).toLocaleString('es-MX')
-                                        : '—'}
+                                    {fechaHora(registro.fecha)}
                                 </TableCell>
                                 <TableCell>
                                     {registro.usuario ?? 'Sistema'}
