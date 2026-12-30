@@ -63,6 +63,7 @@ export function CampoTexto({
     min?: number | string;
     max?: number | string;
     step?: number | string;
+    list?: string;
     placeholder?: string;
 }) {
     return (

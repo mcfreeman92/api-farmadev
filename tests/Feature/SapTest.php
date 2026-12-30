@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Catalogo\Producto;
+use App\Modules\Integraciones\Sap\ConfiguracionSap;
+use App\Modules\Integraciones\Sap\Mapeo;
 use App\Modules\Integraciones\Sap\SincronizarConSap;
 use App\Modules\Precios\Precio;
 use App\Modules\Sucursales\Sucursal;
@@ -8,12 +10,12 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
+    app(ConfiguracionSap::class)->guardarMapeo(Mapeo::desde(['lista' => 2]), 0);
     config([
         'services.sap.url' => 'https://sap.example.com:50000/b1s/v1',
         'services.sap.base_datos' => 'PRUEBA',
         'services.sap.usuario' => 'manager',
         'services.sap.contrasena' => 'secreta',
-        'services.sap.lista_precios' => 2,
     ]);
 });
 

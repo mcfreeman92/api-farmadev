@@ -2,6 +2,7 @@
 
 namespace App\Modules\Integraciones\Sap;
 
+use App\Modules\Modulo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -22,6 +23,8 @@ final class SincronizarConSap implements ShouldBeUnique, ShouldQueue
 
     public int $uniqueFor = 3600;
 
+    public function __construct(private readonly ?int $quien = null) {}
+
     /**
      * @return list<int>
      */
@@ -30,10 +33,10 @@ final class SincronizarConSap implements ShouldBeUnique, ShouldQueue
         return [60, 300];
     }
 
-    public function handle(SincronizarCatalogo $sincronizar): void
+    public function handle(ImportarDeSap $importar): void
     {
-        if (ClienteSap::configurado()) {
-            $sincronizar();
+        if (Modulo::Integraciones->activo() && ClienteSap::configurado()) {
+            $importar($this->quien);
         }
     }
 }

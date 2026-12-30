@@ -7,6 +7,7 @@ use App\Modules\Clientes\Http\ClientesController;
 use App\Modules\Clientes\Http\HorariosRutaController;
 use App\Modules\Clientes\Http\SeguimientoController;
 use App\Modules\Clientes\Http\VendedoresController;
+use App\Modules\Integraciones\Http\SapController;
 use App\Modules\Inventario\Http\InventarioController;
 use App\Modules\Lealtad\Http\LealtadPanelController;
 use App\Modules\Pagos\Http\ConfiguracionDePagosController;
@@ -79,6 +80,19 @@ Route::middleware(['auth', 'panel'])->group(function () {
         Route::put('{pasarela}', [ConfiguracionDePagosController::class, 'update'])->name('update');
         Route::delete('{pasarela}', [ConfiguracionDePagosController::class, 'destroy'])->name('destroy');
         Route::post('{pasarela}/prueba', [ConfiguracionDePagosController::class, 'probar'])->middleware('throttle:10,1,probar-pago')->name('probar');
+    });
+
+    Route::middleware(['modulo:integraciones', 'password.confirm'])->prefix('integraciones/sap')->name('integraciones.sap.')->group(function () {
+        Route::get('/', [SapController::class, 'index'])->name('index');
+        Route::put('conexion', [SapController::class, 'guardarConexion'])->name('conexion');
+        Route::delete('conexion', [SapController::class, 'borrarConexion'])->name('conexion.borrar');
+        Route::put('mapeo', [SapController::class, 'guardarMapeo'])->name('mapeo');
+        // Hablan con SAP: pocos intentos, para no bloquear al usuario de SAP.
+        Route::middleware('throttle:10,1,sap')->group(function () {
+            Route::post('leer', [SapController::class, 'leer'])->name('leer');
+            Route::post('vista-previa', [SapController::class, 'vistaPrevia'])->name('vista-previa');
+            Route::post('importar', [SapController::class, 'importar'])->name('importar');
+        });
     });
 
     Route::middleware('modulo:inventario')->group(function () {

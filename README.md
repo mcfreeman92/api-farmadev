@@ -40,7 +40,7 @@ El seeder crea un catálogo de ejemplo (productos, precios por sucursal, promoci
 | `php artisan farmadev:catalogos` | Carga los catálogos base, como los estados de pago y envío (corre en cada despliegue) |
 | `php artisan carritos:vaciar`    | Vacía los carritos de todos los clientes                                              |
 | `php artisan lealtad:vencer`     | Vence los puntos con fecha pasada (corre solo cada noche)                             |
-| `php artisan sap:sincronizar`    | Trae de SAP artículos, precios y existencias (`--ahora` para no usar la cola)         |
+| `php artisan sap:sincronizar`    | Importa de SAP con las equivalencias del panel (`--ahora` para no usar la cola)       |
 
 ## Seguridad
 

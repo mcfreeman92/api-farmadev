@@ -9,6 +9,7 @@ import {
     Building2,
     ClipboardList,
     CreditCard,
+    DatabaseZap,
     FileText,
     FlaskConical,
     FolderOpen,
@@ -46,6 +47,7 @@ import { index as asistente } from '@/routes/asistente';
 import { index as calificaciones } from '@/routes/calificaciones';
 import { index as clientes } from '@/routes/clientes';
 import { index as facturacion } from '@/routes/facturacion';
+import { index as sap } from '@/routes/integraciones/sap';
 import { index as inventario } from '@/routes/inventario';
 import { canjes } from '@/routes/lealtad';
 import { index as notificaciones } from '@/routes/notificaciones';
@@ -296,6 +298,12 @@ export function useNavegacion(): NavGroup[] {
                     href: auditoria(),
                     icon: ScrollText,
                     permiso: 'auditoria.ver',
+                },
+                {
+                    title: 'Importar de SAP',
+                    href: sap(),
+                    icon: DatabaseZap,
+                    permiso: 'integraciones.ver',
                 },
                 {
                     title: 'Marca y colores',

@@ -7,6 +7,12 @@ const TONOS: Record<string, string> = {
     aprobado:
         'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
     activo: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+    terminada:
+        'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+    con_errores:
+        'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+    corriendo: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300',
+    fallida: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
     pendiente:
         'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
     pendiente_3ds:

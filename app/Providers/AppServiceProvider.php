@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\ApiLegado\ContextoCliente;
+use App\Modules\Integraciones\Sap\ConfiguracionSap;
 use App\Modules\Pagos\Configuracion\CredencialesDePasarelas;
 use App\Modules\Pedidos\Eventos\AlCambiarPedido;
 use App\Modules\Precios\ListasDePrecios;
@@ -72,6 +73,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->make(Ajustes::class)->aplicar();
         $this->app->make(CredencialesDePasarelas::class)->aplicar();
+        $this->app->make(ConfiguracionSap::class)->aplicar();
     }
 
     /**
