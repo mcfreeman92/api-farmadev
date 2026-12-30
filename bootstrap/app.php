@@ -6,6 +6,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Modules\ApiLegado\Http\Middleware\OperarComoCliente;
 use App\Modules\ApiLegado\RespuestasDeError;
 use App\Modules\ApiV2\Problema;
+use App\Modules\Integraciones\Api\AutenticarLlave;
 use App\Modules\Sistema\Http\Middleware\AsegurarAccesoPanel;
 use App\Modules\Sistema\Http\Middleware\ModuloActivo;
 use Illuminate\Foundation\Application;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -24,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function (): void {
             Route::middleware('api')->prefix('api/v2')->group(base_path('routes/api_v2.php'));
+            // Sin throttle:api: cada llave tiene su propio límite.
+            Route::middleware([AutenticarLlave::class, SubstituteBindings::class])->prefix('api/integracion/v1')->group(base_path('routes/api_integracion.php'));
         },
     )
     ->withCommands([

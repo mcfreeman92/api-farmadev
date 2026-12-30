@@ -52,6 +52,7 @@ Reglas que se cuidan en el servidor:
 - **Eventos**: `PedidoCreado`, `PedidoPagado` y `PagoRevertido` disparan los puntos de lealtad (pendientes al crear, acreditados al pagar, cancelados si se rechaza) y los avisos por campana y correo.
 - **Correos**: van por la cola. `Sistema\Correos\ControlDeCorreos` registra cada envío y suspende un tipo de correo tras tres fallos seguidos.
 - **SAP Business One** (opcional): `Integraciones\Sap` importa del Service Layer con las equivalencias que se definen en el panel. La conexión se guarda cifrada en la base y la verificación TLS nunca se apaga. `TraductorDeArticulo` convierte un artículo en datos de la tienda sin tocar la base, y lo comparten la importación y la vista previa. Detalle en [`importar-sap.md`](importar-sap.md).
+- **API de integración**: `Integraciones\Api` deja que un sistema externo administre el catálogo con llaves propias (`llaves_integracion`), separadas de los usuarios. Contrato en [`api-integracion.md`](api-integracion.md).
 - **PDF y reportes**: `Reportes\Pdf\DocumentosPdf` (pedido carta, ticket de 80 mm, catálogo de precios y de ofertas por sucursal) y `Reportes\ReporteVentas` (CSV para Excel, por pedido o por producto, limitado a la sucursal de quien lo pide).
 
 ## Panel

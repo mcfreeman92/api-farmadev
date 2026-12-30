@@ -7,6 +7,7 @@ use App\Modules\Clientes\Http\ClientesController;
 use App\Modules\Clientes\Http\HorariosRutaController;
 use App\Modules\Clientes\Http\SeguimientoController;
 use App\Modules\Clientes\Http\VendedoresController;
+use App\Modules\Integraciones\Http\LlavesController;
 use App\Modules\Integraciones\Http\SapController;
 use App\Modules\Inventario\Http\InventarioController;
 use App\Modules\Lealtad\Http\LealtadPanelController;
@@ -93,6 +94,12 @@ Route::middleware(['auth', 'panel'])->group(function () {
             Route::post('vista-previa', [SapController::class, 'vistaPrevia'])->name('vista-previa');
             Route::post('importar', [SapController::class, 'importar'])->name('importar');
         });
+    });
+
+    Route::middleware(['modulo:integraciones', 'password.confirm'])->prefix('integraciones/llaves')->name('integraciones.llaves.')->group(function () {
+        Route::get('/', [LlavesController::class, 'index'])->name('index');
+        Route::post('/', [LlavesController::class, 'store'])->middleware('throttle:20,1,llaves')->name('store');
+        Route::delete('{llave}', [LlavesController::class, 'destroy'])->name('destroy');
     });
 
     Route::middleware('modulo:inventario')->group(function () {
