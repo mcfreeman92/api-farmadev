@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Archivos;
 use App\Support\ExportarExcel;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -13,7 +14,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -317,8 +317,8 @@ final class RecursosController extends Controller
             'imagen' => Archivos::url(is_string($valor) ? $valor : null),
             'varios' => $fila->{$campo->nombre}()->pluck($fila->{$campo->nombre}()->getRelated()->getTable().'.id')->map(fn ($id) => (string) $id)->values()->all(),
             'buscador' => $fila->{$campo->nombre}()->get()->map(fn (Model $m) => ['id' => $m->getKey(), 'nombre' => $m->getAttribute('nombre'), 'detalle' => $m->getAttribute('sku')])->values()->all(),
-            'fecha' => $valor instanceof Carbon ? $valor->toDateString() : (string) ($valor ?? ''),
-            'fechahora' => $valor instanceof Carbon ? $valor->format('Y-m-d\TH:i') : (string) ($valor ?? ''),
+            'fecha' => $valor instanceof CarbonInterface ? $valor->toDateString() : (string) ($valor ?? ''),
+            'fechahora' => $valor instanceof CarbonInterface ? $valor->format('Y-m-d\TH:i') : (string) ($valor ?? ''),
             default => $valor instanceof \BackedEnum ? (string) $valor->value : (string) ($valor ?? ''),
         };
     }
@@ -331,8 +331,8 @@ final class RecursosController extends Controller
             'casilla' => (bool) $valor,
             'imagen' => Archivos::url(is_string($valor) ? $valor : null),
             'select' => $this->nombreDeOpcion($campo, $valor),
-            'fecha' => $valor instanceof Carbon ? $valor->toDateString() : null,
-            'fechahora' => $valor instanceof Carbon ? $valor->toIso8601String() : null,
+            'fecha' => $valor instanceof CarbonInterface ? $valor->toDateString() : null,
+            'fechahora' => $valor instanceof CarbonInterface ? $valor->toIso8601String() : null,
             default => $valor === null ? null : (string) ($valor instanceof \BackedEnum ? $valor->value : $valor),
         };
     }

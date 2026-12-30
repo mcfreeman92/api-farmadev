@@ -132,7 +132,8 @@ it('guarda reglas con campaña y productos, y limpia lo que el alcance no usa', 
         ->and($regla->categorias)->toBeEmpty()
         ->and($regla->campana_id)->toBe($campana->id);
 
-    $this->get(route('recursos.edit', ['reglas-lealtad', $regla->id]))->assertInertia(fn ($p) => $p->where('valores.productos.0.id', $producto->id));
+    $this->get(route('recursos.edit', ['reglas-lealtad', $regla->id]))->assertInertia(fn ($p) => $p->where('valores.productos.0.id', $producto->id)
+        ->where('valores.inicia_el', '2026-01-01'));
     $this->post(route('recursos.update', ['reglas-lealtad', $regla->id]), [...$datos, 'productos' => [999999]])->assertSessionHasErrors('productos.0');
 });
 
