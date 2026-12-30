@@ -16,6 +16,7 @@ import {
     FolderTree,
     Gift,
     Image,
+    KeyRound,
     LayoutGrid,
     Megaphone,
     Package,
@@ -47,6 +48,7 @@ import { index as asistente } from '@/routes/asistente';
 import { index as calificaciones } from '@/routes/calificaciones';
 import { index as clientes } from '@/routes/clientes';
 import { index as facturacion } from '@/routes/facturacion';
+import { index as llaves } from '@/routes/integraciones/llaves';
 import { index as sap } from '@/routes/integraciones/sap';
 import { index as inventario } from '@/routes/inventario';
 import { canjes } from '@/routes/lealtad';
@@ -303,6 +305,12 @@ export function useNavegacion(): NavGroup[] {
                     title: 'Importar de SAP',
                     href: sap(),
                     icon: DatabaseZap,
+                    permiso: 'integraciones.ver',
+                },
+                {
+                    title: 'API de integración',
+                    href: llaves(),
+                    icon: KeyRound,
                     permiso: 'integraciones.ver',
                 },
                 {

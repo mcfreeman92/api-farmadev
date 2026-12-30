@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Integraciones\Api\AutenticarLlave;
 use App\Modules\Sucursales\Sucursal;
 use Illuminate\Database\LazyLoadingViolationException;
 use Illuminate\Support\Facades\Route;
@@ -23,7 +24,8 @@ it('limita los intentos de la API', function () {
     expect($api)->not->toBeEmpty();
 
     foreach ($api as $ruta) {
-        expect($ruta->gatherMiddleware())->toContain('api');
+        // La de integración lleva su propio límite por llave y por intentos fallidos (ApiIntegracionTest).
+        expect($ruta->gatherMiddleware())->toContain(str_starts_with($ruta->uri(), 'api/integracion/') ? AutenticarLlave::class : 'api');
     }
 
     expect(app('router')->getMiddlewareGroups()['api'])->toContain('throttle:api');

@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 /**
- * Errores de /api/v2 como application/problem+json (RFC 9457) con un
+ * Errores de /api/v2 y /api/integracion como application/problem+json (RFC 9457) con un
  * `codigo` estable para el front.
  */
 final class Problema
@@ -55,7 +55,7 @@ final class Problema
     public static function registrar(Exceptions $exceptions): void
     {
         $exceptions->render(function (Throwable $error, Request $request): ?JsonResponse {
-            if (! $request->is('api/v2/*')) {
+            if (! $request->is('api/v2/*', 'api/integracion/*')) {
                 return null;
             }
 
