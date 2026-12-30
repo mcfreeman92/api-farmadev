@@ -239,7 +239,7 @@ export default function Dashboard({
                                 ))}
                             </ToggleGroup>
                             <form
-                                className="flex items-center gap-1"
+                                className="flex flex-wrap items-center gap-1"
                                 onSubmit={(e) => {
                                     e.preventDefault();
                                     ir(rango);
