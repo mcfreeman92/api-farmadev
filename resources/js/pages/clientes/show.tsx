@@ -74,6 +74,18 @@ export default function MostrarCliente({
             disponibles: number;
             pendientes: number;
         }[];
+        movimientos: {
+            id: number;
+            fecha: string | null;
+            bolsa: string;
+            tipo: string;
+            estado: string;
+            puntos: number;
+            pedido_id: number | null;
+            campana: string | null;
+            notas: string | null;
+            vence: string | null;
+        }[];
         puedeAjustar: boolean;
     } | null;
 }) {
@@ -81,6 +93,7 @@ export default function MostrarCliente({
         bolsa_id: String(lealtad?.bolsas[0]?.id ?? ''),
         puntos: '',
         motivo: '',
+        dias_vigencia: '',
     });
     const form = useForm({
         nombre: cliente.nombre,
@@ -365,6 +378,7 @@ export default function MostrarCliente({
                                                                 formAjuste.reset(
                                                                     'puntos',
                                                                     'motivo',
+                                                                    'dias_vigencia',
                                                                 ),
                                                         },
                                                     );
@@ -422,6 +436,26 @@ export default function MostrarCliente({
                                                         formAjuste.errors.motivo
                                                     }
                                                 />
+                                                <CampoTexto
+                                                    id="dias_vigencia"
+                                                    etiqueta="Días que duran (vacío = no vencen)"
+                                                    tipo="number"
+                                                    min={1}
+                                                    valor={
+                                                        formAjuste.data
+                                                            .dias_vigencia
+                                                    }
+                                                    onCambio={(v) =>
+                                                        formAjuste.setData(
+                                                            'dias_vigencia',
+                                                            v,
+                                                        )
+                                                    }
+                                                    error={
+                                                        formAjuste.errors
+                                                            .dias_vigencia
+                                                    }
+                                                />
                                                 <Button
                                                     variant="outline"
                                                     size="sm"
@@ -433,6 +467,52 @@ export default function MostrarCliente({
                                                 </Button>
                                             </form>
                                         )}
+                                    {lealtad.movimientos.length > 0 && (
+                                        <details className="border-t pt-3 text-sm">
+                                            <summary className="cursor-pointer font-medium">
+                                                Últimos movimientos
+                                            </summary>
+                                            <ul className="mt-2 max-h-80 space-y-2 overflow-y-auto">
+                                                {lealtad.movimientos.map(
+                                                    (m) => (
+                                                        <li
+                                                            key={m.id}
+                                                            className="flex justify-between gap-2"
+                                                        >
+                                                            <span>
+                                                                {m.tipo} ·{' '}
+                                                                {m.estado}
+                                                                <span className="block text-xs text-muted-foreground">
+                                                                    {[
+                                                                        fecha(
+                                                                            m.fecha,
+                                                                        ),
+                                                                        m.bolsa,
+                                                                        m.campana,
+                                                                        m.notas,
+                                                                        m.vence &&
+                                                                            `vence ${fecha(m.vence)}`,
+                                                                    ]
+                                                                        .filter(
+                                                                            Boolean,
+                                                                        )
+                                                                        .join(
+                                                                            ' · ',
+                                                                        )}
+                                                                </span>
+                                                            </span>
+                                                            <span className="tabular-nums">
+                                                                {m.puntos > 0
+                                                                    ? '+'
+                                                                    : ''}
+                                                                {m.puntos}
+                                                            </span>
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        </details>
+                                    )}
                                 </CardContent>
                             </Card>
                         )}

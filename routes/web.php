@@ -138,7 +138,10 @@ Route::middleware(['auth', 'panel'])->group(function () {
     });
 
     Route::middleware('modulo:lealtad')->prefix('lealtad')->name('lealtad.')->group(function () {
+        Route::get('/', [LealtadPanelController::class, 'resumen'])->name('resumen');
+        Route::post('pedidos/{pedido}/revision', [LealtadPanelController::class, 'decidirPedido'])->name('pedidos.decidir');
         Route::get('canjes', [LealtadPanelController::class, 'canjes'])->name('canjes');
+        Route::get('canjes/{canje}', [LealtadPanelController::class, 'verCanje'])->name('canjes.ver');
         Route::patch('canjes/{canje}', [LealtadPanelController::class, 'cambiarCanje'])->name('canjes.estado');
         Route::get('premios/{premio}/existencias', [LealtadPanelController::class, 'existencias'])->name('existencias');
         Route::put('premios/{premio}/existencias', [LealtadPanelController::class, 'guardarExistencias'])->name('existencias.guardar');

@@ -3,6 +3,7 @@
 namespace App\Modules\Sistema\Console;
 
 use App\Models\User;
+use App\Modules\Lealtad\Servicios\BolsaGeneral;
 use App\Modules\Pedidos\SincronizarEstados;
 use App\Modules\Sistema\Acceso\RolesSugeridos;
 use App\Modules\Sistema\Acceso\RolFijo;
@@ -30,10 +31,11 @@ class InstalarCommand extends Command
 
     protected $description = 'Prepara una instalación nueva: permisos, primera sucursal y primer administrador';
 
-    public function handle(SincronizarPermisos $sincronizar, SincronizarEstados $estados, RolesSugeridos $roles): int
+    public function handle(SincronizarPermisos $sincronizar, SincronizarEstados $estados, RolesSugeridos $roles, BolsaGeneral $bolsa): int
     {
         $sincronizar();
         $estados();
+        $bolsa();
         $this->components->info('Permisos, roles fijos y catálogos base creados.');
 
         $creados = $roles->crear();

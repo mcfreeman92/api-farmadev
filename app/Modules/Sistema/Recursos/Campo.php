@@ -27,6 +27,11 @@ final class Campo
 
     public mixed $porDefecto = null;
 
+    /** Ruta del panel donde se buscan las opciones (tipo buscador). */
+    public ?string $url = null;
+
+    public ?string $tabla = null;
+
     private function __construct(
         public readonly string $nombre,
         public readonly string $etiqueta,
@@ -113,6 +118,21 @@ final class Campo
     }
 
     /**
+     * Varios valores de una relación con demasiadas opciones para listarlas:
+     * se buscan en el servidor.
+     */
+    public static function buscador(string $relacion, string $etiqueta, string $url, string $tabla): self
+    {
+        $campo = (new self($relacion, $etiqueta, 'buscador'))->reglas(['array']);
+        $campo->url = $url;
+        $campo->tabla = $tabla;
+        $campo->relacion = $relacion;
+        $campo->porDefecto = [];
+
+        return $campo;
+    }
+
+    /**
      * @param  list<mixed>  $reglas
      */
     public function reglas(array $reglas): self
@@ -171,6 +191,7 @@ final class Campo
             'ayuda' => $this->ayuda,
             'opciones' => $this->listaDeOpciones(),
             'ninguno' => $this->ninguno,
+            'url' => $this->url,
         ];
     }
 }

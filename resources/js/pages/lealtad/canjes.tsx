@@ -1,15 +1,9 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { CambiarEstadoCanje } from '@/components/cambiar-estado-canje';
 import { Estado } from '@/components/estado';
 import { FiltroSelect } from '@/components/filtro-select';
 import Heading from '@/components/heading';
 import Paginacion from '@/components/paginacion';
-import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
     Table,
     TableBody,
@@ -20,7 +14,7 @@ import {
 } from '@/components/ui/table';
 import { entero, fechaHora } from '@/lib/formato';
 import { canjes as rutaCanjes } from '@/routes/lealtad';
-import { estado as cambiarEstado } from '@/routes/lealtad/canjes';
+import { ver } from '@/routes/lealtad/canjes';
 import type { Paginado } from '@/types';
 
 type Canje = {
@@ -49,27 +43,6 @@ export default function Canjes({
     estados: { valor: string; nombre: string }[];
     puedeEditar: boolean;
 }) {
-    const mover = (
-        canje: Canje,
-        siguiente: { clave: string; nombre: string },
-    ) => {
-        const notas = ['cancelado', 'rechazado'].includes(siguiente.clave)
-            ? window.prompt(
-                  `Motivo para ${siguiente.nombre.toLowerCase()} el canje (opcional):`,
-              )
-            : '';
-
-        if (notas === null) {
-            return;
-        }
-
-        router.patch(
-            cambiarEstado(canje.id).url,
-            { estado: siguiente.clave, notas },
-            { preserveScroll: true },
-        );
-    };
-
     return (
         <>
             <Head title="Canjes de puntos" />
@@ -119,7 +92,12 @@ export default function Canjes({
                             {canjes.data.map((c) => (
                                 <TableRow key={c.id}>
                                     <TableCell className="font-medium">
-                                        {c.folio}
+                                        <Link
+                                            href={ver(c.id)}
+                                            className="hover:underline"
+                                        >
+                                            {c.folio}
+                                        </Link>
                                         <span className="block text-xs font-normal text-muted-foreground">
                                             {fechaHora(c.fecha)}
                                         </span>
@@ -147,40 +125,9 @@ export default function Canjes({
                                         />
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        {puedeEditar &&
-                                            c.siguientes.length > 0 && (
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger
-                                                        asChild
-                                                    >
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                        >
-                                                            Cambiar estado
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
-                                                        {c.siguientes.map(
-                                                            (s) => (
-                                                                <DropdownMenuItem
-                                                                    key={
-                                                                        s.clave
-                                                                    }
-                                                                    onSelect={() =>
-                                                                        mover(
-                                                                            c,
-                                                                            s,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    {s.nombre}
-                                                                </DropdownMenuItem>
-                                                            ),
-                                                        )}
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                            )}
+                                        {puedeEditar && (
+                                            <CambiarEstadoCanje canje={c} />
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ))}

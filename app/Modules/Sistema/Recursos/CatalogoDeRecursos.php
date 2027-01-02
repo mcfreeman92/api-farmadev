@@ -14,9 +14,10 @@ use App\Modules\Contenido\NotificacionCompra;
 use App\Modules\Contenido\Slider;
 use App\Modules\Lealtad\AlcanceRegla;
 use App\Modules\Lealtad\Bolsa;
+use App\Modules\Lealtad\Campana;
 use App\Modules\Lealtad\Premio;
 use App\Modules\Lealtad\Regla;
-use App\Modules\Lealtad\TipoBolsa;
+use App\Modules\Lealtad\Servicios\ReglasDeRecursos;
 use App\Modules\Modulo;
 use App\Modules\Pagos\MetodoPago;
 use App\Modules\Precios\ListaPrecio;
@@ -164,47 +165,56 @@ final class CatalogoDeRecursos
                 Campo::casilla('activa', 'Activo')->enListado(),
             ]))->buscarEn(['producto', 'cliente'])->ordenarPor('id'),
 
-            (new Recurso('bolsas', 'Bolsa de puntos', 'Bolsas de puntos', 'Lealtad: la bolsa general y las de cada laboratorio.', Bolsa::class, Modulo::Lealtad, [
-                Campo::opcion('tipo', 'Tipo', $this->opcionesDe(TipoBolsa::class, ['general' => 'General', 'laboratorio' => 'Laboratorio']))->requerido()->enListado(),
-                Campo::opcion('laboratorio_id', 'Laboratorio', $this->laboratorios(), 'Ninguno')->reglas(['exists:laboratorios,id', 'required_if:tipo,laboratorio'])->enListado(),
+            (new Recurso('bolsas', 'Bolsa de puntos', 'Bolsas de puntos', 'Lealtad: la bolsa general y una por laboratorio que tenga su propio programa.', Bolsa::class, Modulo::Lealtad, [
+                Campo::opcion('laboratorio_id', 'Laboratorio', $this->laboratorios(), 'General (sin laboratorio)')->reglas(['exists:laboratorios,id', 'unique:lealtad_bolsas,laboratorio_id,{id}'])->ayuda('Solo la bolsa general va sin laboratorio.')->enListado(),
                 Campo::texto('nombre', 'Nombre', 150)->requerido()->enListado(),
                 Campo::area('descripcion', 'Descripción', 1000),
                 Campo::area('condiciones', 'Condiciones (una por renglón)', 3000),
                 Campo::imagen('logo', 'Logo'),
                 Campo::casilla('activa', 'Activa')->enListado(),
-            ])),
+            ]))->soloAlcanceGlobal()->antesDeGuardar(ReglasDeRecursos::bolsa(...))->enLugarDeEliminar(ReglasDeRecursos::borrarBolsa(...)),
+
+            (new Recurso('campanas-lealtad', 'Campaña de puntos', 'Campañas de puntos', 'Agrupan reglas de una bolsa por temporada: fuera de sus fechas, sus reglas no dan puntos.', Campana::class, Modulo::Lealtad, [
+                Campo::texto('nombre', 'Nombre', 150)->requerido()->enListado(),
+                Campo::opcion('bolsa_id', 'Bolsa', $this->bolsas())->requerido()->reglas(['exists:lealtad_bolsas,id'])->enListado(),
+                Campo::fecha('inicia_el', 'Desde')->requerido()->enListado(),
+                Campo::fecha('termina_el', 'Hasta')->requerido()->reglas(['after_or_equal:inicia_el'])->enListado(),
+                Campo::casilla('activa', 'Activa')->enListado(),
+            ]))->soloAlcanceGlobal()->ordenarPor('id'),
 
             (new Recurso('reglas-lealtad', 'Regla de puntos', 'Reglas de puntos', 'Cuántos puntos da cada compra, en qué bolsa y por cuánto tiempo.', Regla::class, Modulo::Lealtad, [
                 Campo::texto('nombre', 'Nombre', 150)->requerido()->enListado(),
                 Campo::opcion('bolsa_id', 'Bolsa', $this->bolsas())->requerido()->reglas(['exists:lealtad_bolsas,id'])->enListado(),
-                Campo::decimal('pesos_por_punto', 'Pesos por punto')->requerido()->reglas(['gt:0'])->enListado(),
+                Campo::opcion('campana_id', 'Campaña', $this->campanas(), 'Ninguna')->reglas(['exists:lealtad_campanas,id'])->enListado(),
+                Campo::decimal('pesos_por_punto', 'Pesos por punto')->requerido()->reglas(['gt:0'])->porDefecto(10)->enListado(),
                 Campo::decimal('multiplicador', 'Multiplicador')->reglas(['gt:0'])->porDefecto(1)->ayuda('2 da el doble de puntos.'),
                 Campo::decimal('monto_minimo', 'Compra mínima')->porDefecto(0),
-                Campo::entero('maximo_por_pedido', 'Máximo de puntos por pedido')->porDefecto(null)->ayuda('Vacío es sin límite.'),
+                Campo::entero('maximo_por_pedido', 'Máximo de puntos por pedido', 1)->porDefecto(null)->ayuda('Vacío es sin límite.'),
                 Campo::opcion('alcance', 'Aplica a', $this->opcionesDe(AlcanceRegla::class, ['todo' => 'Toda la compra', 'categorias' => 'Categorías elegidas', 'productos' => 'Productos elegidos']))->requerido()->porDefecto('todo'),
-                Campo::varios('categorias', 'Categorías', $this->categorias()),
+                Campo::varios('categorias', 'Categorías (si aplica a categorías elegidas)', $this->categorias()),
+                Campo::buscador('productos', 'Productos (si aplica a productos elegidos)', '/productos/buscar', 'productos'),
                 Campo::varios('sucursales', 'Solo en estas sucursales (vacío = todas)', $this->sucursales()),
-                Campo::entero('dias_vigencia_puntos', 'Días que duran los puntos', 1)->porDefecto(365)->ayuda('Cuenta desde que se acreditan.'),
-                Campo::entero('prioridad', 'Prioridad')->porDefecto(1),
+                Campo::entero('dias_vigencia_puntos', 'Días que duran los puntos', 1)->porDefecto(180)->ayuda('Cuenta desde que se acreditan.'),
+                Campo::entero('prioridad', 'Prioridad', 1)->porDefecto(1)->ayuda('Si varias reglas aplican, gana la de número mayor.'),
                 Campo::fecha('inicia_el', 'Desde')->requerido()->enListado(),
                 Campo::fecha('termina_el', 'Hasta')->requerido()->reglas(['after_or_equal:inicia_el'])->enListado(),
                 Campo::casilla('activa', 'Activa')->enListado(),
-            ]))->ordenarPor('id'),
+            ]))->soloAlcanceGlobal()->ordenarPor('id')->antesDeGuardar(ReglasDeRecursos::regla(...)),
 
             (new Recurso('premios', 'Premio', 'Premios', 'Lo que los clientes canjean con sus puntos.', Premio::class, Modulo::Lealtad, [
                 Campo::texto('nombre', 'Nombre', 150)->requerido()->enListado(),
                 Campo::opcion('bolsa_id', 'Bolsa', $this->bolsas())->requerido()->reglas(['exists:lealtad_bolsas,id'])->enListado(),
                 Campo::entero('puntos', 'Puntos', 1)->requerido()->enListado(),
-                Campo::texto('categoria', 'Categoría', 40),
+                Campo::opcion('categoria', 'Categoría', $this->categoriasDePremio())->requerido()->porDefecto('Promocional'),
                 Campo::area('descripcion', 'Descripción', 2000),
                 Campo::imagen('imagen', 'Imagen'),
                 Campo::texto('sku', 'SKU', 60),
-                Campo::entero('limite_por_cliente', 'Límite por cliente')->porDefecto(null)->ayuda('Vacío es sin límite.'),
+                Campo::entero('limite_por_cliente', 'Límite por cliente', 1)->porDefecto(null)->ayuda('Vacío es sin límite.'),
                 Campo::decimal('costo_unitario', 'Costo unitario')->porDefecto(0),
                 Campo::fecha('vigente_hasta', 'Vigente hasta'),
                 Campo::texto('entrega', 'Cómo se entrega', 255),
                 Campo::casilla('activo', 'Activo')->enListado(),
-            ]))->buscarEn(['nombre', 'sku'])->accion('Existencias', '/lealtad/premios/{id}/existencias'),
+            ]))->buscarEn(['nombre', 'sku'])->soloAlcanceGlobal()->enLugarDeEliminar(ReglasDeRecursos::borrarPremio(...))->accion('Existencias', '/lealtad/premios/{id}/existencias'),
         ];
     }
 
@@ -251,6 +261,28 @@ final class CatalogoDeRecursos
     {
         return fn () => array_values(Bolsa::query()->orderBy('nombre')->get(['id', 'nombre'])
             ->map(fn (Bolsa $b) => ['valor' => (string) $b->id, 'nombre' => $b->nombre])->all());
+    }
+
+    /**
+     * @return Closure(): list<array{valor: string, nombre: string}>
+     */
+    private function campanas(): Closure
+    {
+        return fn () => array_values(Campana::query()->with('bolsa:id,nombre')->orderByDesc('inicia_el')->get()
+            ->map(fn (Campana $c) => ['valor' => (string) $c->id, 'nombre' => $c->nombre.' · '.$c->bolsa->nombre])->all());
+    }
+
+    /**
+     * Las tres de Luin y las que ya tuvieran los premios guardados.
+     *
+     * @return Closure(): list<array{valor: string, nombre: string}>
+     */
+    private function categoriasDePremio(): Closure
+    {
+        return fn () => array_map(
+            fn (string $c) => ['valor' => $c, 'nombre' => $c],
+            array_values(array_unique([...Premio::CATEGORIAS, ...Premio::query()->whereNotNull('categoria')->distinct()->pluck('categoria')->all()])),
+        );
     }
 
     /**

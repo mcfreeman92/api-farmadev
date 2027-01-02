@@ -162,7 +162,9 @@ Cambios a propósito, por seguridad o por las reglas de negocio confirmadas:
   catálogo PDF ya no se guarda en una carpeta pública; se arma al pedirlo
   (máximo 3000 productos).
 - **Lealtad**: rutas de Luin (`/api/lealtad/...`) con las mismas respuestas;
-  desaparecen (404) si el módulo Lealtad está apagado.
+  desaparecen (404) si el módulo Lealtad está apagado. `type` de una bolsa es
+  `general` o `lab`, y `processed` de un pedido es verdadero aunque no haya
+  dado puntos.
 - **Resource routes**: `cart-user` y `fav-user` publican index, store, show,
   update y destroy; las rutas `create` y `edit` de antes devolvían vacío y no
   se publican.

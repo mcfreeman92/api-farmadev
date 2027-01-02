@@ -17,7 +17,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { fecha } from '@/lib/formato';
+import { entero, fecha } from '@/lib/formato';
 import { index, revisar, show } from '@/routes/clientes';
 import type { Paginado } from '@/types';
 
@@ -34,6 +34,7 @@ type Cliente = {
     activo: boolean;
     pedidos: number;
     ultimo_pedido: string | null;
+    puntos: number | null;
     registrado: string | null;
 };
 
@@ -210,6 +211,11 @@ export default function Clientes({
                                                 ? fecha(c.ultimo_pedido)
                                                 : 'Sin compras'}
                                         </div>
+                                        {c.puntos !== null && (
+                                            <div className="text-xs text-muted-foreground">
+                                                {entero(c.puntos)} pts
+                                            </div>
+                                        )}
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex flex-col items-start gap-1">

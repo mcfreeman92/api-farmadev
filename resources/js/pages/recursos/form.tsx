@@ -9,6 +9,8 @@ import {
     CampoTexto,
 } from '@/components/campos';
 import Heading from '@/components/heading';
+import { SelectorMultiple } from '@/components/selector-multiple';
+import type { Elegido } from '@/components/selector-multiple';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -28,14 +30,16 @@ type DefinicionCampo = {
         | 'fechahora'
         | 'imagen'
         | 'select'
-        | 'varios';
+        | 'varios'
+        | 'buscador';
     requerido: boolean;
     ayuda: string | null;
     opciones: { valor: string; nombre: string }[];
     ninguno: string | null;
+    url: string | null;
 };
 
-type Valor = string | boolean | string[] | File | null;
+type Valor = string | boolean | string[] | Elegido[] | File | null;
 
 export default function FormularioDeRecurso({
     recurso,
@@ -65,6 +69,19 @@ export default function FormularioDeRecurso({
 
     const enviar = (evento: FormEvent) => {
         evento.preventDefault();
+        form.transform((datos) => {
+            const enviados = { ...datos };
+
+            for (const campo of campos) {
+                if (campo.tipo === 'buscador') {
+                    enviados[campo.nombre] = (
+                        datos[campo.nombre] as Elegido[]
+                    ).map((e) => String(e.id));
+                }
+            }
+
+            return enviados;
+        });
         form.post(
             id ? update([recurso.clave, id]).url : store(recurso.clave).url,
             {
@@ -107,10 +124,11 @@ export default function FormularioDeRecurso({
                                 campo.etiqueta + (campo.requerido ? ' *' : ''),
                             error: form.errors[campo.nombre],
                         };
-                        const ancho =
-                            campo.tipo === 'area' || campo.tipo === 'varios'
-                                ? 'sm:col-span-2'
-                                : undefined;
+                        const ancho = ['area', 'varios', 'buscador'].includes(
+                            campo.tipo,
+                        )
+                            ? 'sm:col-span-2'
+                            : undefined;
 
                         switch (campo.tipo) {
                             case 'area':
@@ -206,6 +224,28 @@ export default function FormularioDeRecurso({
                                     </Campo>
                                 );
                             }
+                            case 'buscador':
+                                return (
+                                    <Campo
+                                        key={campo.nombre}
+                                        {...comun}
+                                        className={ancho}
+                                    >
+                                        <SelectorMultiple
+                                            id={campo.nombre}
+                                            url={campo.url ?? ''}
+                                            valor={
+                                                form.data[
+                                                    campo.nombre
+                                                ] as Elegido[]
+                                            }
+                                            onCambio={(v) =>
+                                                form.setData(campo.nombre, v)
+                                            }
+                                            placeholder="Escribe al menos 2 letras para buscar"
+                                        />
+                                    </Campo>
+                                );
                             case 'imagen': {
                                 const actual = valores[campo.nombre];
 

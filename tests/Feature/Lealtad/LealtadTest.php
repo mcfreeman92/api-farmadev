@@ -19,7 +19,8 @@ beforeEach(function () {
     config(['farmadev.precios.incluyen_iva' => true]);
     $this->sucursal = Sucursal::factory()->create();
     $this->cliente = clienteAprobado($this->sucursal);
-    $this->general = Bolsa::create(['tipo' => 'general', 'nombre' => 'General']);
+    $this->general = Bolsa::query()->where('tipo', 'general')->sole();
+    $this->general->update(['nombre' => 'General']);
     Regla::create([
         'bolsa_id' => $this->general->id, 'nombre' => '1 punto por cada 10 pesos', 'pesos_por_punto' => 10,
         'inicia_el' => now()->subMonth(), 'termina_el' => now()->addMonth(), 'dias_vigencia_puntos' => 90,
