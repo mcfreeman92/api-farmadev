@@ -40,7 +40,7 @@ final class PedidosController extends Controller
         ]);
 
         $q = trim((string) ($filtros['q'] ?? ''));
-        $consulta = SucursalDelPanel::limitar($request, $usuario->limitarASucursales(Pedido::query()))
+        $consulta = SucursalDelPanel::limitar($request, $usuario->limitarPedidos(Pedido::query()))
             ->with(['user:id,name,email', 'sucursal:id,nombre', 'estadoPago', 'estadoEnvio', 'vendedor:id,name'])
             ->when($q !== '', fn (Builder $c) => $c->where(fn (Builder $w) => $w
                 ->where('folio', 'like', "%{$q}%")
@@ -55,7 +55,7 @@ final class PedidosController extends Controller
         if ($request->boolean('exportar')) {
             Gate::authorize('pedidos.exportar');
 
-            return ExportarExcel::descargar('pedidos', ['Folio', 'Fecha', 'Cliente', 'Correo', 'Sucursal', 'Vendedor', 'Total', 'Forma de pago', 'Pago', 'Envío', 'Entrega', 'Canal'], $consulta, fn (Pedido $p) => [
+            return ExportarExcel::descargar('pedidos', ['Folio', 'Fecha', 'Cliente', 'Correo', 'Sucursal', 'Asistente de compra', 'Total', 'Forma de pago', 'Pago', 'Envío', 'Entrega', 'Canal'], $consulta, fn (Pedido $p) => [
                 $p->folio, $p->created_at?->format('Y-m-d H:i'), $p->user->name ?? null, $p->user->email ?? null, $p->sucursal->nombre ?? null,
                 $p->vendedor->name ?? null, (float) $p->total, $p->forma_pago, $p->estadoPago->nombre ?? null, $p->estadoEnvio->nombre ?? null,
                 $p->tipo_entrega->etiqueta(), $p->canal,
@@ -88,7 +88,7 @@ final class PedidosController extends Controller
     {
         Gate::authorize('pedidos.ver');
         $usuario = $this->usuario($request);
-        abort_unless($usuario->alcanzaSucursal($pedido->sucursal_id), 404);
+        abort_unless($usuario->alcanzaPedido($pedido), 404);
 
         $pedido->load(['lineas', 'user.cliente', 'sucursal', 'estadoPago', 'estadoEnvio', 'vendedor', 'capturadoPor', 'pagos']);
 
@@ -154,7 +154,7 @@ final class PedidosController extends Controller
     public function cambiarEnvio(Request $request, Pedido $pedido, AccionesDelPanel $acciones): RedirectResponse
     {
         Gate::authorize('pedidos.editar');
-        abort_unless($this->usuario($request)->alcanzaSucursal($pedido->sucursal_id), 404);
+        abort_unless($this->usuario($request)->alcanzaPedido($pedido), 404);
 
         $datos = $request->validate(['estado_envio_id' => ['required', 'integer', Rule::exists('estados_envio', 'id')]]);
         $acciones->cambiarEnvio($pedido, EstadoEnvio::query()->findOrFail((int) $datos['estado_envio_id']));
@@ -166,7 +166,7 @@ final class PedidosController extends Controller
     {
         Gate::authorize('pagos.editar');
         $usuario = $this->usuario($request);
-        abort_unless($usuario->alcanzaSucursal($pedido->sucursal_id), 404);
+        abort_unless($usuario->alcanzaPedido($pedido), 404);
 
         $datos = $request->validate(['referencia' => ['required', 'string', 'max:100']]);
 
@@ -183,7 +183,7 @@ final class PedidosController extends Controller
     {
         Gate::authorize('pedidos.editar');
         $usuario = $this->usuario($request);
-        abort_unless($usuario->alcanzaSucursal($pedido->sucursal_id), 404);
+        abort_unless($usuario->alcanzaPedido($pedido), 404);
 
         $datos = $request->validate(['motivo' => ['required', 'string', 'max:500']]);
 
@@ -199,7 +199,7 @@ final class PedidosController extends Controller
     public function pdf(Request $request, Pedido $pedido, DocumentosPdf $documentos): RespuestaHttp
     {
         Gate::authorize('pedidos.ver');
-        abort_unless($this->usuario($request)->alcanzaSucursal($pedido->sucursal_id), 404);
+        abort_unless($this->usuario($request)->alcanzaPedido($pedido), 404);
 
         $documento = $request->query('formato') === 'ticket' ? $documentos->ticket($pedido) : $documentos->pedido($pedido);
 

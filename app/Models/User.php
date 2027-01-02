@@ -174,7 +174,7 @@ class User extends Authenticatable
 
     /**
      * Usuario interno: el que se gestiona en Usuarios y no en el módulo de
-     * su rol (Clientes, Consultores).
+     * su rol (Clientes, Consultores, Asistentes de compra).
      */
     public function esInterno(): bool
     {
@@ -195,7 +195,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Vendedores y quien tenga el permiso de comprar a nombre de clientes.
+     * Asistentes de compra y quien tenga el permiso de comprar a nombre de clientes.
      */
     public function puedeOperarComoClientes(): bool
     {
@@ -203,8 +203,9 @@ class User extends Authenticatable
     }
 
     /**
-     * Regla 13: un vendedor solo atiende clientes activos y aprobados de su
-     * sucursal, y si el cliente tiene vendedor asignado, solo a los suyos.
+     * Regla 13: solo se atiende a clientes activos y aprobados de la propia
+     * sucursal. Un asistente de compra, solo a los que tiene asignados; otro
+     * rol con el permiso, también a los que nadie tiene.
      */
     public function puedeOperarComo(User $cliente): bool
     {
@@ -214,7 +215,70 @@ class User extends Authenticatable
 
         $asignado = $cliente->cliente?->vendedor_id;
 
-        return $this->alcanzaSucursal($cliente->sucursal_id) && ($asignado === null || $asignado === $this->id);
+        return $this->alcanzaSucursal($cliente->sucursal_id)
+            && ($asignado === $this->id || ($asignado === null && ! $this->soloSuCartera()));
+    }
+
+    /**
+     * Asistente de compra sin otro rol interno: en el panel y en la tienda
+     * solo existe su cartera. Con otro rol encima, manda el más amplio.
+     */
+    public function soloSuCartera(): bool
+    {
+        return $this->hasRole(RolFijo::AsistenteDeCompra->value) && ! $this->esInterno();
+    }
+
+    /**
+     * Limita una consulta de clientes (usuarios) a los que esta persona ve.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function limitarClientes(Builder $query): Builder
+    {
+        return $this->limitarASucursales($query)
+            ->when($this->soloSuCartera(), fn (Builder $q) => $q->whereHas('cliente', fn (Builder $c) => $c->where('vendedor_id', $this->id)));
+    }
+
+    public function alcanzaCliente(User $cliente): bool
+    {
+        return $this->alcanzaSucursal($cliente->sucursal_id)
+            && (! $this->soloSuCartera() || $cliente->cliente?->vendedor_id === $this->id);
+    }
+
+    /**
+     * Limita una consulta de pedidos a los de los clientes que ve.
+     *
+     * @param  Builder<Pedido>  $query
+     * @return Builder<Pedido>
+     */
+    public function limitarPedidos(Builder $query, string $columna = 'sucursal_id'): Builder
+    {
+        return $this->limitarASucursales($query, $columna)
+            ->when($this->soloSuCartera(), fn (Builder $q) => $q->whereHas('user.cliente', fn (Builder $c) => $c->where('vendedor_id', $this->id)));
+    }
+
+    public function alcanzaPedido(Pedido $pedido): bool
+    {
+        return $this->alcanzaSucursal($pedido->sucursal_id)
+            && (! $this->soloSuCartera() || $pedido->user?->cliente?->vendedor_id === $this->id);
+    }
+
+    /**
+     * Quienes pueden atender clientes: asistentes de compra, roles con el
+     * permiso y, si se pide, Administradores.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeAtiendenClientes(Builder $query, bool $conAdministradores = false): void
+    {
+        $query
+            ->whereDoesntHave('roles', fn (Builder $r) => $r->where('name', RolFijo::Consultor->value))
+            ->where(fn (Builder $q) => $q
+                ->whereHas('roles', fn (Builder $r) => $r->whereIn('name', [RolFijo::AsistenteDeCompra->value, ...($conAdministradores ? [RolFijo::Administrador->value] : [])]))
+                ->orWhereHas('roles.permissions', fn (Builder $p) => $p->where('name', Acceso::OPERAR_COMO_CLIENTE))
+                ->orWhereHas('permissions', fn (Builder $p) => $p->where('name', Acceso::OPERAR_COMO_CLIENTE)))
+            ->when(! $conAdministradores, fn (Builder $q) => $q->whereDoesntHave('roles', fn (Builder $r) => $r->where('name', RolFijo::Administrador->value)));
     }
 
     /**

@@ -30,10 +30,10 @@ final class AlCambiarPedido
         $this->lealtad->registrarPedido($pedido);
 
         $this->avisar(function () use ($pedido) {
-            $pedido->loadMissing('user');
+            $pedido->loadMissing('user.cliente');
             $pedido->user?->notify(new PedidoRegistrado($pedido));
             Notification::send(
-                Destinatarios::conPermiso(Modulo::Pedidos->permiso(Accion::Ver), $pedido->sucursal_id),
+                Destinatarios::conPermiso(Modulo::Pedidos->permiso(Accion::Ver), $pedido->sucursal_id, $pedido->user),
                 new NuevoPedido($pedido),
             );
         });

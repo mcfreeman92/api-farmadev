@@ -17,7 +17,7 @@ it('prepara una instalación nueva con su primer administrador', function () {
     expect($admin->hasRole(RolFijo::Administrador->value))->toBeTrue()
         ->and($admin->sucursal?->nombre)->toBe('Matriz')
         ->and(Sucursal::count())->toBe(1)
-        ->and(Rol::where('name', 'Vendedor')->sole()->hasPermissionTo(Acceso::OPERAR_COMO_CLIENTE))->toBeTrue()
+        ->and(Rol::where('name', RolFijo::AsistenteDeCompra->value)->sole()->hasPermissionTo(Acceso::OPERAR_COMO_CLIENTE))->toBeTrue()
         ->and(Rol::where('name', 'Responsable de Inventario')->sole()->alcance->value)->toBe('sucursal');
 });
 

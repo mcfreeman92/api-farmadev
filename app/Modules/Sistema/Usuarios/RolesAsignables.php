@@ -10,7 +10,7 @@ use App\Modules\Sistema\Acceso\RolFijo;
 /**
  * Roles que un usuario puede repartir a usuarios internos.
  *
- * - Cliente y Consultor no: cada uno se gestiona en su módulo.
+ * - Cliente, Consultor y Asistente de compra no: cada uno se gestiona en su módulo.
  * - Administrador solo lo da otro Administrador.
  * - Nadie más puede dar un rol con permisos que él no tiene, ni un rol
  *   global si su propio alcance es por sucursal. Así nadie sube de nivel

@@ -44,7 +44,7 @@ final class RolesSugeridos
             'Propietario' => [Alcance::Global, [Acceso::PANEL, ...$todo(...Modulo::cases())]],
             'Coordinador Comercial' => [Alcance::Global, [
                 Acceso::PANEL,
-                ...$todo(Modulo::Clientes, Modulo::Pedidos, Modulo::Precios, Modulo::Facturacion),
+                ...$todo(Modulo::Clientes, Modulo::Consultores, Modulo::AsistentesCompra, Modulo::Pedidos, Modulo::Precios, Modulo::Facturacion),
                 ...$ver(Modulo::Catalogo, Modulo::Inventario, Modulo::Lealtad, Modulo::Reportes, Modulo::Asistente),
                 Modulo::Reportes->permiso(Accion::Exportar),
             ]],
@@ -56,12 +56,11 @@ final class RolesSugeridos
             ]],
             'Gerente de sucursal' => [Alcance::Sucursal, [
                 Acceso::PANEL,
-                ...$todo(Modulo::Clientes, Modulo::Pedidos, Modulo::Facturacion, Modulo::Inventario),
+                ...$todo(Modulo::Clientes, Modulo::Consultores, Modulo::AsistentesCompra, Modulo::Pedidos, Modulo::Facturacion, Modulo::Inventario),
                 ...$ver(Modulo::Catalogo, Modulo::Precios, Modulo::Lealtad, Modulo::Reportes, Modulo::Usuarios),
                 // Con alcance de sucursal solo prepara y entrega los canjes de la suya.
                 Modulo::Lealtad->permiso(Accion::Editar),
             ]],
-            'Vendedor' => [Alcance::Sucursal, [Acceso::PANEL, Acceso::OPERAR_COMO_CLIENTE, ...$ver(Modulo::Clientes, Modulo::Pedidos, Modulo::Catalogo)]],
         ];
     }
 }

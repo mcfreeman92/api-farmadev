@@ -82,7 +82,7 @@ final class ClientesController extends Controller
         if ($request->boolean('exportar')) {
             Gate::authorize('clientes.exportar');
 
-            return ExportarExcel::descargar('clientes', ['Número', 'Nombre', 'Correo', 'Farmacia', 'RFC', 'Celular', 'Sucursal', 'Ruta', 'Vendedor', 'Estado', 'Activo', 'Pedidos', 'Último pedido', 'Registro'], $consulta, fn (User $u) => [
+            return ExportarExcel::descargar('clientes', ['Número', 'Nombre', 'Correo', 'Farmacia', 'RFC', 'Celular', 'Sucursal', 'Ruta', 'Asistente de compra', 'Estado', 'Activo', 'Pedidos', 'Último pedido', 'Registro'], $consulta, fn (User $u) => [
                 $u->cliente->numero ?? null, trim($u->name.' '.($u->cliente->apellidos ?? '')), $u->email, $u->cliente->nombre_farmacia ?? null,
                 $u->cliente->rfc ?? null, $u->cliente->celular ?? null, $u->sucursal->nombre ?? null, $u->cliente?->ruta?->nombre,
                 $u->cliente?->vendedor?->name, $u->cliente->estado->value ?? null, $u->activo, (int) $u->getAttribute('pedidos_count'),
@@ -293,12 +293,12 @@ final class ClientesController extends Controller
     {
         $consulta = User::query()->role('Cliente');
 
-        return SucursalDelPanel::limitar($request, $this->usuario($request)->limitarASucursales($consulta));
+        return SucursalDelPanel::limitar($request, $this->usuario($request)->limitarClientes($consulta));
     }
 
     private function asegurar(Request $request, User $cliente): void
     {
-        abort_unless($cliente->esCliente() && $this->usuario($request)->alcanzaSucursal($cliente->sucursal_id), 404);
+        abort_unless($cliente->esCliente() && $this->usuario($request)->alcanzaCliente($cliente), 404);
     }
 
     /**
@@ -324,9 +324,8 @@ final class ClientesController extends Controller
      */
     private function vendedores(User $usuario): array
     {
-        return array_values($usuario->limitarASucursales(User::query()->internos()->where('activo', true))
+        return array_values($usuario->limitarASucursales(User::query()->atiendenClientes(conAdministradores: true)->where('activo', true))
             ->get(['id', 'name', 'sucursal_id', 'activo'])
-            ->filter(fn (User $u) => $u->puedeOperarComoClientes())
             ->map(fn (User $u) => ['id' => $u->id, 'nombre' => $u->name])
             ->values()
             ->all());

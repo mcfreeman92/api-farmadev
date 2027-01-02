@@ -3,11 +3,11 @@
 use App\Modules\Asistente\Http\AsistenteController;
 use App\Modules\Carrito\Http\VaciarCarritosController;
 use App\Modules\Catalogo\Http\ProductosController;
+use App\Modules\Clientes\Http\AsistentesCompraController;
 use App\Modules\Clientes\Http\ClientesController;
 use App\Modules\Clientes\Http\ConsultoresController;
 use App\Modules\Clientes\Http\HorariosRutaController;
 use App\Modules\Clientes\Http\SeguimientoController;
-use App\Modules\Clientes\Http\VendedoresController;
 use App\Modules\Contenido\Http\BannersLoginController;
 use App\Modules\Integraciones\Http\LlavesController;
 use App\Modules\Integraciones\Http\SapController;
@@ -133,14 +133,20 @@ Route::middleware(['auth', 'panel'])->group(function () {
         Route::get('seguimiento/carritos', [SeguimientoController::class, 'carritos'])->name('seguimiento.carritos');
         Route::post('seguimiento/carritos/{cliente}/aviso', [SeguimientoController::class, 'avisarCarrito'])->middleware('throttle:30,1,aviso-carrito')->name('seguimiento.carritos.aviso');
         Route::get('seguimiento/inactivos', [SeguimientoController::class, 'inactivos'])->name('seguimiento.inactivos');
-        Route::get('vendedores', [VendedoresController::class, 'index'])->name('vendedores.index');
-        Route::get('vendedores/{vendedor}', [VendedoresController::class, 'show'])->name('vendedores.show');
-        Route::put('vendedores/{vendedor}/meta', [VendedoresController::class, 'meta'])->name('vendedores.meta');
         Route::put('rutas/{ruta}/horarios', [HorariosRutaController::class, 'update'])->name('rutas.horarios.guardar');
     });
 
     Route::resource('consultores', ConsultoresController::class)->except(['show', 'destroy'])->parameters(['consultores' => 'consultor']);
     Route::patch('consultores/{consultor}/estado', [ConsultoresController::class, 'cambiarEstado'])->name('consultores.estado');
+
+    Route::resource('asistentes-compra', AsistentesCompraController::class)->except('destroy')->parameters(['asistentes-compra' => 'asistente']);
+    Route::controller(AsistentesCompraController::class)->prefix('asistentes-compra/{asistente}')->name('asistentes-compra.')->group(function () {
+        Route::patch('estado', 'cambiarEstado')->name('estado');
+        Route::put('meta', 'meta')->name('meta');
+        Route::get('clientes', 'buscarClientes')->name('clientes');
+        Route::post('clientes', 'asignar')->name('asignar');
+        Route::delete('clientes/{cliente}', 'quitar')->withoutScopedBindings()->name('quitar');
+    });
 
     Route::middleware('modulo:contenido')->prefix('banners-login')->name('banners-login.')->controller(BannersLoginController::class)->group(function () {
         Route::get('/', 'index')->name('index');

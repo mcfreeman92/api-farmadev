@@ -27,30 +27,33 @@ Configuraciones (o `FARMADEV_API_LEGADO_VARIANTE`) elige:
 | `user.sucursal` | nombre                                   | objeto sucursal   |
 | slider          | `link` codificado, `type`, `device_type` | `link1`, `banner` |
 
-## Vendedor que compra a nombre de un cliente
+## Asistente de compra: comprar a nombre de un cliente
 
-Cabecera `X-Operar-Como: <id del cliente>`, igual que en La Farmacia Central:
+Cabecera `X-Operar-Como: <id del cliente>`, igual que en La Farmacia Central. El
+rol **Asistente de compra** llega en `roles` y `role` como `Vendedor`, el nombre
+que los fronts conocen:
 
-- Sin cabecera, un vendedor recibe `428 {"msg": "Selecciona el cliente con el que vas a operar.", "code": "CLIENTE_REQUERIDO"}`
+- Sin cabecera, recibe `428 {"msg": "Selecciona el cliente con el que vas a operar.", "code": "CLIENTE_REQUERIDO"}`
   salvo en `perfil`, `user`, `desconectar` y `vendedor/clientes`.
 - Solo clientes activos y aprobados de su sucursal (o de todas si su rol es
-  global), y si el cliente tiene vendedor asignado, solo los suyos (regla 13).
+  global) (regla 13). El Asistente de compra, solo los que tiene asignados; otro
+  rol con el permiso, también los que nadie atiende.
 - Mientras opera no puede cambiar la cuenta del cliente (perfil, contraseña,
-  avatar, notificaciones).
+  avatar, notificaciones) ni canjear sus puntos.
 - Lo da el permiso **Comprar a nombre de clientes de su sucursal**
   (`acceso.operar_como_cliente`).
 
 ## Errores
 
-| Caso                         | Respuesta                                                               |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| Validación                   | `422 {"msg": "Error de validación", "message": "...", "errors": {...}}` |
-| Sin sesión                   | `401 {"message": "Unauthenticated."}`                                   |
-| Sin permiso                  | `403 {"msg": "..."}`                                                    |
-| Vendedor sin cliente elegido | `428 {"msg": "...", "code": "CLIENTE_REQUERIDO"}`                       |
-| No existe                    | `404 {"msg": "..."}`                                                    |
-| Demasiados intentos          | `429 {"msg": "..."}`                                                    |
-| Error interno                | `500 {"msg": "Ha ocurrido un error. Intenta de nuevo."}` sin detalles   |
+| Caso                          | Respuesta                                                               |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| Validación                    | `422 {"msg": "Error de validación", "message": "...", "errors": {...}}` |
+| Sin sesión                    | `401 {"message": "Unauthenticated."}`                                   |
+| Sin permiso                   | `403 {"msg": "..."}`                                                    |
+| Asistente sin cliente elegido | `428 {"msg": "...", "code": "CLIENTE_REQUERIDO"}`                       |
+| No existe                     | `404 {"msg": "..."}`                                                    |
+| Demasiados intentos           | `429 {"msg": "..."}`                                                    |
+| Error interno                 | `500 {"msg": "Ha ocurrido un error. Intenta de nuevo."}` sin detalles   |
 
 Antes, los errores internos devolvían el mensaje de la excepción (con SQL y
 rutas del servidor). Ahora quedan solo en el log.

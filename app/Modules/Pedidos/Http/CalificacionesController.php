@@ -26,7 +26,7 @@ final class CalificacionesController extends Controller
             'sin_respuesta' => ['nullable', 'boolean'],
         ]);
 
-        $base = fn () => Calificacion::query()->whereHas('pedido', fn (Builder $p) => SucursalDelPanel::limitar($request, $usuario->limitarASucursales($p)));
+        $base = fn () => Calificacion::query()->whereHas('pedido', fn (Builder $p) => SucursalDelPanel::limitar($request, $usuario->limitarPedidos($p)));
 
         $lista = $base()
             ->with(['pedido:id,folio,sucursal_id', 'pedido.sucursal:id,nombre', 'user:id,name'])
@@ -62,7 +62,7 @@ final class CalificacionesController extends Controller
         Gate::authorize('pedidos.editar');
         $usuario = $this->usuario($request);
         $calificacion->loadMissing('pedido');
-        abort_unless($usuario->alcanzaSucursal($calificacion->pedido?->sucursal_id), 404);
+        abort_unless($calificacion->pedido !== null && $usuario->alcanzaPedido($calificacion->pedido), 404);
 
         $datos = $request->validate(['respuesta' => ['required', 'string', 'max:1000']]);
         $calificacion->update(['respuesta' => $datos['respuesta'], 'respondido_por' => $usuario->id, 'respondido_en' => now()]);

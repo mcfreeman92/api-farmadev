@@ -6,9 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\ApiLegado\Http\Middleware\OperarComoCliente;
 use App\Modules\Clientes\Cliente;
-use App\Modules\Clientes\EstadoCliente;
-use App\Modules\Sistema\Acceso\RolFijo;
-use Illuminate\Database\Eloquent\Builder;
+use App\Modules\Clientes\Cuentas\ClientesQueAtiende;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,7 +15,7 @@ use Illuminate\Http\Request;
  */
 final class VendedorController extends Controller
 {
-    public function clientes(Request $request): JsonResponse
+    public function clientes(Request $request, ClientesQueAtiende $atiende): JsonResponse
     {
         $vendedor = OperarComoCliente::usuarioReal($request);
 
@@ -25,16 +23,7 @@ final class VendedorController extends Controller
             return response()->json(['msg' => 'No autorizado.'], 403);
         }
 
-        $query = User::query()
-            ->role(RolFijo::Cliente->value)
-            ->where('activo', true)
-            ->whereHas('cliente', fn (Builder $q) => $q
-                ->where('estado', EstadoCliente::Aprobado)
-                ->where(fn (Builder $v) => $v->whereNull('vendedor_id')->orWhere('vendedor_id', $vendedor->id)))
-            ->with('cliente')
-            ->orderBy('name');
-
-        $clientes = $vendedor->limitarASucursales($query)->get()->map(function (User $usuario) {
+        $clientes = $atiende($vendedor)->map(function (User $usuario) {
             $cliente = $usuario->cliente;
 
             return [

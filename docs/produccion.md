@@ -49,7 +49,7 @@ Además, a mano:
 
 - [ ] Los webhooks reales de PayPal y OpenPay apuntan a la URL de producción, y un pago real pequeño (que luego se reembolsa) llega como pagado.
 - [ ] El administrador entró al panel y cambió su contraseña inicial.
-- [ ] Los roles y permisos de las personas del cliente están revisados (gerentes, vendedores).
+- [ ] Los roles y permisos de las personas del cliente están revisados (gerentes, consultores, asistentes de compra).
 - [ ] `GET /up` responde 200 desde fuera del servidor.
 - [ ] Hay respaldo automático de la base de datos y se probó restaurar uno.
 

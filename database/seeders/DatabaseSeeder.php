@@ -36,10 +36,6 @@ class DatabaseSeeder extends Seeder
             'pedidos.ver', 'pedidos.editar', 'pedidos.exportar',
             'reportes.ver', 'reportes.exportar',
         ]);
-        $vendedor = $this->rol('Vendedor', Alcance::Sucursal, [
-            Acceso::PANEL, Acceso::ECOMMERCE,
-            'clientes.ver', 'pedidos.ver', 'pedidos.crear',
-        ]);
         $this->rol('Asistente', Alcance::Sucursal, [
             Acceso::PANEL, 'pedidos.ver', 'clientes.ver',
         ]);
@@ -52,9 +48,9 @@ class DatabaseSeeder extends Seeder
             'name' => 'Gerente Norte',
             'email' => 'gerente@example.com',
         ]);
-        User::factory()->conRol($vendedor)->enSucursal($norte)->create([
-            'name' => 'Vendedor Norte',
-            'email' => 'vendedor@example.com',
+        User::factory()->conRol(RolFijo::AsistenteDeCompra->value)->enSucursal($norte)->create([
+            'name' => 'Asistente de compra Norte',
+            'email' => 'asistente@example.com',
         ]);
         User::factory()->conRol(RolFijo::Consultor->value)->enSucursal($matriz)->create([
             'name' => 'Consultor de prueba',

@@ -20,9 +20,9 @@ final class OperarComoCliente
 {
     public const CABECERA = 'X-Operar-Como';
 
-    private const SIN_SUPLANTAR = ['api/desconectar', 'api/vendedor/clientes', 'api/v2/sesiones'];
+    private const SIN_SUPLANTAR = ['api/desconectar', 'api/vendedor/clientes', 'api/v2/sesiones', 'api/v2/clientes-asignados'];
 
-    private const SIN_CLIENTE_ELEGIDO = ['api/perfil', 'api/user', 'api/desconectar', 'api/vendedor/clientes', 'api/v2/yo', 'api/v2/sesiones'];
+    private const SIN_CLIENTE_ELEGIDO = ['api/perfil', 'api/user', 'api/desconectar', 'api/vendedor/clientes', 'api/v2/yo', 'api/v2/sesiones', 'api/v2/clientes-asignados'];
 
     /** Cosas de la cuenta del cliente que el vendedor no toca. */
     private const BLOQUEADAS_OPERANDO = [
@@ -33,7 +33,8 @@ final class OperarComoCliente
     /** Códigos de la API v2 para cada rechazo. */
     private const CODIGOS_V2 = [428 => 'cliente-requerido', 403 => 'acceso-denegado'];
 
-    private const SOLO_LECTURA_OPERANDO = ['api/notifications/*', 'api/notifications-all/*'];
+    /** Se pueden ver, pero avisos y puntos los mueve solo el cliente. */
+    private const SOLO_LECTURA_OPERANDO = ['api/notifications/*', 'api/notifications-all/*', 'api/lealtad/canjes', 'api/lealtad/canjes/*'];
 
     public function handle(Request $request, Closure $next): Response
     {

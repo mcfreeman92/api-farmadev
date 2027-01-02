@@ -29,6 +29,7 @@ Con `spatie/laravel-permission`:
 - **Cliente**: fijo, con ese nombre exacto porque los fronts actuales lo buscan así. Solo tiene `acceso.ecommerce`.
 - **Administrador**: fijo, tiene todo. No se le asignan permisos: `Gate::before` le da cualquier permiso `modulo.accion`, y las políticas siguen corriendo para reglas como no borrar un rol fijo.
 - **Consultor**: fijo. Solo entra a la tienda y nunca hace un pedido: no arma carrito, no compra, no paga, no canjea puntos y no opera como un cliente. El rol manda aunque la cuenta tenga otros. Lo cuidan el filtro de rutas `puede.comprar` (carrito, compra, checkout, pagos y canjes en las dos APIs; responde 403 con código `solo-consulta`), `RevisarPedido` y `Monedero`. Sus cuentas se gestionan en el módulo Consultores del panel, no en Usuarios.
+- **Asistente de compra**: fijo, con alcance de sucursal (es el "Vendedor" de La Farmacia Central). Entra a la tienda solo a nombre de los clientes que tiene asignados (`clientes.vendedor_id`) y a un panel donde solo ve a esos clientes, sus pedidos y el catálogo, sin editar. El límite está en `User::soloSuCartera()`, `limitarClientes()` y `limitarPedidos()`: toda pantalla del panel que muestre clientes o pedidos debe usarlos. Si la cuenta tiene además un rol interno, manda ese. Un rol editable con el permiso de comprar a nombre de clientes atiende también a los que nadie tiene asignados. Sus cuentas, clientes y metas se gestionan en el módulo Asistentes de compra. La API de los fronts de hoy lo sigue llamando `Vendedor`.
 - **Los demás** se crean en el panel con permisos por módulo (ver, crear, editar, eliminar, exportar), `acceso.panel` y `acceso.ecommerce`, y un alcance: todas las sucursales o solo la del usuario.
 
 Reglas que se cuidan en el servidor:
@@ -38,7 +39,7 @@ Reglas que se cuidan en el servidor:
 - Nadie puede dar un rol con permisos que él no tiene, ni un rol global si su alcance es por sucursal; Administrador solo lo da otro Administrador.
 - Los usuarios no se borran: se desactivan, y al desactivarlos se les cortan los tokens de API.
 
-`php artisan farmadev:instalar` crea además roles de ejemplo editables (Propietario, Coordinador Comercial, Responsable de Inventario, Gerente de sucursal y Vendedor); si ya existe un rol con ese nombre no lo toca. `php artisan farmadev:permisos` crea permisos y roles fijos, y `php artisan farmadev:catalogos` los catálogos base (estados de pago y envío). Los dos son idempotentes y corren en cada despliegue.
+`php artisan farmadev:instalar` crea además roles de ejemplo editables (Propietario, Coordinador Comercial, Responsable de Inventario y Gerente de sucursal); si ya existe un rol con ese nombre no lo toca. `php artisan farmadev:permisos` crea permisos y roles fijos, y `php artisan farmadev:catalogos` los catálogos base (estados de pago y envío). Los dos son idempotentes y corren en cada despliegue.
 
 ## Precios
 
@@ -47,7 +48,7 @@ Reglas que se cuidan en el servidor:
 ## Pedidos, pagos y lealtad
 
 - **Crear un pedido** pasa siempre por `Pedidos\Crear\RevisarPedido` (precio en la sucursal, existencia, venta máxima diaria, reglas de compra, direcciones del cliente) y `CrearPedido` (una transacción, totales guardados por línea, idempotencia por clave). La API legado, la v2 y el panel usan las mismas dos clases.
-- **Reglas de compra** (`Pedidos\Reglas`): el administrador arma máximos de piezas o de compras por pedido, día, semana, mes o año, y mínimos por pedido en pesos o piezas, para todos o para ciertos productos, clientes o sucursal. `ReglasDeCompra` es el único motor: lo usan el carrito y `RevisarPedido`, así que aplican en las dos APIs y en compras de un vendedor a nombre de un cliente. La compra mínima general es una regla más, y la venta máxima diaria de la ficha del producto se sigue respetando: manda el límite más estricto.
+- **Reglas de compra** (`Pedidos\Reglas`): el administrador arma máximos de piezas o de compras por pedido, día, semana, mes o año, y mínimos por pedido en pesos o piezas, para todos o para ciertos productos, clientes o sucursal. `ReglasDeCompra` es el único motor: lo usan el carrito y `RevisarPedido`, así que aplican en las dos APIs y en compras de un asistente a nombre de un cliente. La compra mínima general es una regla más, y la venta máxima diaria de la ficha del producto se sigue respetando: manda el límite más estricto.
 - **El estado de pago** nace en Pendiente y solo lo cambia `Pagos\RegistrarPago`, que llaman las pasarelas (al volver el cliente, por su webhook verificado) o el panel. Un pago aprobado marca Pagado solo si cubre el total; un aviso viejo no regresa un pago aprobado.
 - **Credenciales de pago**: se cargan en el panel (Pagos) y `Pagos\Configuracion\CredencialesDePasarelas` las guarda cifradas y las pone en `config()` al arrancar y antes de cada trabajo de la cola. Los campos de cada forma de pago se declaran en `Pagos\Pasarela`: para sumar otra se agrega ahí y se escribe su cliente.
 - **Eventos**: `PedidoCreado`, `PedidoPagado` y `PagoRevertido` disparan los puntos de lealtad (pendientes al crear, acreditados al pagar, cancelados si se rechaza) y los avisos por campana y correo.

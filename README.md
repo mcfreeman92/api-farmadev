@@ -3,7 +3,7 @@
 Backend y panel de administración del ecommerce, en Laravel 13. Un solo código que se instala por separado en el servidor de cada cliente, con su propia base de datos y sus módulos encendidos por configuración.
 
 - **API** para los fronts del ecommerce (Sanctum). La [API legado](docs/api-legado.md) responde con el mismo contrato que los sistemas actuales; la [API v2](docs/api-v2.yaml), para fronts nuevos, está documentada en OpenAPI (sesión, catálogo, carrito, checkout, pedidos y pagos).
-- **Panel** en React con Inertia dentro del mismo Laravel (TypeScript, Tailwind, shadcn/ui): tablero con ventas por periodo, pedidos, clientes y solicitudes de acceso, productos, promociones, listas de precios, inventario con alertas, facturación, calificaciones, lealtad, rutas y horarios, vendedores con metas, carritos abandonados, clientes inactivos y en tiempo real, catálogos, archivos, exportación a Excel y un asistente de IA con el proveedor que elija cada cliente.
+- **Panel** en React con Inertia dentro del mismo Laravel (TypeScript, Tailwind, shadcn/ui): tablero con ventas por periodo, pedidos, clientes y solicitudes de acceso, productos, promociones, listas de precios, inventario con alertas, facturación, calificaciones, lealtad, rutas y horarios, consultores, asistentes de compra con sus clientes y metas, carritos abandonados, clientes inactivos y en tiempo real, catálogos, archivos, exportación a Excel y un asistente de IA con el proveedor que elija cada cliente.
 - **Roles y permisos** con `spatie/laravel-permission`: Cliente y Administrador fijos, los demás roles se crean en el panel con permisos por módulo y alcance por sucursal.
 
 Más detalle en [docs/arquitectura.md](docs/arquitectura.md), el modelo de datos en [docs/esquema.md](docs/esquema.md), la guía de servidor en [docs/despliegue.md](docs/despliegue.md) y el paso de cada cliente a producción en [docs/produccion.md](docs/produccion.md).
@@ -25,7 +25,7 @@ El seeder crea un catálogo de ejemplo (productos, precios por sucursal, promoci
 | admin@example.com     | Administrador                             |
 | gerente@example.com   | Gerente de sucursal (solo Sucursal Norte) |
 | consultor@example.com | Consultor: solo ve la tienda              |
-| vendedor@example.com  | Vendedor                                  |
+| asistente@example.com | Asistente de compra                       |
 | cliente@example.com   | Cliente (no entra al panel)               |
 
 ## Comandos útiles

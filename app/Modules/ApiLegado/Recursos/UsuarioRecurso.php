@@ -4,6 +4,7 @@ namespace App\Modules\ApiLegado\Recursos;
 
 use App\Models\User;
 use App\Modules\Clientes\Ruta;
+use App\Modules\Sistema\Acceso\RolFijo;
 use App\Modules\Sucursales\Sucursal;
 use App\Support\Archivos;
 use Illuminate\Http\Request;
@@ -27,7 +28,8 @@ class UsuarioRecurso extends JsonResource
         $usuario = $this->resource;
         $usuario->loadMissing(['roles', 'cliente.ruta', 'sucursal']);
         $cliente = $usuario->cliente;
-        $roles = $usuario->roles->pluck('name')->values();
+        // Los fronts de hoy conocen a este rol como "Vendedor".
+        $roles = $usuario->roles->pluck('name')->map(fn (string $rol) => $rol === RolFijo::AsistenteDeCompra->value ? 'Vendedor' : $rol)->values();
 
         return [
             'id' => $usuario->id,
@@ -42,7 +44,7 @@ class UsuarioRecurso extends JsonResource
             'celular' => $cliente?->celular,
             'telefono' => $cliente?->telefono,
             'nombre_farmacia' => $cliente?->nombre_farmacia,
-            'status' => $usuario->puedeEntrarAlEcommerce() ? 1 : 0,
+            'status' => $usuario->puedeEntrarAlEcommerce() || $usuario->puedeOperarComoClientes() ? 1 : 0,
             'ruta' => $cliente?->ruta instanceof Ruta ? RutaRecurso::make($cliente->ruta)->resolve($request) : null,
             'created_at' => $usuario->created_at,
             'updated_at' => $usuario->updated_at,

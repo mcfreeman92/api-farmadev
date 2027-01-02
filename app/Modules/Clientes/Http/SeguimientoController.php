@@ -40,7 +40,7 @@ final class SeguimientoController extends Controller
 
         $actividad = ActividadCliente::query()
             ->with('user:id,name,email,sucursal_id', 'user.sucursal:id,nombre')
-            ->whereHas('user', fn (Builder $u) => SucursalDelPanel::limitar($request, $usuario->limitarASucursales($u)))
+            ->whereHas('user', fn (Builder $u) => SucursalDelPanel::limitar($request, $usuario->limitarClientes($u)))
             ->where('visto_en', '>=', $desde)
             ->orderByDesc('visto_en')
             ->limit(200)
@@ -73,7 +73,7 @@ final class SeguimientoController extends Controller
 
         $filas = CarritoItem::query()
             ->select('user_id', DB::raw('MAX(updated_at) as ultimo'), DB::raw('SUM(cantidad) as piezas'), DB::raw('COUNT(*) as renglones'))
-            ->whereHas('user', fn (Builder $u) => SucursalDelPanel::limitar($request, $usuario->limitarASucursales($u))->where('activo', true))
+            ->whereHas('user', fn (Builder $u) => SucursalDelPanel::limitar($request, $usuario->limitarClientes($u))->where('activo', true))
             ->groupBy('user_id')
             ->havingRaw('MAX(updated_at) <= ?', [$limite])
             ->orderByDesc('ultimo')
@@ -112,7 +112,7 @@ final class SeguimientoController extends Controller
     {
         Gate::authorize('clientes.editar');
         $usuario = $this->usuario($request);
-        abort_unless($cliente->esCliente() && $usuario->alcanzaSucursal($cliente->sucursal_id), 404);
+        abort_unless($cliente->esCliente() && $usuario->alcanzaCliente($cliente), 404);
         $canal = $request->validate(['canal' => ['required', Rule::in(['correo', 'whatsapp'])]])['canal'];
 
         if ($canal === 'correo') {
@@ -135,7 +135,7 @@ final class SeguimientoController extends Controller
         $ultimos = Pedido::query()
             ->select('user_id', DB::raw('MAX(created_at) as ultima'), DB::raw('COUNT(*) as pedidos'), DB::raw('AVG(total) as ticket'))
             ->whereHas('estadoPago', fn (Builder $e) => $e->whereNotIn('clave', self::NO_CUENTAN))
-            ->whereHas('user', fn (Builder $u) => SucursalDelPanel::limitar($request, $usuario->limitarASucursales($u))->where('activo', true))
+            ->whereHas('user', fn (Builder $u) => SucursalDelPanel::limitar($request, $usuario->limitarClientes($u))->where('activo', true))
             ->groupBy('user_id')
             ->havingRaw('MAX(created_at) < ?', [$limite])
             ->orderByDesc('pedidos')
