@@ -8,6 +8,7 @@ use App\Modules\ApiV2\Http\Controllers\ProductosController;
 use App\Modules\ApiV2\Http\Controllers\SesionesController;
 use App\Modules\Asistente\Http\AsistenteTiendaController;
 use App\Modules\Clientes\Http\ActividadController;
+use App\Modules\Contenido\Http\BannersPublicosController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('/sesiones', [SesionesController::class, 'crear'])->middleware('throttle:10,1,v2-sesion');
+Route::get('/banners-acceso', [BannersPublicosController::class, 'v2'])->middleware('throttle:api');
 
 Route::middleware(['auth:sanctum', 'legado.operar', 'throttle:api'])->group(function () {
     Route::delete('/sesiones', [SesionesController::class, 'cerrar']);

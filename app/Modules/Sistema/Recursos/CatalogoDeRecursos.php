@@ -7,7 +7,6 @@ use App\Modules\Catalogo\Laboratorio;
 use App\Modules\Catalogo\PrincipioActivo;
 use App\Modules\Clientes\Ruta;
 use App\Modules\Contenido\Aviso;
-use App\Modules\Contenido\BannerLogin;
 use App\Modules\Contenido\BarraPromocion;
 use App\Modules\Contenido\Dispositivo;
 use App\Modules\Contenido\NotificacionCompra;
@@ -137,26 +136,6 @@ final class CatalogoDeRecursos
                 Campo::fechaHora('cuenta_hasta', 'Cuenta regresiva hasta')->enListado(),
                 Campo::casilla('activa', 'Activa')->enListado(),
             ]))->buscarEn(['texto'])->ordenarPor('id'),
-
-            (new Recurso('banners-login', 'Banner de acceso', 'Banners de acceso', 'Imágenes de la pantalla de inicio de sesión de la tienda.', BannerLogin::class, Modulo::Contenido, [
-                Campo::texto('nombre_interno', 'Nombre interno', 150)->requerido()->enListado(),
-                Campo::texto('titulo', 'Título', 150),
-                Campo::area('descripcion', 'Descripción', 500),
-                Campo::texto('etiqueta', 'Etiqueta', 60),
-                Campo::imagen('imagen_escritorio', 'Imagen de escritorio')->requerido(),
-                Campo::imagen('imagen_movil', 'Imagen de celular'),
-                Campo::texto('boton_texto', 'Texto del botón', 60),
-                Campo::enlace('boton_enlace', 'Enlace del botón'),
-                Campo::opcion('posicion_texto', 'Posición del texto', fn () => [
-                    ['valor' => 'izquierda', 'nombre' => 'Izquierda'], ['valor' => 'centro', 'nombre' => 'Centro'], ['valor' => 'derecha', 'nombre' => 'Derecha'],
-                ])->porDefecto('izquierda'),
-                Campo::decimal('opacidad', 'Oscurecer la imagen (0 a 1)')->reglas(['max:1'])->porDefecto(0),
-                Campo::entero('prioridad', 'Prioridad')->porDefecto(1),
-                Campo::entero('orden', 'Orden')->enListado(),
-                Campo::casilla('predeterminado', 'Predeterminado', false),
-                Campo::casilla('activo', 'Activo')->enListado(),
-                ...$vigencia(),
-            ]))->buscarEn(['nombre_interno', 'titulo'])->ordenarPor('orden'),
 
             (new Recurso('notificaciones-compra', 'Aviso de compra', 'Avisos de compra', 'Mensajes "Alguien compró…" que la tienda muestra de vez en cuando.', NotificacionCompra::class, Modulo::Contenido, [
                 Campo::texto('producto', 'Producto', 255)->requerido()->enListado(),

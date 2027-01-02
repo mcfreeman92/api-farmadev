@@ -75,6 +75,7 @@ IVA como antes.
 | `sucursales`, `sucursal/{id}`, `rutas`, `configuracion`, `get-configuration-api`                                                                       | Listas                  |
 | Catálogo: `products/*`, `product/{id_or_slug}`, `allproducts/*`, `products-*`, `product-promociones`, `category-product`, `laboratorios`               | Listas                  |
 | Contenido: `slider`, `modal`, `top-promo`, `fake-noti`, `metodos-pago`                                                                                 | Listas                  |
+| `login-banners` (Luin, pública)                                                                                                                        | Lista                   |
 | `cart-user`, `cart-user-delete-all`, `fav-user`, `fav-user-delete-all`                                                                                 | Listas                  |
 | `shipping-address*`, `billing-address*`                                                                                                                | Listas                  |
 | `noti*`, `change-noti-read/{id}`, `notifications/*`                                                                                                    | Listas                  |

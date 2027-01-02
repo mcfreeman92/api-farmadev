@@ -64,6 +64,7 @@ Cada pantalla es una página de Inertia en `resources/js/pages` con su controlad
 - **Sucursal global**: el selector del encabezado (`Sistema\Panel\SucursalDelPanel`) filtra listas y tablero para quien tiene alcance global; quien tiene alcance por sucursal siempre ve solo la suya.
 - **Insignias del menú** (`Sistema\Panel\Contadores`): pedidos por surtir, registros por aprobar, productos sin existencia y facturas por emitir, guardadas un minuto.
 - **Catálogos simples** (categorías, laboratorios, sucursales, rutas, listas de precios, contenido, lealtad): una sola pantalla genérica que se describe en `Sistema\Recursos\CatalogoDeRecursos`.
+- **Banners de acceso** (`Contenido\Http\BannersLoginController`, como en Luin): programados por fechas y prioridad, con vista previa, y uno predeterminado que se muestra cuando no hay otro vigente. La tienda los lee sin sesión en `GET /api/login-banners` (forma de Luin) y `GET /api/v2/banners-acceso`. El historial de cambios sale de la auditoría.
 - **Exportar a Excel**: cada listado principal se descarga con sus filtros como CSV UTF-8 con BOM (`App\Support\ExportarExcel`), con el permiso `<modulo>.exportar`.
 - **Inventario**: toda existencia que cambia (panel o SAP) pasa por `Inventario\Existencias`, que deja el movimiento. Alertas de sin existencia, existencia bajo el mínimo y caducidad próxima.
 - **Facturación**: al pagarse un pedido que pidió factura se abre una solicitud; el personal sube el PDF y el XML (disco privado) y el cliente recibe el aviso y la descarga desde la API v2.

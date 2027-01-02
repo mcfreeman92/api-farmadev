@@ -28,6 +28,7 @@ tags:
     - name: Catálogo
     - name: Carrito
     - name: Cuenta
+    - name: Contenido
 
 paths:
     /sesiones:
@@ -71,6 +72,34 @@ paths:
             summary: Cierra la sesión del token actual
             responses:
                 '204': { description: 'Sesión cerrada' }
+
+    /banners-acceso:
+        get:
+            tags: [Contenido]
+            summary: Banners de la pantalla de inicio de sesión
+            description: |
+                Público, porque ahí todavía no hay sesión. Trae los vigentes y
+                los programados, ya ordenados; el front muestra los que estén
+                en sus fechas y, si no hay ninguno, el predeterminado.
+            security: []
+            responses:
+                '200':
+                    description: Banners
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    datos:
+                                        type: array
+                                        items:
+                                            {
+                                                $ref: '#/components/schemas/BannerAcceso',
+                                            }
+                                    predeterminado:
+                                        oneOf:
+                                            - $ref: '#/components/schemas/BannerAcceso'
+                                            - type: 'null'
 
     /yo:
         get:
@@ -896,6 +925,28 @@ components:
                         respuesta: { type: [string, 'null'] }
                         pdf_url: { type: [string, 'null'] }
                         xml_url: { type: [string, 'null'] }
+
+        BannerAcceso:
+            type: object
+            properties:
+                id: { type: integer }
+                titulo: { type: string }
+                descripcion: { type: [string, 'null'] }
+                etiqueta: { type: [string, 'null'] }
+                imagen_escritorio: { type: string }
+                imagen_movil: { type: string }
+                inicia_en: { type: [string, 'null'], format: date-time }
+                termina_en: { type: [string, 'null'], format: date-time }
+                boton:
+                    type: [object, 'null']
+                    properties:
+                        texto: { type: string }
+                        enlace: { type: string }
+                posicion_texto:
+                    { type: string, enum: [bottom-left, center-left, top-left] }
+                punto_focal:
+                    { type: string, description: 'object-position de CSS' }
+                oscurecer: { type: number, description: 'De 0 a 1' }
 
         IntentoPago:
             type: object
