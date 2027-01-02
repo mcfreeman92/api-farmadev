@@ -103,7 +103,7 @@ it('no deja que alguien se desactive a sí mismo', function () {
 
 it('conserva los roles que quien edita no puede dar', function () {
     $gerente = User::factory()->conRol($this->gerente)->enSucursal($this->norte)->create();
-    $global = Rol::create(['name' => 'Consultor', 'guard_name' => 'web', 'alcance' => 'global']);
+    $global = Rol::create(['name' => 'Revisor', 'guard_name' => 'web', 'alcance' => 'global']);
     $global->givePermissionTo('pedidos.ver');
     $vendedor = User::factory()->conRol($this->vendedor)->conRol($global)->enSucursal($this->norte)->create();
 
@@ -114,5 +114,5 @@ it('conserva los roles que quien edita no puede dar', function () {
         'roles' => ['Vendedor'],
     ])->assertSessionHasNoErrors();
 
-    expect($vendedor->fresh()->getRoleNames()->sort()->values()->all())->toBe(['Consultor', 'Vendedor']);
+    expect($vendedor->fresh()->getRoleNames()->sort()->values()->all())->toBe(['Revisor', 'Vendedor']);
 });

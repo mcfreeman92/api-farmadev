@@ -7,6 +7,7 @@ use App\Modules\Clientes\Cliente;
 use App\Modules\Sistema\Acceso\Acceso;
 use App\Modules\Sistema\Acceso\Alcance;
 use App\Modules\Sistema\Acceso\Rol;
+use App\Modules\Sistema\Acceso\RolFijo;
 use App\Modules\Sucursales\Sucursal;
 use Illuminate\Database\Seeder;
 
@@ -42,9 +43,6 @@ class DatabaseSeeder extends Seeder
         $this->rol('Asistente', Alcance::Sucursal, [
             Acceso::PANEL, 'pedidos.ver', 'clientes.ver',
         ]);
-        $this->rol('Consultor', Alcance::Global, [
-            Acceso::PANEL, 'catalogo.ver', 'pedidos.ver', 'reportes.ver', 'auditoria.ver',
-        ]);
 
         User::factory()->administrador()->enSucursal($matriz)->create([
             'name' => 'Administrador',
@@ -57,6 +55,10 @@ class DatabaseSeeder extends Seeder
         User::factory()->conRol($vendedor)->enSucursal($norte)->create([
             'name' => 'Vendedor Norte',
             'email' => 'vendedor@example.com',
+        ]);
+        User::factory()->conRol(RolFijo::Consultor->value)->enSucursal($matriz)->create([
+            'name' => 'Consultor de prueba',
+            'email' => 'consultor@example.com',
         ]);
         $cliente = User::factory()->cliente()->enSucursal($matriz)->create([
             'name' => 'Cliente de prueba',

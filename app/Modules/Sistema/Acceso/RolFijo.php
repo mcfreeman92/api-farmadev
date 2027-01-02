@@ -11,9 +11,22 @@ enum RolFijo: string
 {
     case Cliente = 'Cliente';
     case Administrador = 'Administrador';
+    /** Solo entra a la tienda, y nunca hace un pedido. */
+    case Consultor = 'Consultor';
 
     public static function esFijo(string $nombre): bool
     {
         return self::tryFrom($nombre) !== null;
+    }
+
+    /**
+     * Roles cuyas cuentas se gestionan en su propio módulo del panel y no
+     * en Usuarios, donde tampoco se pueden repartir.
+     *
+     * @return list<string>
+     */
+    public static function conModuloPropio(): array
+    {
+        return [self::Cliente->value, self::Consultor->value];
     }
 }

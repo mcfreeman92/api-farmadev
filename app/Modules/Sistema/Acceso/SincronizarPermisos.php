@@ -33,6 +33,9 @@ final class SincronizarPermisos
 
         Rol::findOrCreate(RolFijo::Cliente->value, 'web')
             ->syncPermissions([Acceso::ECOMMERCE]);
+        // Que no pueda comprar no depende de permisos: ver User::puedeComprar().
+        Rol::findOrCreate(RolFijo::Consultor->value, 'web')
+            ->syncPermissions([Acceso::ECOMMERCE]);
 
         $this->registrar->forgetCachedPermissions();
     }

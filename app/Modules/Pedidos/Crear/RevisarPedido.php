@@ -7,6 +7,7 @@ use App\Modules\Carrito\Disponibilidad;
 use App\Modules\Catalogo\Producto;
 use App\Modules\Clientes\DatosFacturacion;
 use App\Modules\Clientes\DireccionEnvio;
+use App\Modules\Pedidos\Http\Middleware\ExigirQuePuedeComprar;
 use App\Modules\Pedidos\Reglas\ReglasDeCompra;
 use App\Modules\Pedidos\TipoEntrega;
 use App\Modules\Precios\MotorPrecios;
@@ -59,6 +60,10 @@ final class RevisarPedido
     public function revisar(SolicitudPedido $solicitud): Revision
     {
         $cliente = $solicitud->cliente;
+
+        if (! $cliente->puedeComprar() || $solicitud->capturadoPor?->puedeComprar() === false) {
+            throw new ErrorDePedido('solo-consulta', ExigirQuePuedeComprar::MENSAJE);
+        }
 
         if (! $cliente->puedeEntrarAlEcommerce() || $cliente->sucursal_id === null) {
             throw new ErrorDePedido('cliente-sin-acceso', 'Tu cuenta no puede hacer pedidos. Contacta a tu sucursal.');

@@ -116,19 +116,19 @@ Route::middleware(['auth:sanctum', 'legado.operar'])->group(function () {
     Route::get('/compra/{id}', [PedidosController::class, 'show'])->whereNumber('id');
     Route::post('/purchases', [PedidosController::class, 'buscar']);
     Route::get('/purchases/details/{id}', [PedidosController::class, 'show']);
-    Route::post('/compra', [CompraController::class, 'store'])->middleware('throttle:20,1,compra');
+    Route::post('/compra', [CompraController::class, 'store'])->middleware(['puede.comprar', 'throttle:20,1,compra']);
     Route::put('/compra/{id}', [CompraController::class, 'sinCambios']);
     Route::delete('/compra/{id}', [CompraController::class, 'sinCambios']);
     Route::get('/compra-pdf/{id}', [PdfController::class, 'pedido'])->middleware('throttle:30,1,compra-pdf');
     Route::get('/openpay-config', [CompraController::class, 'configuracionOpenPay']);
-    Route::post('/compra/payment/openpay', [CompraController::class, 'pagarConTarjeta'])->middleware('throttle:10,1,pago-tarjeta');
-    Route::post('/compra/payment/transfer', [CompraController::class, 'pagarConTransferencia'])->middleware('throttle:20,1,pago-transferencia');
-    Route::get('/compra/payment/verify-3ds/{transactionId}', [CompraController::class, 'verificar3ds']);
+    Route::post('/compra/payment/openpay', [CompraController::class, 'pagarConTarjeta'])->middleware(['puede.comprar', 'throttle:10,1,pago-tarjeta']);
+    Route::post('/compra/payment/transfer', [CompraController::class, 'pagarConTransferencia'])->middleware(['puede.comprar', 'throttle:20,1,pago-transferencia']);
+    Route::get('/compra/payment/verify-3ds/{transactionId}', [CompraController::class, 'verificar3ds'])->middleware('puede.comprar');
 
     // Favoritos y carrito
     Route::apiResource('/fav-user', FavoritosController::class)->parameters(['fav-user' => 'id']);
     Route::delete('/fav-user-delete-all', [FavoritosController::class, 'destroyAll']);
-    Route::apiResource('/cart-user', CarritoController::class)->parameters(['cart-user' => 'id']);
+    Route::apiResource('/cart-user', CarritoController::class)->parameters(['cart-user' => 'id'])->middlewareFor(['store', 'update'], 'puede.comprar');
     Route::delete('/cart-user-delete-all', [CarritoController::class, 'destroyAll']);
 
     // Lealtad (rutas de Luin)
@@ -137,7 +137,7 @@ Route::middleware(['auth:sanctum', 'legado.operar'])->group(function () {
         Route::get('/premios', [LealtadController::class, 'premios']);
         Route::get('/movimientos', [LealtadController::class, 'movimientos']);
         Route::get('/canjes', [LealtadController::class, 'canjes']);
-        Route::post('/canjes', [LealtadController::class, 'canjear'])->middleware('throttle:10,1,canjes');
+        Route::post('/canjes', [LealtadController::class, 'canjear'])->middleware(['puede.comprar', 'throttle:10,1,canjes']);
         Route::post('/canjes/{id}/cancelar', [LealtadController::class, 'cancelar'])->whereNumber('id');
         Route::get('/simular', [LealtadController::class, 'simular']);
         Route::get('/pedido/{id}', [LealtadController::class, 'pedido'])->whereNumber('id');

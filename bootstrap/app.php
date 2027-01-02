@@ -7,6 +7,7 @@ use App\Modules\ApiLegado\Http\Middleware\OperarComoCliente;
 use App\Modules\ApiLegado\RespuestasDeError;
 use App\Modules\ApiV2\Problema;
 use App\Modules\Integraciones\Api\AutenticarLlave;
+use App\Modules\Pedidos\Http\Middleware\ExigirQuePuedeComprar;
 use App\Modules\Sistema\Http\Middleware\AsegurarAccesoPanel;
 use App\Modules\Sistema\Http\Middleware\ModuloActivo;
 use Illuminate\Foundation\Application;
@@ -53,6 +54,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'panel' => AsegurarAccesoPanel::class,
             'legado.operar' => OperarComoCliente::class,
             'modulo' => ModuloActivo::class,
+            'puede.comprar' => ExigirQuePuedeComprar::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

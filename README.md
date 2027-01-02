@@ -20,12 +20,13 @@ composer dev            # servidor, colas, logs y Vite
 
 El seeder crea un catálogo de ejemplo (productos, precios por sucursal, promociones, clientes, pedidos, contenido y lealtad) y estos usuarios, todos con la contraseña `password` (solo existe fuera de producción):
 
-| Correo               | Rol                                       |
-| -------------------- | ----------------------------------------- |
-| admin@example.com    | Administrador                             |
-| gerente@example.com  | Gerente de sucursal (solo Sucursal Norte) |
-| vendedor@example.com | Vendedor                                  |
-| cliente@example.com  | Cliente (no entra al panel)               |
+| Correo                | Rol                                       |
+| --------------------- | ----------------------------------------- |
+| admin@example.com     | Administrador                             |
+| gerente@example.com   | Gerente de sucursal (solo Sucursal Norte) |
+| consultor@example.com | Consultor: solo ve la tienda              |
+| vendedor@example.com  | Vendedor                                  |
+| cliente@example.com   | Cliente (no entra al panel)               |
 
 ## Comandos útiles
 

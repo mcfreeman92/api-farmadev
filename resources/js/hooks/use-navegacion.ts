@@ -18,6 +18,7 @@ import {
     FolderOpen,
     FolderTree,
     Gift,
+    Glasses,
     Image,
     KeyRound,
     LayoutGrid,
@@ -54,6 +55,7 @@ import { index as asistente } from '@/routes/asistente';
 import { index as bannersLogin } from '@/routes/banners-login';
 import { index as calificaciones } from '@/routes/calificaciones';
 import { index as clientes } from '@/routes/clientes';
+import { index as consultores } from '@/routes/consultores';
 import { index as facturacion } from '@/routes/facturacion';
 import { index as llaves } from '@/routes/integraciones/llaves';
 import { index as sap } from '@/routes/integraciones/sap';
@@ -313,6 +315,12 @@ export function useNavegacion(): NavGroup[] {
                     href: clientes(),
                     icon: UserRound,
                     permiso: 'clientes.ver',
+                },
+                {
+                    title: 'Consultores',
+                    href: consultores(),
+                    icon: Glasses,
+                    permiso: 'consultores.ver',
                 },
                 {
                     title: 'Roles',
